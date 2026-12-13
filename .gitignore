@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment & local secrets
+.env
+.env.*
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
+
+# Local draft/backup HTML variants
+index-old.html
+index1.html
+bufferbloat1.html
+bufferbloat2.html
+bufferbloat3.html
+faceit-1.html
+faceit-colapse.html
+faceit-tech.html
+faceitx.html

@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Jonathan Hwang (nax) — Operations · Trust &amp; Safety · Community · Esports</title>
+  <meta name="description" content="Jonathan &quot;nax&quot; Hwang — Operations, Trust &amp; Safety, and Community Lead. Founder of TCG retailer N4YTCG ($1M+ lifetime sales), former ICON Foundation comms lead (3M+ peak monthly pageviews), and esports competitor." />
+  <meta name="theme-color" content="#0C0C10" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230C0C10'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23FFFFFF' stroke-opacity='0.16' stroke-width='2'/%3E%3Ctext x='29' y='41' text-anchor='middle' font-family='Inter,system-ui,sans-serif' font-weight='700' font-size='26' fill='%23F5F5F7'%3EJH%3C/text%3E%3Ccircle cx='50' cy='18' r='5' fill='%23FF5500'/%3E%3C/svg%3E" />
+
+  <!-- Open Graph & Discord/Slack Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jonnyhwang.com/" />
+  <meta property="og:site_name" content="Jonathan Hwang" />
+  <meta property="og:title" content="Jonathan Hwang (nax) — Operations · Trust &amp; Safety · Community · Esports" />
+  <meta property="og:description" content="Operations, Trust &amp; Safety, and Community Lead. Founder of N4YTCG ($1M+ lifetime sales), former ICON Foundation comms lead (3M+ peak monthly views), and esports competitor." />
+
+  <!-- X / Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:creator" content="@nax_dv" />
+  <meta name="twitter:title" content="Jonathan Hwang (nax) — Operations · Trust &amp; Safety · Community · Esports" />
+  <meta name="twitter:description" content="Operations, Trust &amp; Safety, and Community Lead. Founder of N4YTCG ($1M+ lifetime sales), former ICON Foundation comms lead (3M+ peak monthly views), and esports competitor." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0C0C10;
+      --surface: #16161C;
+      --hairline: rgba(255, 255, 255, 0.12);
+      --vermilion: #FF5500;
+    }
+
+    html {
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(
+        ellipse 85% 520px at 50% -40px,
+        rgba(255, 85, 0, 0.11),
+        transparent 72%
+      );
+      background-repeat: no-repeat;
+      color: #F5F5F7;
+      font-family: 'Inter', sans-serif;
+      overflow-x: clip;
+    }
+
+    /* Ambient cursor spotlight */
+    #cursor-spotlight {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(
+        680px circle at var(--spot-x, 50%) var(--spot-y, 20%),
+        rgba(255, 85, 0, 0.055),
+        rgba(56, 189, 248, 0.02) 40%,
+        transparent 70%
+      );
+      transition: opacity 0.3s ease;
+    }
+
+    /* Hairline architectural surfaces */
+    .swiss-surface {
+      background: rgba(22, 22, 28, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .swiss-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    /* 3D Graded Collector Slab */
+    .slab-scene {
+      perspective: 1400px;
+    }
+
+    .slab-scene:focus-visible {
+      outline: 2px solid #FF5500;
+      outline-offset: 4px;
+      border-radius: 1.5rem;
+    }
+
+    .slab-tilt {
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .slab-flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slab-flipper.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .slab-flipper.is-flipped .slab-front {
+      pointer-events: none;
+    }
+
+    .slab-flipper:not(.is-flipped) .slab-back {
+      pointer-events: none;
+    }
+
+    .slab-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-radius: 1.5rem;
+      overflow: hidden;
+    }
+
+    .slab-front {
+      background: rgba(22, 22, 28, 0.96);
+      transform: rotateY(0deg) translateZ(1px);
+    }
+
+    .slab-back {
+      background: #131318;
+      transform: rotateY(180deg) translateZ(1px);
+    }
+
+    /* Prismatic holographic foil layer */
+    .holo-foil {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.42;
+      mix-blend-mode: color-dodge;
+      background:
+        radial-gradient(
+          circle at var(--mx, 50%) var(--my, 50%),
+          rgba(255, 255, 255, 0.42) 0%,
+          rgba(56, 189, 248, 0.24) 22%,
+          rgba(168, 85, 247, 0.22) 44%,
+          rgba(251, 191, 36, 0.22) 66%,
+          transparent 82%
+        ),
+        linear-gradient(
+          118deg,
+          transparent 24%,
+          rgba(56, 189, 248, 0.16) 38%,
+          rgba(168, 85, 247, 0.18) 50%,
+          rgba(251, 191, 36, 0.16) 62%,
+          transparent 76%
+        );
+      transition: opacity 0.25s ease;
+      z-index: 3;
+    }
+
+    .holo-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.22),
+        transparent 60%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 4;
+    }
+
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+    }
+
+    input[type="range"]:focus-visible {
+      outline: 2px solid #FF5500;
+      outline-offset: 6px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FF5500;
+      border: 2px solid #F5F5F7;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255, 85, 0, 0.55);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FF5500;
+      border: 2px solid #F5F5F7;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255, 85, 0, 0.55);
+      transition: transform 0.15s ease;
+    }
+
+    #resume-modal {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Desktop & hybrid-laptop hover effects */
+    @media (any-hover: hover) and (any-pointer: fine) {
+      .swiss-card:hover {
+        border-color: rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.075);
+      }
+
+      .slab-scene:hover .slab-front .holo-foil {
+        opacity: 0.72;
+      }
+
+      .slab-scene:hover .holo-glare {
+        opacity: 1;
+      }
+
+      input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.15);
+      }
+
+      input[type="range"]::-moz-range-thumb:hover {
+        transform: scale(1.15);
+      }
+    }
+
+    /* Subtle holographic auto-shimmer for touch devices */
+    @keyframes mobileHoloShimmer {
+      0%, 100% {
+        background-position: 0% 50%, 0% 50%;
+        opacity: 0.36;
+      }
+      50% {
+        background-position: 100% 50%, 100% 50%;
+        opacity: 0.64;
+      }
+    }
+
+    /* Touch-only device refinements */
+    @media (any-hover: none) and (pointer: coarse) {
+      #cursor-spotlight {
+        display: none;
+      }
+
+      /* Avoid unnecessary GPU blur work on touch devices */
+      .swiss-surface:not(.slab-face) {
+        background: #16161C;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+
+      a,
+      button,
+      #slab-scene {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+
+      #slab-scene {
+        -webkit-touch-callout: none;
+      }
+
+      .slab-tilt {
+        transition: none;
+      }
+
+      .slab-front .holo-foil {
+        background-size: 165% 165%, 240% 240%;
+        animation: mobileHoloShimmer 6.5s ease-in-out infinite;
+      }
+
+      .slab-back .holo-foil {
+        animation: none;
+        opacity: 0.25;
+      }
+
+      #slab-back-bullets {
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      /* Easier finger-dragging range sliders without blocking vertical scroll */
+      input[type="range"] {
+        height: 30px;
+        background: transparent;
+        margin: -8px 0;
+        touch-action: pan-y;
+      }
+
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        width: 24px;
+        height: 24px;
+        margin-top: -10px;
+      }
+
+      input[type="range"]::-moz-range-track {
+        height: 4px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    /* Notched phone landscape safe-area margins */
+    @media (orientation: landscape) and (any-hover: none) and (pointer: coarse) {
+      #site-header > div,
+      #mobile-nav > div,
+      main,
+      footer > div {
+        padding-left: max(2rem, env(safe-area-inset-left)) !important;
+        padding-right: max(2rem, env(safe-area-inset-right)) !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto !important;
+      }
+
+      .animate-ping {
+        display: none !important;
+      }
+
+      .animate-pulse,
+      .slab-front .holo-foil {
+        animation: none !important;
+      }
+    }
+
+    /* Narrow-screen tap comfort without clunky sizing */
+    @media (max-width: 768px) {
+      .header-action-btn {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .slab-tab {
+        min-height: 38px;
+      }
+
+      .hero-pill {
+        min-height: 42px;
+      }
+
+      .channel-btn {
+        min-height: 42px;
+      }
+
+      .discord-split-link,
+      .discord-split-copy {
+        min-height: 40px;
+      }
+
+      .modal-action-btn {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .enable-rules-btn {
+        padding: 0.5rem 0.625rem;
+        margin: -0.5rem -0.625rem -0.5rem 0;
+      }
+
+      .footer-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 0.25rem 0.125rem;
+      }
+    }
+
+    /* Clickable links inside Clean Resume (screen + PDF) */
+    #printable-resume .resume-link {
+      color: #374151;
+      text-decoration: underline;
+      text-decoration-color: #d1d5db;
+      text-underline-offset: 2px;
+    }
+
+    #printable-resume .resume-portfolio-link {
+      color: #111827;
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: #d14300;
+      text-underline-offset: 2px;
+    }
+
+    /* Print styling for Clean Resume Modal */
+    @page {
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        scrollbar-gutter: auto !important;
+        background: #ffffff !important;
+        background-image: none !important;
+        overflow: visible !important;
+        position: static !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body > *:not(#resume-modal) {
+        display: none !important;
+      }
+      #resume-modal {
+        position: static !important;
+        display: block !important;
+        inset: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        overflow: visible !important;
+      }
+      #resume-modal > div {
+        max-width: none !important;
+        margin: 0 !important;
+      }
+      #printable-resume {
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0.35in 0.45in 0.22in !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        font-size: 10.75px !important;
+        line-height: 1.35 !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+      #printable-resume header {
+        padding-bottom: 0.45rem !important;
+        margin-bottom: 0.5rem !important;
+      }
+      #printable-resume section {
+        margin-bottom: 0.55rem !important;
+      }
+      #printable-resume section:last-child {
+        margin-bottom: 0 !important;
+      }
+      #printable-resume .mb-4 {
+        margin-bottom: 0.5rem !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+
+  <style id="tailwind-css">
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Inter,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-\[calc\(1\.5rem\+env\(safe-area-inset-bottom\)\)\]{bottom:calc(1.5rem + env(safe-area-inset-bottom))}.left-4{left:1rem}.right-4{right:1rem}.top-0{top:0}.top-\[env\(safe-area-inset-top\)\]{top:env(safe-area-inset-top)}.z-10{z-index:10}.z-20{z-index:20}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-2{margin-top:.5rem;margin-bottom:.5rem}.my-4{margin-top:1rem;margin-bottom:1rem}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-10{margin-bottom:2.5rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-2\.5{margin-top:.625rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.block{display:block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1{height:.25rem}.h-1\.5{height:.375rem}.h-10{height:2.5rem}.h-16{height:4rem}.h-2{height:.5rem}.h-2\.5{height:.625rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-\[220px\]{height:220px}.h-\[500px\]{height:500px}.h-full{height:100%}.w-1\.5{width:.375rem}.w-10{width:2.5rem}.w-2{width:.5rem}.w-2\.5{width:.625rem}.w-3{width:.75rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[220px\]{min-width:220px}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.max-w-\[240px\]{max-width:240px}.max-w-\[370px\]{max-width:370px}.max-w-full{max-width:100%}.flex-1{flex:1 1 0%}.shrink{flex-shrink:1}.shrink-0{flex-shrink:0}.translate-y-12{--tw-translate-y:3rem}.transform,.translate-y-12{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%,to{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0,0,.2,1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.resize{resize:both}.scroll-mt-20{scroll-margin-top:5rem}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:.375rem}.gap-12{gap:3rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-7{gap:1.75rem}.gap-8{gap:2rem}.gap-x-4{-moz-column-gap:1rem;column-gap:1rem}.gap-y-1{row-gap:.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.space-y-7>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.75rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-white\/\[0\.08\]>:not([hidden])~:not([hidden]){border-color:hsla(0,0%,100%,.08)}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.scroll-smooth{scroll-behavior:smooth}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-t{border-top-width:1px}.border-amber-400\/45{border-color:rgba(251,191,36,.45)}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-400\/35{border-color:rgba(52,211,153,.35)}.border-emerald-500\/20{border-color:rgba(16,185,129,.2)}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235/var(--tw-border-opacity,1))}.border-red-500\/25{border-color:rgba(239,68,68,.25)}.border-rose-400\/50{border-color:rgba(251,113,133,.5)}.border-vermilion\/30{border-color:rgba(255,85,0,.3)}.border-vermilion\/35{border-color:rgba(255,85,0,.35)}.border-vermilion\/40{border-color:rgba(255,85,0,.4)}.border-vermilion\/45{border-color:rgba(255,85,0,.45)}.border-vermilion\/50{border-color:rgba(255,85,0,.5)}.border-white\/12{border-color:hsla(0,0%,100%,.12)}.border-white\/15{border-color:hsla(0,0%,100%,.15)}.border-white\/\[0\.10\]{border-color:hsla(0,0%,100%,.1)}.border-white\/\[0\.11\]{border-color:hsla(0,0%,100%,.11)}.border-white\/\[0\.12\]{border-color:hsla(0,0%,100%,.12)}.bg-\[\#131318\]{--tw-bg-opacity:1;background-color:rgb(19 19 24/var(--tw-bg-opacity,1))}.bg-amber-500\/15{background-color:rgba(245,158,11,.15)}.bg-black\/45{background-color:rgba(0,0,0,.45)}.bg-black\/50{background-color:rgba(0,0,0,.5)}.bg-black\/80{background-color:rgba(0,0,0,.8)}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-500\/10{background-color:rgba(16,185,129,.1)}.bg-glass{--tw-bg-opacity:1;background-color:rgb(22 22 28/var(--tw-bg-opacity,1))}.bg-obsidian{--tw-bg-opacity:1;background-color:rgb(12 12 16/var(--tw-bg-opacity,1))}.bg-obsidian\/80{background-color:rgba(12,12,16,.8)}.bg-obsidian\/90{background-color:rgba(12,12,16,.9)}.bg-obsidian\/95{background-color:rgba(12,12,16,.95)}.bg-red-500\/15{background-color:rgba(239,68,68,.15)}.bg-rose-600\/85{background-color:rgba(225,29,72,.85)}.bg-vermilion{--tw-bg-opacity:1;background-color:rgb(255 85 0/var(--tw-bg-opacity,1))}.bg-vermilion\/15{background-color:rgba(255,85,0,.15)}.bg-vermilionBtn{--tw-bg-opacity:1;background-color:rgb(209 67 0/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-white\/25{background-color:hsla(0,0%,100%,.25)}.bg-white\/30{background-color:hsla(0,0%,100%,.3)}.bg-white\/80{background-color:hsla(0,0%,100%,.8)}.bg-white\/\[0\.045\]{background-color:hsla(0,0%,100%,.045)}.bg-white\/\[0\.04\]{background-color:hsla(0,0%,100%,.04)}.bg-white\/\[0\.05\]{background-color:hsla(0,0%,100%,.05)}.bg-white\/\[0\.06\]{background-color:hsla(0,0%,100%,.06)}.bg-white\/\[0\.07\]{background-color:hsla(0,0%,100%,.07)}.bg-white\/\[0\.08\]{background-color:hsla(0,0%,100%,.08)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.from-white\/\[0\.07\]{--tw-gradient-from:hsla(0,0%,100%,.07) var(--tw-gradient-from-position);--tw-gradient-to:hsla(0,0%,100%,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-white\/\[0\.025\]{--tw-gradient-to:hsla(0,0%,100%,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),hsla(0,0%,100%,.025) var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.p-2\.5{padding:.625rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-14{padding-bottom:3.5rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pb-\[calc\(1rem\+env\(safe-area-inset-bottom\)\)\]{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}.pl-3\.5{padding-left:.875rem}.pl-5{padding-left:1.25rem}.pr-1{padding-right:.25rem}.pr-2\.5{padding-right:.625rem}.pt-1{padding-top:.25rem}.pt-10{padding-top:2.5rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.pt-4{padding-top:1rem}.pt-5{padding-top:1.25rem}.pt-\[calc\(1rem\+env\(safe-area-inset-top\)\)\]{padding-top:calc(1rem + env(safe-area-inset-top))}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-display{font-family:Space Grotesk,sans-serif}.font-mono{font-family:JetBrains Mono,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[13px\]{font-size:13px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-\[1\.06\]{line-height:1.06}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-alabaster{--tw-text-opacity:1;color:rgb(245 245 247/var(--tw-text-opacity,1))}.text-alabaster\/90{color:rgba(245,245,247,.9)}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-400\/90{color:rgba(52,211,153,.9)}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128/var(--tw-text-opacity,1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99/var(--tw-text-opacity,1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55/var(--tw-text-opacity,1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39/var(--tw-text-opacity,1))}.text-gray-950{--tw-text-opacity:1;color:rgb(3 7 18/var(--tw-text-opacity,1))}.text-obsidian{--tw-text-opacity:1;color:rgb(12 12 16/var(--tw-text-opacity,1))}.text-obsidian\/80{color:rgba(12,12,16,.8)}.text-red-300{--tw-text-opacity:1;color:rgb(252 165 165/var(--tw-text-opacity,1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slateMuted{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-vermilion{--tw-text-opacity:1;color:rgb(255 85 0/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/15{color:hsla(0,0%,100%,.15)}.text-white\/20{color:hsla(0,0%,100%,.2)}.text-white\/80{color:hsla(0,0%,100%,.8)}.line-through{text-decoration-line:line-through}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.opacity-25{opacity:.25}.opacity-55{opacity:.55}.opacity-60{opacity:.6}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-vermilion\/20{--tw-shadow-color:rgba(255,85,0,.2);--tw-shadow:var(--tw-shadow-colored)}.outline{outline-style:solid}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.backdrop-blur-md,.backdrop-blur-xl{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px)}.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.selection\:bg-vermilion ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(255 85 0/var(--tw-bg-opacity,1))}.selection\:bg-vermilion ::selection{--tw-bg-opacity:1;background-color:rgb(255 85 0/var(--tw-bg-opacity,1))}.selection\:text-white ::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white ::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:bg-vermilion::-moz-selection{--tw-bg-opacity:1;background-color:rgb(255 85 0/var(--tw-bg-opacity,1))}.selection\:bg-vermilion::selection{--tw-bg-opacity:1;background-color:rgb(255 85 0/var(--tw-bg-opacity,1))}.selection\:text-white::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}@media (hover:hover) and (pointer:fine){.hover\:border-white\/25:hover{border-color:hsla(0,0%,100%,.25)}.hover\:bg-vermilion:hover{--tw-bg-opacity:1;background-color:rgb(255 85 0/var(--tw-bg-opacity,1))}.hover\:bg-white\/20:hover{background-color:hsla(0,0%,100%,.2)}.hover\:bg-white\/\[0\.08\]:hover{background-color:hsla(0,0%,100%,.08)}.hover\:bg-white\/\[0\.11\]:hover{background-color:hsla(0,0%,100%,.11)}.hover\:bg-white\/\[0\.1\]:hover{background-color:hsla(0,0%,100%,.1)}.hover\:text-alabaster:hover{--tw-text-opacity:1;color:rgb(245 245 247/var(--tw-text-opacity,1))}.hover\:text-orange-400:hover{--tw-text-opacity:1;color:rgb(251 146 60/var(--tw-text-opacity,1))}.group:hover .group-hover\:text-vermilion,.hover\:text-vermilion:hover{--tw-text-opacity:1;color:rgb(255 85 0/var(--tw-text-opacity,1))}.group:hover .group-hover\:text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}}@media (min-width:640px){.sm\:left-auto{left:auto}.sm\:right-6{right:1.5rem}.sm\:line-clamp-none{overflow:visible;display:block;-webkit-box-orient:horizontal;-webkit-line-clamp:none}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:h-\[480px\]{height:480px}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-2\.5{gap:.625rem}.sm\:gap-3{gap:.75rem}.sm\:gap-4{gap:1rem}.sm\:gap-5{gap:1.25rem}.sm\:gap-6{gap:1.5rem}.sm\:truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sm\:p-10{padding:2.5rem}.sm\:p-3{padding:.75rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:p-8{padding:2rem}.sm\:px-3\.5{padding-left:.875rem;padding-right:.875rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:py-20{padding-top:5rem}.sm\:pb-20,.sm\:py-20{padding-bottom:5rem}.sm\:pt-12{padding-top:3rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-\[11px\]{font-size:11px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xs{font-size:.75rem;line-height:1rem}}@media (min-width:768px){.md\:flex-row{flex-direction:row}.md\:items-end{align-items:flex-end}.md\:items-center{align-items:center}.md\:self-auto{align-self:auto}.md\:px-2\.5{padding-left:.625rem;padding-right:.625rem}.md\:py-1\.5{padding-top:.375rem;padding-bottom:.375rem}}@media (min-width:1024px){.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-6{grid-column:span 6/span 6}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-end{align-items:flex-end}.lg\:gap-10{gap:2.5rem}.lg\:pb-28{padding-bottom:7rem}.lg\:pt-20{padding-top:5rem}.lg\:text-\[3\.5rem\]{font-size:3.5rem}}
+  </style>
+</head>
+<body class="bg-obsidian text-alabaster antialiased selection:bg-vermilion selection:text-white">
+
+  <!-- Ambient radial spotlight following cursor -->
+  <div id="cursor-spotlight"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-4 right-4 sm:left-auto sm:right-6 z-50 flex justify-center sm:block translate-y-12 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="max-w-full bg-glass border border-white/15 text-alabaster font-mono text-xs px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2.5 backdrop-blur-xl">
+      <span class="w-2 h-2 rounded-full bg-vermilion shrink-0"></span>
+      <span id="toast-text" class="truncate">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- NAVIGATION & UTILITY BAR -->
+  <header id="site-header" class="sticky top-0 z-40 bg-obsidian/80 backdrop-blur-xl border-b border-white/[0.11]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Left: Identity + Location -->
+      <a href="#top" class="flex items-center gap-2 sm:gap-3 group min-w-0 shrink">
+        <span class="relative flex h-2.5 w-2.5 shrink-0">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+        </span>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2.5 min-w-0">
+          <span class="font-display font-bold text-[13px] sm:text-sm tracking-tight text-alabaster group-hover:text-white transition truncate">JONATHAN HWANG</span>
+          <span class="hidden sm:inline text-white/20">/</span>
+          <span class="font-mono text-[10px] sm:text-[11px] text-slateMuted truncate">Wesley Chapel, FL</span>
+        </div>
+      </a>
+
+      <!-- Center: Anchor Links (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-4 text-xs font-medium text-slateMuted">
+        <a href="#deck" class="hover:text-alabaster transition">Deck</a>
+        <a href="#commerce" class="hover:text-alabaster transition">Commerce</a>
+        <a href="#community" class="hover:text-alabaster transition">Community</a>
+        <a href="#competitive" class="hover:text-alabaster transition">Competitive</a>
+        <a href="#background" class="hover:text-alabaster transition">Background</a>
+        <span class="text-white/15">|</span>
+        <a href="/bufferbloat" class="inline-flex items-center gap-1.5 text-alabaster/90 hover:text-vermilion transition whitespace-nowrap">
+          <span>Bufferbloat Test</span>
+          <span class="text-slateMuted text-[10px]">↗</span>
+        </a>
+        <a href="/faceit" title="FACEIT Connection Test (Demo)" class="inline-flex items-center gap-1.5 text-alabaster/90 hover:text-vermilion transition whitespace-nowrap">
+          <span>FACEIT Test (Demo)</span>
+          <span class="text-slateMuted text-[10px]">↗</span>
+        </a>
+      </nav>
+
+      <!-- Right: Clean Resume, Contact & Mobile Nav Toggle -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <button type="button" onclick="openResumeModal()" class="header-action-btn text-[11px] sm:text-xs font-medium px-2.5 sm:px-3.5 py-2 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-alabaster transition whitespace-nowrap">
+          <span class="hidden sm:inline">Clean </span>Resume
+        </button>
+        <a href="#contact" onclick="closeMobileMenu()" class="header-action-btn text-[11px] sm:text-xs font-semibold px-3 sm:px-4 py-2 rounded-full bg-vermilionBtn hover:bg-vermilion text-white transition shadow-lg shadow-vermilion/20 whitespace-nowrap">
+          Contact
+        </a>
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          onclick="toggleMobileMenu()"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Toggle navigation menu"
+          class="lg:hidden header-action-btn w-10 h-10 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-alabaster transition flex items-center justify-center shrink-0"
+        >
+          <svg id="mobile-menu-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg id="mobile-menu-icon-close" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation (below lg only) -->
+    <nav id="mobile-nav" aria-label="Mobile navigation" class="lg:hidden hidden border-t border-white/[0.11] bg-obsidian/95 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 grid grid-cols-2 gap-1.5 text-xs font-medium text-slateMuted">
+        <a href="#deck" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Deck</a>
+        <a href="#commerce" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Commerce</a>
+        <a href="#community" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Community</a>
+        <a href="#competitive" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Competitive</a>
+        <a href="#background" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Background</a>
+        <a href="/bufferbloat" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-alabaster hover:text-vermilion transition inline-flex items-center justify-between gap-1.5">
+          <span>Bufferbloat Test</span>
+          <span class="text-slateMuted text-[10px]">↗</span>
+        </a>
+        <a href="/faceit" onclick="closeMobileMenu()" style="grid-column:span 2 / span 2" class="px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-alabaster hover:text-vermilion transition inline-flex items-center justify-between gap-1.5">
+          <span>FACEIT Connection Test (Demo)</span>
+          <span class="text-slateMuted text-[10px]">↗</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">
+
+    <!-- ============================================================
+         SECTION 1: HERO & INTERACTIVE 3D HOLOGRAPHIC COLLECTOR DECK
+         ============================================================ -->
+    <section id="deck" class="scroll-mt-20 pt-10 pb-14 sm:pt-12 sm:pb-20 lg:pt-20 lg:pb-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+
+        <!-- Left Editorial Column -->
+        <div class="lg:col-span-7 space-y-7">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] font-mono text-[11px] tracking-wider text-slateMuted">
+            <span class="w-1.5 h-1.5 rounded-full bg-vermilion shrink-0"></span>
+            <span>OPS · TRUST &amp; SAFETY · COMMUNITY · ESPORTS</span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.06] text-alabaster">
+            Scaling commerce, building high-trust communities, and competing at the top.
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+            I'm Jonathan <span class="text-alabaster font-medium">"nax"</span> Hwang. I founded <span class="text-alabaster">N4YTCG</span>, a US trading card retailer scaled to <span class="text-alabaster">$1M+ in lifetime sales</span>, led frontline English-language community operations and crisis comms for ICON Foundation—peaking at <span class="text-alabaster">3M+ monthly pageviews</span> and a <span class="text-alabaster">20K-member</span> Telegram—and competed in ESEA-Invite for CS 1.6.
+          </p>
+
+          <!-- Quick-Contact Action Pills -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button type="button" onclick="copyValue('me@jonnyhwang.com', 'Email copied: me@jonnyhwang.com')" class="hero-pill inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.12] text-xs font-mono text-alabaster transition">
+              <svg class="w-3.5 h-3.5 text-vermilion" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <span>me@jonnyhwang.com</span>
+            </button>
+            <a href="https://n4ytcg.com" target="_blank" rel="noopener noreferrer" class="hero-pill inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.12] text-xs font-mono text-alabaster transition">
+              <span>n4ytcg.com</span>
+              <span class="text-slateMuted">↗</span>
+            </a>
+            <a href="https://reddit.com/u/naxypoo" target="_blank" rel="noopener noreferrer" class="hero-pill inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.12] text-xs font-mono text-alabaster transition">
+              <span>u/naxypoo</span>
+              <span class="text-slateMuted">↗</span>
+            </a>
+          </div>
+
+          <!-- High-Signal Key Metrics Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/[0.11]">
+            <div class="p-3.5 rounded-2xl bg-white/[0.045] border border-white/[0.11]">
+              <div class="font-display text-2xl font-bold text-alabaster">$1M+</div>
+              <div class="font-mono text-[11px] text-slateMuted mt-0.5">N4YTCG Sales</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white/[0.045] border border-white/[0.11]">
+              <div class="font-display text-2xl font-bold text-alabaster">3M+</div>
+              <div class="font-mono text-[11px] text-slateMuted mt-0.5">Peak Mo. Views</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white/[0.045] border border-white/[0.11]">
+              <div class="font-display text-2xl font-bold text-alabaster">460K+</div>
+              <div class="font-mono text-[11px] text-slateMuted mt-0.5">Reddit Members</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white/[0.045] border border-white/[0.11]">
+              <div class="font-display text-2xl font-bold text-vermilion">100%</div>
+              <div class="font-mono text-[11px] text-slateMuted mt-0.5">Seller Rating</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive 3D Graded Collector Deck -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <!-- Deck Selector Pills -->
+          <div class="flex flex-wrap justify-center gap-2 mb-5">
+            <button type="button" onclick="selectSlab(0)" id="slab-btn-0" aria-pressed="true" class="slab-tab px-3 py-2 md:py-1.5 rounded-full text-[11px] font-mono border transition">01 · N4YTCG</button>
+            <button type="button" onclick="selectSlab(1)" id="slab-btn-1" aria-pressed="false" class="slab-tab px-3 py-2 md:py-1.5 rounded-full text-[11px] font-mono border transition">02 · ICON Ops</button>
+            <button type="button" onclick="selectSlab(2)" id="slab-btn-2" aria-pressed="false" class="slab-tab px-3 py-2 md:py-1.5 rounded-full text-[11px] font-mono border transition">03 · Community</button>
+            <button type="button" onclick="selectSlab(3)" id="slab-btn-3" aria-pressed="false" class="slab-tab px-3 py-2 md:py-1.5 rounded-full text-[11px] font-mono border transition">04 · nax</button>
+          </div>
+
+          <!-- 3D Slab Stage -->
+          <div id="slab-scene" tabindex="0" role="button" aria-pressed="false" aria-label="Experience card. Activate to flip." class="slab-scene w-full max-w-[370px] h-[500px] sm:h-[480px] cursor-pointer select-none">
+            <div id="slab-tilt" class="slab-tilt w-full h-full">
+              <div id="slab-flipper" class="slab-flipper">
+
+                <!-- FRONT FACE -->
+                <div class="slab-face slab-front swiss-surface border border-white/15 shadow-2xl p-5 flex flex-col justify-between" aria-hidden="false">
+                  <div class="holo-foil"></div>
+                  <div class="holo-glare"></div>
+
+                  <!-- Graded Slab Header Plate -->
+                  <div class="relative z-10 rounded-xl bg-black/50 border border-white/12 px-3.5 py-2.5 flex items-center justify-between">
+                    <div>
+                      <div id="slab-grade-label" class="font-mono text-[10px] tracking-widest text-vermilion uppercase">GRADED · 2022–PRESENT</div>
+                      <div id="slab-serial" class="font-mono text-[11px] text-slateMuted">CERT #JH-001 · FOUNDER</div>
+                    </div>
+                    <div class="text-right">
+                      <div id="slab-score" class="font-display font-bold text-lg text-alabaster leading-none">10</div>
+                      <div class="font-mono text-[9px] text-slateMuted uppercase">GEM MT</div>
+                    </div>
+                  </div>
+
+                  <!-- Center Visual Artwork -->
+                  <div class="relative z-10 my-4 flex-1 rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent border border-white/12 p-5 flex flex-col justify-between overflow-hidden">
+                    <div class="flex items-start justify-between">
+                      <span id="slab-tag" class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-vermilion/15 text-vermilion border border-vermilion/30">E-COMMERCE</span>
+                      <span id="slab-year" class="font-mono text-[11px] text-slateMuted">2022–NOW</span>
+                    </div>
+
+                    <div class="my-auto py-3">
+                      <h2 id="slab-title" class="font-display text-3xl font-bold tracking-tight text-alabaster">N4YTCG LLC</h2>
+                      <p id="slab-subtitle" class="text-xs text-slateMuted mt-1.5 leading-relaxed">US online retailer of English &amp; Japanese trading card games scaled to $1M+ in lifetime sales.</p>
+                    </div>
+
+                    <!-- Primary Stat Callout -->
+                    <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-white/12">
+                      <div>
+                        <div id="slab-stat1-val" class="font-display text-xl font-bold text-alabaster">$1M+</div>
+                        <div id="slab-stat1-lbl" class="font-mono text-[10px] text-slateMuted">Lifetime Sales</div>
+                      </div>
+                      <div>
+                        <div id="slab-stat2-val" class="font-display text-xl font-bold text-alabaster">4.98 / 5</div>
+                        <div id="slab-stat2-lbl" class="font-mono text-[10px] text-slateMuted">176 Unfiltered Reviews</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Bottom Flip Hint -->
+                  <div class="relative z-10 flex items-center justify-between font-mono text-[10px] text-slateMuted px-1">
+                    <span id="slab-hint-left">TILT TO INSPECT FOIL</span>
+                    <span id="slab-hint-right" class="text-alabaster">CLICK TO FLIP ↻</span>
+                  </div>
+                </div>
+
+                <!-- BACK FACE (CERT & VERIFIED BREAKDOWN) -->
+                <div class="slab-face slab-back swiss-surface border border-white/15 shadow-2xl p-5 flex flex-col justify-between bg-[#131318]" aria-hidden="true">
+                  <div class="holo-foil opacity-25"></div>
+
+                  <div class="relative z-10 flex items-center justify-between gap-2 pb-3 border-b border-white/12">
+                    <div class="min-w-0">
+                      <div class="font-mono text-[10px] tracking-widest text-vermilion uppercase">CAREER RECORD</div>
+                      <h3 id="slab-back-title" class="font-display text-lg font-bold text-alabaster mt-0.5">N4YTCG LLC — Business Record</h3>
+                    </div>
+                    <span id="slab-back-cert" class="shrink-0 whitespace-nowrap font-mono text-[10px] px-2 py-1 rounded-md bg-white/[0.06] border border-white/12 text-slateMuted">#JH-001</span>
+                  </div>
+
+                  <!-- Back Bullet Breakdown -->
+                  <ul id="slab-back-bullets" class="relative z-10 space-y-2.5 my-4 text-xs text-slateMuted leading-relaxed flex-1 overflow-y-auto pr-1">
+                    <!-- Populated via JS -->
+                  </ul>
+
+                  <!-- Back Footer Plate -->
+                  <div class="relative z-10 pt-3 border-t border-white/12 flex items-center justify-between font-mono text-[10px]">
+                    <span id="slab-back-footer" class="text-slateMuted uppercase">SHOPIFY · EBAY · TCGPLAYER</span>
+                    <span class="text-vermilion">FLIP FRONT ↺</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <span id="slab-live-status" class="sr-only" aria-live="polite">Showing front of card</span>
+
+          <p id="slab-caption" class="font-mono text-[11px] text-slateMuted mt-4 text-center">
+            Select a card above or tap the slab to flip for details.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: COMMERCE & TRUST LEDGER (N4YTCG)
+         ============================================================ -->
+    <section id="commerce" class="scroll-mt-20 py-14 sm:py-20 border-t border-white/[0.11]">
+      <div class="max-w-2xl mb-10">
+        <div class="font-mono text-[11px] tracking-widest text-vermilion uppercase mb-2">02 / Commerce &amp; Operations</div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-alabaster">N4YTCG — Commerce &amp; Trust Ledger</h2>
+        <p class="text-slate-300 text-sm sm:text-base mt-2.5 leading-relaxed">
+          Founded and scaled an online US retailer of English and Japanese TCGs to <span class="text-alabaster">$1M+ in lifetime sales</span> and <span class="text-alabaster">2,200+ direct Shopify orders</span>—migrating core volume from eBay to Shopify while maintaining unfiltered trust and tight unit economics.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Growth & Unfiltered Trust Scoreboard -->
+        <div class="lg:col-span-6 space-y-6">
+          <!-- Shopify Migration Growth Card -->
+          <div class="swiss-surface rounded-3xl p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+              <div>
+                <div class="font-mono text-[11px] text-slateMuted uppercase">Shopify Store Growth</div>
+                <div class="font-display text-2xl font-bold text-alabaster mt-0.5">$125K → $303K</div>
+              </div>
+              <span class="font-mono text-xs px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">+142% Store Growth</span>
+            </div>
+
+            <!-- Visual Bar Comparison -->
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slateMuted">2022 (Year 1 · eBay → Shopify)</span>
+                  <span class="text-alabaster">$125K</span>
+                </div>
+                <div class="w-full h-2.5 bg-white/[0.08] rounded-full overflow-hidden">
+                  <div class="h-full bg-white/30 rounded-full" style="width: 41%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slateMuted">2024 (Direct Shopify Store)</span>
+                  <span class="text-vermilion font-semibold">$303K</span>
+                </div>
+                <div class="w-full h-2.5 bg-white/[0.08] rounded-full overflow-hidden">
+                  <div class="h-full bg-vermilion rounded-full" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="font-mono text-[10px] text-slateMuted mt-4">
+              Direct Shopify gross sales alone crossed $1.05M across 2,200+ orders (2022–2026), alongside 1.1K+ eBay items and 1,300+ TCGplayer sales.
+            </p>
+
+            <div class="grid grid-cols-3 gap-3 mt-5 pt-5 border-t border-white/[0.11]">
+              <div>
+                <div class="font-display text-xl font-bold text-alabaster">34%</div>
+                <div class="font-mono text-[10px] text-slateMuted">Repeat Buyers (2024)</div>
+              </div>
+              <div>
+                <div class="font-display text-xl font-bold text-alabaster">2,200+</div>
+                <div class="font-mono text-[10px] text-slateMuted">Shopify Orders</div>
+              </div>
+              <div>
+                <div class="font-display text-xl font-bold text-alabaster">US &amp; JP</div>
+                <div class="font-mono text-[10px] text-slateMuted">Distributors</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Unfiltered Trust Scoreboard -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="swiss-card rounded-2xl p-4">
+              <div class="font-mono text-[10px] text-slateMuted uppercase">Shopify Store</div>
+              <div class="font-display text-2xl font-bold text-alabaster mt-1">4.98 / 5</div>
+              <div class="font-mono text-[10px] text-slateMuted mt-1">176 unfiltered reviews</div>
+            </div>
+            <div class="swiss-card rounded-2xl p-4">
+              <div class="font-mono text-[10px] text-slateMuted uppercase">eBay</div>
+              <div class="font-display text-2xl font-bold text-emerald-400 mt-1">100%</div>
+              <div class="font-mono text-[10px] text-slateMuted mt-1">1.1K+ items sold</div>
+            </div>
+            <div class="swiss-card rounded-2xl p-4">
+              <div class="font-mono text-[10px] text-slateMuted uppercase">TCGplayer</div>
+              <div class="font-display text-2xl font-bold text-emerald-400 mt-1">100%</div>
+              <div class="font-mono text-[10px] text-slateMuted mt-1">1,300+ sales</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Unit-Economics & Tariff Margin Explorer -->
+        <div class="lg:col-span-6 swiss-surface rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-[11px] text-vermilion uppercase">Interactive Model</span>
+              <span class="font-mono text-[11px] text-slateMuted">Unit Economics</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-alabaster">Tariff, Freight &amp; Platform Margin Explorer</h3>
+            <p class="text-xs text-slate-300 mt-1">Adjust wholesale cost, Japanese import freight/tariffs, and channel fees to see why migrating from marketplaces to Shopify protects margin.</p>
+
+            <div class="space-y-5 mt-6">
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-2">
+                  <label for="sl-price" class="text-slateMuted">Retail Box Price</label>
+                  <span id="val-price" class="text-alabaster">$120</span>
+                </div>
+                <input id="sl-price" type="range" min="30" max="250" value="120" oninput="updateMarginModel()" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-2">
+                  <label for="sl-cogs" class="text-slateMuted">Wholesale Cost (COGS)</label>
+                  <span id="val-cogs" class="text-alabaster">$78</span>
+                </div>
+                <input id="sl-cogs" type="range" min="15" max="180" value="78" oninput="updateMarginModel()" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-2">
+                  <label for="sl-freight" class="text-slateMuted">Tariff + Intl. Freight</label>
+                  <span id="val-freight" class="text-alabaster">$11</span>
+                </div>
+                <input id="sl-freight" type="range" min="0" max="35" value="11" oninput="updateMarginModel()" />
+              </div>
+
+              <!-- Channel Toggle -->
+              <div class="flex items-stretch gap-2 pt-1">
+                <button type="button" onclick="setChannel('shopify')" id="ch-shopify" aria-pressed="true" class="channel-btn flex-1 px-2 py-2 rounded-xl font-mono text-[11px] sm:text-xs border transition">Shopify (2.9% + $0.30)</button>
+                <button type="button" onclick="setChannel('marketplace')" id="ch-marketplace" aria-pressed="false" class="channel-btn flex-1 px-2 py-2 rounded-xl font-mono text-[11px] sm:text-xs border transition">eBay / TCGp (~13%)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Output Readout -->
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 mt-6 pt-5 border-t border-white/[0.11]">
+            <div class="min-w-0 p-2.5 sm:p-3 rounded-2xl bg-white/[0.04] border border-white/[0.10] flex flex-col justify-between">
+              <div class="font-mono text-[10px] text-slateMuted leading-tight">
+                <span class="sm:hidden">Platform Fee</span>
+                <span class="hidden sm:inline">Platform / Payment Fee</span>
+              </div>
+              <div id="out-fee" class="font-display text-sm sm:text-lg tabular-nums font-bold text-alabaster mt-1">$3.78</div>
+            </div>
+            <div class="min-w-0 p-2.5 sm:p-3 rounded-2xl bg-white/[0.04] border border-white/[0.10] flex flex-col justify-between">
+              <div class="font-mono text-[10px] text-slateMuted leading-tight">
+                <span class="sm:hidden">Est. Profit</span>
+                <span class="hidden sm:inline">Est. Contribution</span>
+              </div>
+              <div id="out-profit" class="font-display text-sm sm:text-lg tabular-nums font-bold text-emerald-400 mt-1">$27.22</div>
+            </div>
+            <div class="min-w-0 p-2.5 sm:p-3 rounded-2xl bg-white/[0.04] border border-white/[0.10] flex flex-col justify-between">
+              <div class="font-mono text-[10px] text-slateMuted leading-tight">
+                <span class="sm:hidden">Margin</span>
+                <span class="hidden sm:inline">Contrib. Margin</span>
+              </div>
+              <div id="out-margin" class="font-display text-sm sm:text-lg tabular-nums font-bold text-vermilion mt-1">22.7%</div>
+            </div>
+          </div>
+          <p class="font-mono text-[10px] text-slateMuted mt-2.5">Estimate only. Excludes outbound shipping, packaging, labor, refunds, ads, and overhead. eBay/TCGplayer fees vary; ~13% is illustrative.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: SIGNAL VS. NOISE COMMUNITY OPS LAB
+         ============================================================ -->
+    <section id="community" class="scroll-mt-20 py-14 sm:py-20 border-t border-white/[0.11]">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div class="max-w-2xl">
+          <div class="font-mono text-[11px] tracking-widest text-vermilion uppercase mb-2">03 / Community Operations</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-alabaster">Signal vs. Noise Lab</h2>
+          <p class="text-slate-300 text-sm sm:text-base mt-2.5 leading-relaxed">
+            Running high-traffic communities—from <span class="text-alabaster">460K+ Reddit members</span> to <span class="text-alabaster">3M+ peak monthly pageviews</span>—takes clear human comms backed by sharp automation. Toggle rules below to clean up a live moderation queue.
+          </p>
+        </div>
+
+        <!-- Live Signal Health Gauge -->
+        <div class="swiss-card rounded-2xl px-5 py-4 min-w-[220px]">
+          <div class="flex items-center justify-between font-mono text-[11px] text-slateMuted">
+            <span>SIGNAL HEALTH</span>
+            <span id="signal-score" class="text-alabaster font-bold">35%</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full mt-2.5 overflow-hidden">
+            <div id="signal-bar" class="h-full bg-vermilion rounded-full transition-all duration-300" style="width: 35%"></div>
+          </div>
+          <div id="signal-status" class="font-mono text-[10px] text-slateMuted mt-2">3/3 noisy items active</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Rule Toggles -->
+        <div class="lg:col-span-5 space-y-3">
+          <button type="button" onclick="toggleRule('domain')" id="rule-btn-domain" aria-pressed="false" class="w-full text-left swiss-card rounded-2xl p-4 flex items-start justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs font-semibold text-alabaster">domain_blacklist.yaml</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/[0.07] text-slateMuted">AutoMod YAML</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1.5">Blocks banned scam domains and affiliate spam links automatically on submission.</p>
+            </div>
+            <span id="rule-pill-domain" class="shrink-0 font-mono text-[10px] px-2.5 py-1 rounded-full border border-white/15 text-slateMuted">OFF</span>
+          </button>
+
+          <button type="button" onclick="toggleRule('crisis')" id="rule-btn-crisis" aria-pressed="false" class="w-full text-left swiss-card rounded-2xl p-4 flex items-start justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs font-semibold text-alabaster">crisis_guard_automation</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/[0.07] text-slateMuted">Reddit Rules &amp; Auto</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1.5">Filters brigading, duplicate panic threads, and rule-breaking posts during high-traffic spikes.</p>
+            </div>
+            <span id="rule-pill-crisis" class="shrink-0 font-mono text-[10px] px-2.5 py-1 rounded-full border border-white/15 text-slateMuted">OFF</span>
+          </button>
+
+          <button type="button" onclick="toggleRule('ama')" id="rule-btn-ama" aria-pressed="false" class="w-full text-left swiss-card rounded-2xl p-4 flex items-start justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs font-semibold text-alabaster">ama_episode_hub.config</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/[0.07] text-slateMuted">Programming</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1.5">Pins official AMAs and episode discussion threads while routing off-topic chatter.</p>
+            </div>
+            <span id="rule-pill-ama" class="shrink-0 font-mono text-[10px] px-2.5 py-1 rounded-full border border-white/15 text-slateMuted">OFF</span>
+          </button>
+
+          <!-- Compact ICON & Reddit Proof Card -->
+          <div class="swiss-surface rounded-2xl p-5 mt-4 space-y-3">
+            <div>
+              <div class="font-mono text-[10px] tracking-widest text-vermilion uppercase">Frontline Scale · ICON &amp; Reddit</div>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Sole paid US liaison for ICON Foundation across Reddit, Telegram &amp; Medium before recruiting and leading a 10-moderator volunteer team.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-center">
+              <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.10]">
+                <div class="font-display font-bold text-lg text-alabaster">3M+</div>
+                <div class="font-mono text-[10px] text-slateMuted">Peak Mo. Views</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.10]">
+                <div class="font-display font-bold text-lg text-alabaster">20K</div>
+                <div class="font-mono text-[10px] text-slateMuted">ICON Telegram</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.10]">
+                <div class="font-display font-bold text-lg text-alabaster">10</div>
+                <div class="font-mono text-[10px] text-slateMuted">Volunteer Mods Led</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.10]">
+                <div class="font-display font-bold text-lg text-alabaster">9K</div>
+                <div class="font-mono text-[10px] text-slateMuted">Lorcana Discord</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Moderation Playbook Demo -->
+        <div class="lg:col-span-7 swiss-surface rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/[0.11]">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span class="font-mono text-xs text-alabaster">MODERATION PLAYBOOK DEMO</span>
+            </div>
+            <span class="font-mono text-[11px] text-slateMuted">r/MrRobot · r/Lorcana · Discord</span>
+          </div>
+
+          <div id="mod-queue-list" class="divide-y divide-white/[0.08] my-2">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="pt-4 border-t border-white/[0.11] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-slateMuted">
+            <span>AutoModerator (YAML) + Reddit Rules &amp; Automation</span>
+            <button type="button" id="toggle-all-rules-btn" onclick="toggleAllRules()" class="enable-rules-btn text-vermilion hover:text-orange-400 transition">Enable All Rules →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 4: COMPETITIVE HISTORY & OPERATIONAL CASE STUDY
+         ============================================================ -->
+    <section id="competitive" class="scroll-mt-20 py-14 sm:py-20 border-t border-white/[0.11]">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div class="max-w-2xl">
+          <div class="font-mono text-[11px] tracking-widest text-vermilion uppercase mb-2">04 / Competitive Gaming</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-alabaster">Competitive History</h2>
+          <p class="text-slate-300 text-sm sm:text-base mt-2.5 leading-relaxed">
+            Decades of competitive FPS experience—understanding tournament ecosystems, ranked ladders, and player communities from the inside out.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 self-start md:self-auto">
+          <a href="/bufferbloat" class="swiss-card rounded-2xl px-4 py-3 inline-flex items-center gap-3 group">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>
+            <div class="text-left">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-slateMuted">Network Tool</div>
+              <div class="font-mono text-xs text-alabaster group-hover:text-vermilion transition">Bufferbloat &amp; Latency Test ↗</div>
+            </div>
+          </a>
+          <a href="/faceit" class="swiss-card rounded-2xl px-4 py-3 inline-flex items-center gap-3 group">
+            <span class="w-2 h-2 rounded-full bg-vermilion shrink-0"></span>
+            <div class="text-left">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-slateMuted">Demo / Showcase</div>
+              <div class="font-mono text-xs text-alabaster group-hover:text-vermilion transition">FACEIT Connection Test (Demo) ↗</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- FACEIT Live Match Support -->
+      <div class="swiss-surface rounded-3xl p-6 sm:p-7 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
+        <div class="shrink-0">
+          <div class="font-mono text-[11px] tracking-widest text-vermilion uppercase mb-2">LIVE MATCH SUPPORT</div>
+          <h3 class="font-display text-xl font-bold text-alabaster">FACEIT Tech Support Admin</h3>
+          <p class="font-mono text-xs text-slateMuted mt-1">Volunteer · Dec 2026–Present</p>
+        </div>
+        <ul class="space-y-2 text-sm text-slate-300 leading-relaxed max-w-2xl">
+          <li class="flex items-start gap-2.5">
+            <span class="mt-2 w-1.5 h-1.5 rounded-full bg-vermilion shrink-0"></span>
+            <span>Triage live CS2 match support tickets, troubleshooting player disconnects and reversing queue bans for verified drops.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="mt-2 w-1.5 h-1.5 rounded-full bg-vermilion shrink-0"></span>
+            <span>Reassign active matches to alternate server locations via backend admin tools when servers are impacted by regional outages or DDoS disruptions.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left: 4 Prestige Broadcast Tiles -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="swiss-card rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[11px] tracking-wider text-vermilion uppercase">COUNTER-STRIKE 1.6</div>
+              <div class="font-display text-3xl font-bold text-alabaster mt-3">ESEA-Invite</div>
+              <div class="font-mono text-xs text-slate-300 mt-1.5">Played as "nax"</div>
+            </div>
+            <div class="w-10 h-1 rounded-full bg-vermilion mt-6"></div>
+          </div>
+
+          <div class="swiss-card rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[11px] tracking-wider text-slateMuted uppercase">VALORANT</div>
+              <div class="font-display text-3xl font-bold text-alabaster mt-3">Radiant</div>
+              <div class="font-mono text-xs text-slate-300 mt-1.5">Peak rank · Top Competitive Tier</div>
+            </div>
+            <div class="w-10 h-1 rounded-full bg-white/25 mt-6"></div>
+          </div>
+
+          <div class="swiss-card rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[11px] tracking-wider text-slateMuted uppercase">OVERWATCH</div>
+              <div class="font-display text-3xl font-bold text-alabaster mt-3">Top 500</div>
+              <div class="font-mono text-xs text-slate-300 mt-1.5">Peak leaderboard placement</div>
+            </div>
+            <div class="w-10 h-1 rounded-full bg-white/25 mt-6"></div>
+          </div>
+
+          <div class="swiss-card rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[11px] tracking-wider text-slateMuted uppercase">COMPETITIVE TENURE</div>
+              <div class="font-display text-3xl font-bold text-alabaster mt-3">20+ Years</div>
+              <div class="font-mono text-xs text-slate-300 mt-1.5">2005–Present · Competitive FPS</div>
+            </div>
+            <div class="w-10 h-1 rounded-full bg-white/25 mt-6"></div>
+          </div>
+        </div>
+
+        <!-- Right: Operational Case Study (Support Triage) -->
+        <div class="lg:col-span-5 swiss-surface rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <div class="font-mono text-[10px] tracking-widest text-vermilion uppercase">Operational Case Study</div>
+                <h3 class="font-display text-lg font-bold text-alabaster mt-0.5">Latency Support Triage</h3>
+              </div>
+              <span class="shrink-0 font-mono text-[10px] px-2.5 py-1 rounded-full bg-vermilion/15 text-vermilion border border-vermilion/30 whitespace-nowrap">TIER-0 CONCEPT</span>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.10]">
+                <div class="font-mono text-[10px] tracking-wider text-slateMuted uppercase">01 · Problem</div>
+                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                  Lagging players are routinely sent to basic speed tests that miss UDP jitter and bufferbloat, creating avoidable Tier-1 tickets and noisy escalations for local home-network spikes.
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.10]">
+                <div class="font-mono text-[10px] tracking-wider text-slateMuted uppercase">02 · Approach</div>
+                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                  Prototyped zero-install browser diagnostics measuring loaded latency and 64-tick WebRTC UDP stability—turning raw metrics into plain-English verdicts, fix steps, and collapsible support telemetry.
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.10]">
+                <div class="font-mono text-[10px] tracking-wider text-emerald-400 uppercase">03 · Outcome</div>
+                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                  Illustrates a self-serve Tier-0 deflection flow: isolate Wi-Fi jitter and home-upload saturation before a ticket is opened, reserving vendor escalations for genuine routing faults.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-white/[0.11] font-mono text-[10px] text-slateMuted">
+            <span>64-TICK UDP · LOADED LATENCY</span>
+            <span class="text-alabaster whitespace-nowrap">OPS PROTOTYPE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 5: BACKGROUND, SKILLS & CONTACT
+         ============================================================ -->
+    <section id="background" class="scroll-mt-20 py-14 sm:py-20 border-t border-white/[0.11]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Skills -->
+        <div class="lg:col-span-7 swiss-surface rounded-3xl p-6 sm:p-8 space-y-6">
+          <div>
+            <div class="font-mono text-[11px] tracking-widest text-vermilion uppercase mb-2">05 / Core Capabilities</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-alabaster">Skills &amp; Tooling</h2>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <div class="font-mono text-xs text-alabaster mb-2">Commerce &amp; Operations</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Shopify</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">eBay &amp; TCGplayer</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Distributor &amp; Supplier Partnerships</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Pricing &amp; Margin Modeling</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Chargeback &amp; Dispute Prevention</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Live Chat &amp; Ticketing (Zoho SalesIQ)</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Customer Support &amp; Retention</span>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <div class="font-mono text-xs text-alabaster mb-2">Community &amp; Moderation</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Reddit / Discord / Telegram</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">AutoModerator (YAML)</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Reddit Rules &amp; Automation</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Crisis Communications</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">AMA &amp; Event Programming</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Volunteer Team Leadership</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Twitch &amp; OBS</span>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <div class="font-mono text-xs text-alabaster mb-2">Match Support &amp; Diagnostics</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">FACEIT Live Match Support</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Server Region Switching</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Connection &amp; Disconnect Triage</span>
+                <span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/12 font-mono text-[11px] text-slateMuted">Latency &amp; Bufferbloat Diagnostics</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Education & Direct Contact -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+          <div class="swiss-surface rounded-3xl p-6 sm:p-7">
+            <div class="font-mono text-[11px] tracking-widest text-vermilion uppercase mb-2">Education</div>
+            <h3 class="font-display text-xl font-bold text-alabaster">Binghamton University</h3>
+            <p class="text-xs text-slateMuted mt-1">Binghamton, NY</p>
+            <p class="text-sm text-alabaster/90 mt-3 leading-relaxed">
+              Coursework toward B.S. in Business Administration (MIS Concentration), 4 courses remaining (Expected 2027).
+            </p>
+          </div>
+
+          <div id="contact" class="scroll-mt-20 swiss-surface rounded-3xl p-6 sm:p-7 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[11px] tracking-widest text-vermilion uppercase mb-2">Direct Contact</div>
+              <h3 class="font-display text-xl font-bold text-alabaster">Let's build something people actually trust.</h3>
+              <p class="text-xs text-slate-300 mt-2">Reach out about opportunities in esports game operations, Trust &amp; Safety, marketplace operations, community leadership, or TCG partnerships.</p>
+            </div>
+            <div class="mt-5 space-y-3">
+              <div class="flex flex-wrap gap-2.5">
+                <a href="mailto:me@jonnyhwang.com" class="hero-pill inline-flex items-center px-4 py-2.5 rounded-full bg-vermilionBtn hover:bg-vermilion text-white font-mono text-xs font-semibold transition shadow-lg shadow-vermilion/20">
+                  Email me@jonnyhwang.com
+                </a>
+                <button type="button" onclick="copyValue('me@jonnyhwang.com', 'Email copied: me@jonnyhwang.com')" class="hero-pill inline-flex items-center px-4 py-2.5 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] text-alabaster font-mono text-xs transition">
+                  Copy Email
+                </button>
+                <button type="button" onclick="openResumeModal()" class="hero-pill inline-flex items-center px-4 py-2.5 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] text-alabaster font-mono text-xs transition">
+                  Open Clean Resume
+                </button>
+              </div>
+
+              <!-- Social Handles: Discord (direct profile link + quick copy) & X -->
+              <div class="flex flex-wrap gap-2.5 pt-3 border-t border-white/[0.11]">
+                <div class="inline-flex items-center rounded-full border border-white/15 bg-white/[0.05] overflow-hidden font-mono text-xs">
+                  <a href="https://discord.com/users/1424548121953960069" target="_blank" rel="noopener noreferrer" class="discord-split-link inline-flex items-center gap-2 pl-3.5 pr-2.5 py-2 hover:bg-white/[0.08] text-alabaster transition">
+                    <svg class="w-3.5 h-3.5 text-slateMuted" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                    <span>@nax_dv</span>
+                    <span class="text-slateMuted">↗</span>
+                  </a>
+                  <button type="button" onclick="copyValue('nax_dv', 'Discord copied: @nax_dv')" title="Copy Discord handle" class="discord-split-copy px-3.5 md:px-2.5 py-2 border-l border-white/12 hover:bg-white/[0.08] text-[10px] text-slateMuted hover:text-alabaster transition">
+                    copy
+                  </button>
+                </div>
+                <a href="https://x.com/nax_dv" target="_blank" rel="noopener noreferrer" class="discord-split-link inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] text-alabaster font-mono text-xs transition">
+                  <svg class="w-3 h-3 text-slateMuted" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                  <span>@nax_dv</span>
+                  <span class="text-slateMuted">↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 border-t border-white/[0.11] py-8 mt-8">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-slateMuted">
+      <span>© Jonathan Hwang (nax) · Wesley Chapel, FL</span>
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:gap-5">
+        <a href="/bufferbloat" class="footer-link text-alabaster hover:text-vermilion transition">Bufferbloat Test ↗</a>
+        <a href="/faceit" class="footer-link text-alabaster hover:text-vermilion transition">FACEIT Connection Test (Demo) ↗</a>
+        <a href="mailto:me@jonnyhwang.com" class="footer-link hover:text-alabaster transition">me@jonnyhwang.com</a>
+        <a href="https://discord.com/users/1424548121953960069" target="_blank" rel="noopener noreferrer" class="footer-link hover:text-alabaster transition">Discord: @nax_dv</a>
+        <a href="https://x.com/nax_dv" target="_blank" rel="noopener noreferrer" class="footer-link hover:text-alabaster transition">x.com/nax_dv</a>
+        <a href="https://n4ytcg.com" target="_blank" rel="noopener noreferrer" class="footer-link hover:text-alabaster transition">n4ytcg.com</a>
+        <a href="https://reddit.com/u/naxypoo" target="_blank" rel="noopener noreferrer" class="footer-link hover:text-alabaster transition">reddit.com/u/naxypoo</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       CLEAN RESUME MODAL (PRINT / PDF READY)
+       ============================================================ -->
+  <div id="resume-modal" role="dialog" aria-modal="true" aria-labelledby="resume-modal-title" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/80 backdrop-blur-md p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-6 overflow-y-auto" onclick="handleModalBackdrop(event)">
+    <div class="relative w-full max-w-3xl my-auto">
+      <!-- Modal Action Bar -->
+      <div class="no-print sticky top-[env(safe-area-inset-top)] z-20 flex flex-wrap items-center justify-between gap-2 mb-3 px-2.5 py-2 rounded-xl bg-obsidian/90 backdrop-blur-md border border-white/12">
+        <span class="font-mono text-[11px] sm:text-xs text-slateMuted">CLEAN ATS / PRINT-READY RESUME</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="modal-action-btn px-3.5 py-1.5 rounded-full bg-vermilionBtn hover:bg-vermilion text-white font-mono text-xs font-semibold transition">
+            Print / Save PDF
+          </button>
+          <button type="button" id="resume-close-btn" onclick="closeResumeModal()" class="modal-action-btn px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-alabaster font-mono text-xs transition">
+            Close ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Resume Document -->
+      <article id="printable-resume" class="bg-white text-gray-900 rounded-2xl shadow-2xl p-6 sm:p-10 text-[13px] leading-relaxed">
+        <!-- Header (Phone removed for public privacy) -->
+        <header class="border-b border-gray-200 pb-4 mb-5">
+          <h1 id="resume-modal-title" class="text-2xl font-bold tracking-tight text-gray-950">Jonathan Hwang</h1>
+          <p class="text-xs font-medium text-gray-600 mt-0.5">Operations · Trust &amp; Safety · Community · Esports</p>
+          <p class="text-xs text-gray-600 mt-1">
+            Wesley Chapel, FL &nbsp;·&nbsp; <a href="https://jonnyhwang.com" target="_blank" rel="noopener noreferrer" class="resume-portfolio-link">Portfolio: jonnyhwang.com</a> &nbsp;·&nbsp; <a href="mailto:me@jonnyhwang.com" class="resume-link">me@jonnyhwang.com</a> &nbsp;·&nbsp; <a href="https://n4ytcg.com" target="_blank" rel="noopener noreferrer" class="resume-link">n4ytcg.com</a> &nbsp;·&nbsp; <a href="https://reddit.com/u/naxypoo" target="_blank" rel="noopener noreferrer" class="resume-link">reddit.com/u/naxypoo</a>
+          </p>
+        </header>
+
+        <!-- Summary -->
+        <section class="mb-5">
+          <h2 class="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">Summary</h2>
+          <p class="text-gray-800">
+            Founder of N4YTCG, an online TCG retailer scaled to $1M+ in lifetime sales, and community/communications lead who directed frontline English-language community operations and crisis communications for ICON Foundation—managing a subreddit that peaked at 3M+ monthly pageviews in early 2018 and a 20K-member Telegram group. Competed in ESEA-Invite for CS 1.6. Targeting roles in esports game operations, Trust &amp; Safety, marketplace operations, or community leadership.
+          </p>
+        </section>
+
+        <!-- Experience -->
+        <section class="mb-5">
+          <h2 class="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-2">Experience</h2>
+
+          <div class="mb-4">
+            <div class="flex flex-wrap justify-between items-baseline gap-2">
+              <h3 class="font-bold text-gray-950">Founder &amp; Owner | N4YTCG LLC (n4ytcg.com), Wesley Chapel, FL</h3>
+              <span class="text-xs text-gray-500 font-medium">May 2022 – Present</span>
+            </div>
+            <ul class="list-disc pl-5 mt-1.5 space-y-1 text-gray-800">
+              <li>Founded and scaled a US online retailer of English and Japanese trading card games to $1.05M+ in direct Shopify gross sales across 2,200+ Shopify orders (2022–2026), alongside eBay and TCGplayer channels.</li>
+              <li>Migrated primary volume from eBay to the store's own Shopify site, growing direct store sales from $125K in 2022 to $303K in 2024 with a 34% repeat-buyer rate.</li>
+              <li>Maintain 100% positive seller ratings on eBay (1.1K+ items sold) and TCGplayer (1,300+ sales), plus a 4.98/5 rating across 176 unfiltered store reviews.</li>
+              <li>Build US and Japanese distributor and supplier partnerships, pitch publishers on US distribution, and own pricing and margin models accounting for tariffs, international freight, and platform fees.</li>
+              <li>Direct end-to-end fulfillment (1–2 day in-stock handling across 4,000+ total orders), accounting, and risk controls maintaining a sub-0.05% dispute rate.</li>
+            </ul>
+          </div>
+
+          <div class="mb-4">
+            <div class="flex flex-wrap justify-between items-baseline gap-2">
+              <h3 class="font-bold text-gray-950">Community &amp; Communications Lead (Contract) | ICON Foundation, Tampa Bay Area, FL</h3>
+              <span class="text-xs text-gray-500 font-medium">Jan 2018 – Jun 2021</span>
+            </div>
+            <ul class="list-disc pl-5 mt-1.5 space-y-1 text-gray-800">
+              <li>Led frontline English-language community operations, crisis communications, community updates, and AMAs—serving as the primary liaison to ICON's development team across Reddit, Telegram, and the ICON community Medium.</li>
+              <li>Managed r/helloicon (34K subscribers, peaking at 3M+ monthly pageviews in early 2018) and a 20K-member Telegram group with near-round-the-clock moderation across a major time-zone gap.</li>
+              <li>Operated as the sole paid US team member for over a year—bridging the Korea-based dev team with global English-speaking users—before recruiting, mentoring, and leading 10 volunteer moderators.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap justify-between items-baseline gap-2">
+              <h3 class="font-bold text-gray-950">Tech Support Admin (Volunteer) | FACEIT</h3>
+              <span class="text-xs text-gray-500 font-medium">Dec 2026 – Present</span>
+            </div>
+            <ul class="list-disc pl-5 mt-1.5 space-y-1 text-gray-800">
+              <li>Handle live Counter-Strike 2 match support queues, triaging player disconnects and reversing queue bans for verified drops.</li>
+              <li>Reassign active matches to alternate server locations via backend admin tools during server outages or regional DDoS disruptions to minimize downtime.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Community Leadership -->
+        <section class="mb-5">
+          <h2 class="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-2">Community Leadership</h2>
+          <div class="flex flex-wrap justify-between items-baseline gap-2">
+            <h3 class="font-bold text-gray-950">Lead Moderator | r/MrRobot, r/Lorcana &amp; Other Communities</h3>
+            <span class="text-xs text-gray-500 font-medium">2015 – Present</span>
+          </div>
+          <ul class="list-disc pl-5 mt-1.5 space-y-1 text-gray-800">
+            <li>Moderate subreddits totaling 460K+ combined members (including r/MrRobot at 264K and r/Lorcana at 96K), and built the 9K-member r/Lorcana community Discord server from scratch ahead of the official server launch.</li>
+            <li>Helped coordinate community AMAs and ran episode/rewatch discussion threads across TV and gaming subs, and configured AutoModerator (YAML) alongside Reddit Rules &amp; Automation to filter spam, banned domains, and rule-breaking posts.</li>
+          </ul>
+        </section>
+
+        <!-- Competitive Gaming & Operational Prototyping -->
+        <section class="mb-5">
+          <h2 class="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">Competitive Gaming &amp; Operational Prototyping</h2>
+          <ul class="list-disc pl-5 space-y-1 text-gray-800">
+            <li>Competed in ESEA-Invite for CS 1.6 as "nax." Also reached Radiant in Valorant and Top 500 on the Overwatch competitive leaderboard.</li>
+            <li>Prototyped browser-based bufferbloat and 64-tick UDP latency triage demos (<a href="https://jonnyhwang.com/bufferbloat" target="_blank" rel="noopener noreferrer" class="resume-link">/bufferbloat</a>, <a href="https://jonnyhwang.com/faceit" target="_blank" rel="noopener noreferrer" class="resume-link">/faceit</a>) illustrating how gaming platforms can isolate local home-network spikes from server routing issues to reduce Tier-1 escalations.</li>
+          </ul>
+        </section>
+
+        <!-- Skills -->
+        <section class="mb-5">
+          <h2 class="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">Skills</h2>
+          <p class="text-gray-800"><strong class="text-gray-950">Commerce &amp; Operations:</strong> Shopify, eBay, TCGplayer, distributor &amp; supplier partnerships, pricing &amp; margin modeling (tariffs, freight, platform fees), chargeback &amp; dispute prevention, live chat &amp; ticketing (Zoho SalesIQ), customer support &amp; retention.</p>
+          <p class="text-gray-800 mt-1"><strong class="text-gray-950">Community &amp; Moderation:</strong> Reddit, Discord, and Telegram management, AutoModerator (YAML), Reddit Rules &amp; Automation, crisis communications, AMA &amp; event programming, volunteer team leadership, Twitch &amp; OBS.</p>
+          <p class="text-gray-800 mt-1"><strong class="text-gray-950">Match Support &amp; Diagnostics:</strong> FACEIT live match support, server region switching, connection &amp; disconnect triage, latency &amp; bufferbloat diagnostics.</p>
+        </section>
+
+        <!-- Education -->
+        <section>
+          <h2 class="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">Education</h2>
+          <p class="text-gray-800">
+            <strong class="text-gray-950">Binghamton University, Binghamton, NY</strong> — Coursework toward B.S. in Business Administration (MIS Concentration), 4 courses remaining (Expected 2027)
+          </p>
+        </section>
+      </article>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       INTERACTIVE JAVASCRIPT
+       ============================================================ -->
+  <script>
+    // Touch-only device helper (true on phones/tablets without a mouse, false on desktop & touchscreen laptops)
+    const coarsePointerMQ = window.matchMedia('(any-hover: none) and (pointer: coarse)');
+    function isTouchPrimary() {
+      return coarsePointerMQ.matches;
+    }
+
+    // ------------------------------------------------------------
+    // 0. Mobile Header Dropdown Menu (below lg only)
+    // ------------------------------------------------------------
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-nav');
+      const btn = document.getElementById('mobile-menu-btn');
+      const iconOpen = document.getElementById('mobile-menu-icon-open');
+      const iconClose = document.getElementById('mobile-menu-icon-close');
+      if (!menu || !btn) return;
+
+      const isHidden = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+      if (iconOpen && iconClose) {
+        iconOpen.classList.toggle('hidden', !isHidden);
+        iconClose.classList.toggle('hidden', isHidden);
+      }
+    }
+
+    function closeMobileMenu(restoreFocus = false) {
+      const menu = document.getElementById('mobile-nav');
+      const btn = document.getElementById('mobile-menu-btn');
+      const iconOpen = document.getElementById('mobile-menu-icon-open');
+      const iconClose = document.getElementById('mobile-menu-icon-close');
+      if (!menu || menu.classList.contains('hidden')) return;
+
+      const focusWasInMenu = menu.contains(document.activeElement);
+      menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (iconOpen && iconClose) {
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+      }
+      if (restoreFocus && focusWasInMenu && btn) {
+        btn.focus({ preventScroll: true });
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const header = document.getElementById('site-header');
+      if (header && !header.contains(e.target)) {
+        closeMobileMenu();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024) {
+        closeMobileMenu();
+      }
+    });
+
+    // ------------------------------------------------------------
+    // 1. Ambient Cursor Spotlight (Non-touch Pointers)
+    // ------------------------------------------------------------
+    let spotlightRafId = null;
+    let pendingSpotX = 0;
+    let pendingSpotY = 0;
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      pendingSpotX = e.clientX;
+      pendingSpotY = e.clientY;
+      if (spotlightRafId !== null) return;
+      spotlightRafId = requestAnimationFrame(() => {
+        spotlightRafId = null;
+        document.documentElement.style.setProperty('--spot-x', pendingSpotX + 'px');
+        document.documentElement.style.setProperty('--spot-y', pendingSpotY + 'px');
+      });
+    });
+
+    // ------------------------------------------------------------
+    // 2. Toast & Clipboard Utility
+    // ------------------------------------------------------------
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-text');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('translate-y-12', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-12', 'opacity-0');
+      }, 2400);
+    }
+
+    function fallbackCopyText(val, label) {
+      const ta = document.createElement('textarea');
+      ta.value = val;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      ta.style.fontSize = '16px';
+      document.body.appendChild(ta);
+      ta.focus({ preventScroll: true });
+      ta.select();
+      ta.setSelectionRange(0, val.length);
+      try {
+        const ok = document.execCommand('copy');
+        showToast(ok ? (label || 'Copied to clipboard') : 'Copy failed');
+      } catch (err) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyValue(val, label) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(val).then(
+          () => showToast(label || 'Copied to clipboard'),
+          () => fallbackCopyText(val, label)
+        );
+      } else {
+        fallbackCopyText(val, label);
+      }
+    }
+
+    // ------------------------------------------------------------
+    // 3. 3D Graded Collector Deck Data, Selection, Flip & Tilt
+    // ------------------------------------------------------------
+    const SLABS = [
+      {
+        grade: 'GRADED · 2022–PRESENT',
+        serial: 'CERT #JH-001 · FOUNDER',
+        certShort: '#JH-001',
+        score: '10',
+        tag: 'E-COMMERCE',
+        year: '2022–NOW',
+        title: 'N4YTCG LLC',
+        subtitle: 'US online retailer of English & Japanese trading card games scaled to $1M+ in lifetime sales.',
+        stat1Val: '$1M+',
+        stat1Lbl: 'Lifetime Sales',
+        stat2Val: '4.98 / 5',
+        stat2Lbl: '176 Unfiltered Reviews',
+        backTitle: 'N4YTCG LLC — Business Record',
+        backFooter: 'SHOPIFY · EBAY · TCGPLAYER',
+        bullets: [
+          '2,200+ direct Shopify orders ($1.05M+ Shopify gross sales, 2022–2026); grew direct sales from $125K (2022) to $303K (2024) with 34% repeat buyers.',
+          '100% positive seller ratings on eBay (1.1K+ items) and TCGplayer (1,300+ sales).',
+          'US & Japanese distributor partnerships, publisher pitching, and tariff/freight margin modeling.',
+          'Direct ownership of fulfillment (4,000+ orders), accounting, and checkout/chargeback controls.'
+        ]
+      },
+      {
+        grade: 'GRADED · 2018–2021',
+        serial: 'CERT #JH-002 · COMMUNITY OPS',
+        certShort: '#JH-002',
+        score: '10',
+        tag: 'CRISIS & COMMS',
+        year: '2018–2021',
+        title: 'ICON Foundation',
+        subtitle: 'Frontline English-language community operations, crisis comms, AMAs, and dev liaison work.',
+        stat1Val: '3M+',
+        stat1Lbl: 'Peak Monthly Views',
+        stat2Val: '20K',
+        stat2Lbl: 'Telegram Members',
+        backTitle: 'ICON Foundation — Ops Record',
+        backFooter: 'REDDIT · TELEGRAM · MEDIUM',
+        bullets: [
+          'Managed r/helloicon (34K subscribers, 3M+ peak monthly pageviews in early 2018) & 20K-member Telegram.',
+          'Handled crisis communications, community updates, AMAs, and Medium posts as dev-team liaison.',
+          'Sole paid US team member for over a year—bridging the Korea-based dev team with global English-speaking users.',
+          'Recruited, mentored, and led 10 volunteer moderators with near-24/7 coverage across time zones.'
+        ]
+      },
+      {
+        grade: 'GRADED · 2015–PRESENT',
+        serial: 'CERT #JH-003 · MODERATION',
+        certShort: '#JH-003',
+        score: '10',
+        tag: 'AUTOMATION',
+        year: '2015–NOW',
+        title: 'Community Ops',
+        subtitle: 'Large-scale Reddit & Discord moderation across r/MrRobot, r/Lorcana, and partner hubs.',
+        stat1Val: '460K+',
+        stat1Lbl: 'Combined Members',
+        stat2Val: '9K',
+        stat2Lbl: 'Lorcana Discord',
+        backTitle: 'Community Leadership — Specs',
+        backFooter: 'YAML · REDDIT AUTOMATION',
+        bullets: [
+          'Lead moderator on r/MrRobot (264K) and r/Lorcana (96K), across subreddits totaling 460K+ members.',
+          'Built the 9K-member r/Lorcana community Discord server from scratch ahead of the official launch.',
+          'Helped coordinate AMAs and ran episode/rewatch discussion threads across TV & gaming subs.',
+          'Configured AutoModerator (YAML) rules alongside modern Reddit Rules & Automation.'
+        ]
+      },
+      {
+        grade: 'GRADED · COMPETITIVE',
+        serial: 'CERT #JH-004 · NAX',
+        certShort: '#JH-004',
+        score: '10',
+        tag: 'ESPORTS',
+        year: '2005–NOW',
+        title: 'nax',
+        subtitle: 'Competed in ESEA-Invite for CS 1.6. Reached top-ladder FPS ranks in Valorant & Overwatch.',
+        stat1Val: 'Radiant',
+        stat1Lbl: 'Valorant Peak',
+        stat2Val: 'Top 500',
+        stat2Lbl: 'Overwatch Peak',
+        backTitle: 'nax — Competitive Record',
+        backFooter: 'CS · VALORANT · OVERWATCH',
+        bullets: [
+          'Counter-Strike 1.6: Competed in ESEA-Invite as "nax".',
+          'Valorant: Reached Radiant (top competitive tier).',
+          'Overwatch: Reached Top 500 on the competitive leaderboard.'
+        ]
+      }
+    ];
+
+    let activeSlab = 0;
+    let isFlipped = false;
+
+    function syncSlabFaceState() {
+      const scene = document.getElementById('slab-scene');
+      const frontFace = document.querySelector('.slab-front');
+      const backFace = document.querySelector('.slab-back');
+      const liveStatus = document.getElementById('slab-live-status');
+      if (scene) scene.setAttribute('aria-pressed', String(isFlipped));
+      if (frontFace) frontFace.setAttribute('aria-hidden', isFlipped ? 'true' : 'false');
+      if (backFace) backFace.setAttribute('aria-hidden', isFlipped ? 'false' : 'true');
+      if (liveStatus) liveStatus.textContent = isFlipped ? 'Showing back of card' : 'Showing front of card';
+    }
+
+    function selectSlab(idx) {
+      activeSlab = idx;
+      isFlipped = false;
+      const flipper = document.getElementById('slab-flipper');
+      if (flipper) flipper.classList.remove('is-flipped');
+
+      const s = SLABS[idx];
+      document.getElementById('slab-grade-label').textContent = s.grade;
+      document.getElementById('slab-serial').textContent = s.serial;
+      document.getElementById('slab-score').textContent = s.score;
+      document.getElementById('slab-tag').textContent = s.tag;
+      document.getElementById('slab-year').textContent = s.year;
+      document.getElementById('slab-title').textContent = s.title;
+      document.getElementById('slab-subtitle').textContent = s.subtitle;
+      document.getElementById('slab-stat1-val').textContent = s.stat1Val;
+      document.getElementById('slab-stat1-lbl').textContent = s.stat1Lbl;
+      document.getElementById('slab-stat2-val').textContent = s.stat2Val;
+      document.getElementById('slab-stat2-lbl').textContent = s.stat2Lbl;
+
+      document.getElementById('slab-back-title').textContent = s.backTitle;
+      document.getElementById('slab-back-cert').textContent = s.certShort;
+      document.getElementById('slab-back-footer').textContent = s.backFooter;
+
+      const bulletsEl = document.getElementById('slab-back-bullets');
+      bulletsEl.innerHTML = s.bullets
+        .map(
+          (b) =>
+            `<li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-vermilion shrink-0"></span><span>${b}</span></li>`
+        )
+        .join('');
+      bulletsEl.scrollTop = 0;
+
+      // Update active tab styling
+      SLABS.forEach((_, i) => {
+        const btn = document.getElementById('slab-btn-' + i);
+        if (!btn) return;
+        const isSelected = i === idx;
+        btn.setAttribute('aria-pressed', String(isSelected));
+        if (isSelected) {
+          btn.className = 'slab-tab px-3 py-2 md:py-1.5 rounded-full text-[11px] font-mono border transition bg-vermilion/15 border-vermilion/50 text-alabaster';
+        } else {
+          btn.className = 'slab-tab px-3 py-2 md:py-1.5 rounded-full text-[11px] font-mono border transition bg-white/[0.04] border-white/12 text-slateMuted hover:text-alabaster hover:border-white/25';
+        }
+      });
+
+      syncSlabFaceState();
+    }
+
+    function toggleSlabFlip() {
+      isFlipped = !isFlipped;
+      const flipper = document.getElementById('slab-flipper');
+      if (flipper) {
+        flipper.classList.toggle('is-flipped', isFlipped);
+      }
+      syncSlabFaceState();
+    }
+
+    function updateTouchAwareCopy() {
+      const touch = isTouchPrimary();
+      const hintLeft = document.getElementById('slab-hint-left');
+      const hintRight = document.getElementById('slab-hint-right');
+      const caption = document.getElementById('slab-caption');
+
+      if (hintLeft) hintLeft.textContent = touch ? 'HOLOGRAPHIC FOIL' : 'TILT TO INSPECT FOIL';
+      if (hintRight) hintRight.textContent = touch ? 'TAP TO FLIP ↻' : 'CLICK TO FLIP ↻';
+      if (caption) {
+        caption.textContent = touch
+          ? 'Select a card above or tap the slab to flip for details.'
+          : 'Select a card above or click the slab to flip for details.';
+      }
+    }
+
+    // Mouse-driven 3D tilt & holographic sheen tracking (Desktop) + scroll-safe tap-to-flip (Mobile)
+    const slabScene = document.getElementById('slab-scene');
+    const slabTilt = document.getElementById('slab-tilt');
+
+    if (slabScene && slabTilt) {
+      let slabTouchStartX = 0;
+      let slabTouchStartY = 0;
+      let slabTouchMoved = false;
+      let slabTouchResetTimer = null;
+
+      slabScene.addEventListener('touchstart', (e) => {
+        if (slabTouchResetTimer !== null) {
+          clearTimeout(slabTouchResetTimer);
+          slabTouchResetTimer = null;
+        }
+        if (!e.touches || e.touches.length === 0) return;
+        slabTouchStartX = e.touches[0].clientX;
+        slabTouchStartY = e.touches[0].clientY;
+        slabTouchMoved = false;
+      }, { passive: true });
+
+      slabScene.addEventListener('touchmove', (e) => {
+        if (!e.touches || e.touches.length === 0) return;
+        const dx = Math.abs(e.touches[0].clientX - slabTouchStartX);
+        const dy = Math.abs(e.touches[0].clientY - slabTouchStartY);
+        if (dx > 10 || dy > 10) {
+          slabTouchMoved = true;
+        }
+      }, { passive: true });
+
+      slabScene.addEventListener('touchend', () => {
+        if (slabTouchMoved) {
+          slabTouchResetTimer = setTimeout(() => {
+            slabTouchResetTimer = null;
+            slabTouchMoved = false;
+          }, 400);
+        }
+      }, { passive: true });
+
+      slabScene.addEventListener('touchcancel', () => {
+        if (slabTouchResetTimer !== null) {
+          clearTimeout(slabTouchResetTimer);
+          slabTouchResetTimer = null;
+        }
+        slabTouchMoved = false;
+      }, { passive: true });
+
+      slabScene.addEventListener('click', () => {
+        if (slabTouchMoved) {
+          slabTouchMoved = false;
+          return;
+        }
+        toggleSlabFlip();
+      });
+
+      slabScene.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleSlabFlip();
+        }
+      });
+
+      slabScene.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const rect = slabScene.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const px = x / rect.width;
+        const py = y / rect.height;
+
+        const rotateY = (px - 0.5) * 18;
+        const rotateX = (0.5 - py) * 18;
+
+        slabTilt.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        slabScene.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        slabScene.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      });
+
+      slabScene.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'touch') return;
+        slabTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        slabScene.style.setProperty('--mx', '50%');
+        slabScene.style.setProperty('--my', '50%');
+      });
+    }
+
+    // ------------------------------------------------------------
+    // 4. Signal vs. Noise Community Ops Lab
+    // ------------------------------------------------------------
+    const ruleState = {
+      domain: false,
+      crisis: false,
+      ama: false
+    };
+
+    const QUEUE_ITEMS = [
+      {
+        id: 1,
+        sub: 'r/Lorcana',
+        title: 'Official Set Release Megathread & Pull Rates Discussion',
+        type: 'signal',
+        ruleKey: 'ama',
+        badge: 'PINNED EVENT'
+      },
+      {
+        id: 2,
+        sub: 'r/MrRobot',
+        title: 'WATCH FULL EPISODE FREE -> bit.ly/sketchy-stream-mirror',
+        type: 'noise',
+        ruleKey: 'domain',
+        actionText: 'Removed by domain_blacklist.yaml'
+      },
+      {
+        id: 3,
+        sub: 'r/ScavengersReign',
+        title: 'Official Episode Discussion Thread & Community Hub',
+        type: 'signal',
+        ruleKey: 'ama',
+        badge: 'PINNED THREAD'
+      },
+      {
+        id: 4,
+        sub: 'r/Lorcana',
+        title: 'REPRINT PANIC!! MARKET CRASHING?? [Duplicate #14 in 3 mins]',
+        type: 'noise',
+        ruleKey: 'crisis',
+        actionText: 'Filtered by crisis_guard_automation'
+      },
+      {
+        id: 5,
+        sub: 'r/Lorcana',
+        title: 'Cheap booster boxes 70% off at sketchy-tcg-deals.xyz',
+        type: 'noise',
+        ruleKey: 'domain',
+        actionText: 'Removed by domain_blacklist.yaml'
+      },
+      {
+        id: 6,
+        sub: 'r/Lorcana Discord',
+        title: 'Official Tournament Rules FAQ & Pre-Release Deck Guide',
+        type: 'signal',
+        ruleKey: null,
+        badge: 'COMMUNITY GUIDE'
+      }
+    ];
+
+    function toggleRule(key) {
+      ruleState[key] = !ruleState[key];
+      renderModQueue();
+    }
+
+    function toggleAllRules() {
+      const allOn = ruleState.domain && ruleState.crisis && ruleState.ama;
+      ruleState.domain = !allOn;
+      ruleState.crisis = !allOn;
+      ruleState.ama = !allOn;
+      renderModQueue();
+      showToast(allOn ? 'Moderation demo reset' : 'All moderation rules enabled — 100% Signal Health');
+    }
+
+    function renderModQueue() {
+      // Update toggle button styles (clear inline styles when OFF so .swiss-card:hover works)
+      Object.keys(ruleState).forEach((key) => {
+        const active = ruleState[key];
+        const btn = document.getElementById('rule-btn-' + key);
+        const pill = document.getElementById('rule-pill-' + key);
+        if (btn && pill) {
+          btn.setAttribute('aria-pressed', String(active));
+          btn.style.borderColor = active ? 'rgba(255, 85, 0, 0.45)' : '';
+          btn.style.background = active ? 'rgba(255, 85, 0, 0.08)' : '';
+          pill.textContent = active ? 'ACTIVE' : 'OFF';
+          pill.className = active
+            ? 'shrink-0 font-mono text-[10px] px-2.5 py-1 rounded-full border border-vermilion/40 bg-vermilion/15 text-vermilion'
+            : 'shrink-0 font-mono text-[10px] px-2.5 py-1 rounded-full border border-white/15 text-slateMuted';
+        }
+      });
+
+      const listEl = document.getElementById('mod-queue-list');
+      let remainingNoise = 0;
+
+      listEl.innerHTML = QUEUE_ITEMS.map((item) => {
+        const isFilteredNoise = item.type === 'noise' && ruleState[item.ruleKey];
+        const isBoostedSignal = item.type === 'signal' && item.ruleKey && ruleState[item.ruleKey];
+
+        if (item.type === 'noise' && !isFilteredNoise) {
+          remainingNoise++;
+        }
+
+        if (isFilteredNoise) {
+          return `
+            <div class="py-3 flex items-center justify-between gap-3 opacity-55">
+              <div class="min-w-0">
+                <div class="font-mono text-[10px] text-slateMuted">${item.sub}</div>
+                <div class="text-xs text-slateMuted line-through line-clamp-2 sm:line-clamp-none sm:truncate">${item.title}</div>
+                ${item.actionText ? `<div class="font-mono text-[10px] text-emerald-400/90 mt-0.5 truncate">↳ ${item.actionText}</div>` : ''}
+              </div>
+              <span class="shrink-0 font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">BLOCKED</span>
+            </div>
+          `;
+        }
+
+        const badgeHtml = item.type === 'noise'
+          ? `<span class="shrink-0 font-mono text-[10px] px-2 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/25">NOISE</span>`
+          : isBoostedSignal
+            ? `<span class="shrink-0 font-mono text-[10px] px-2 py-0.5 rounded bg-vermilion/15 text-vermilion border border-vermilion/30">${item.badge}</span>`
+            : `<span class="shrink-0 font-mono text-[10px] px-2 py-0.5 rounded bg-white/[0.07] text-slateMuted border border-white/12">SIGNAL</span>`;
+
+        return `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-mono text-[10px] text-slateMuted">${item.sub}</div>
+              <div class="text-xs sm:text-sm ${item.type === 'noise' ? 'text-red-300' : 'text-alabaster'} font-medium line-clamp-2 sm:line-clamp-none sm:truncate">${item.title}</div>
+            </div>
+            ${badgeHtml}
+          </div>
+        `;
+      }).join('');
+
+      // Compute Signal Health score
+      let health = 35;
+      if (ruleState.domain) health += 30;
+      if (ruleState.crisis) health += 20;
+      if (ruleState.ama) health += 15;
+
+      const scoreEl = document.getElementById('signal-score');
+      const barEl = document.getElementById('signal-bar');
+      const statusEl = document.getElementById('signal-status');
+      const toggleAllBtn = document.getElementById('toggle-all-rules-btn');
+
+      if (scoreEl) scoreEl.textContent = health + '%';
+      if (barEl) {
+        barEl.style.width = health + '%';
+        barEl.className = health === 100
+          ? 'h-full bg-emerald-400 rounded-full transition-all duration-300'
+          : 'h-full bg-vermilion rounded-full transition-all duration-300';
+      }
+      if (statusEl) {
+        statusEl.textContent = remainingNoise === 0
+          ? 'Queue clean · All noise filtered'
+          : `${remainingNoise}/3 noisy items active`;
+      }
+      if (toggleAllBtn) {
+        const allOn = ruleState.domain && ruleState.crisis && ruleState.ama;
+        toggleAllBtn.textContent = allOn ? 'Reset Demo ↺' : 'Enable All Rules →';
+      }
+    }
+
+    // ------------------------------------------------------------
+    // 5. Commerce Unit-Economics & Tariff Margin Explorer
+    // ------------------------------------------------------------
+    let activeChannel = 'shopify';
+
+    function setChannel(ch) {
+      activeChannel = ch;
+      const shBtn = document.getElementById('ch-shopify');
+      const mkBtn = document.getElementById('ch-marketplace');
+
+      if (ch === 'shopify') {
+        shBtn.setAttribute('aria-pressed', 'true');
+        mkBtn.setAttribute('aria-pressed', 'false');
+        shBtn.className = 'channel-btn flex-1 px-2 py-2 rounded-xl font-mono text-[11px] sm:text-xs border transition bg-vermilion/15 border-vermilion/50 text-alabaster';
+        mkBtn.className = 'channel-btn flex-1 px-2 py-2 rounded-xl font-mono text-[11px] sm:text-xs border transition bg-white/[0.04] border-white/12 text-slateMuted hover:text-alabaster';
+      } else {
+        shBtn.setAttribute('aria-pressed', 'false');
+        mkBtn.setAttribute('aria-pressed', 'true');
+        mkBtn.className = 'channel-btn flex-1 px-2 py-2 rounded-xl font-mono text-[11px] sm:text-xs border transition bg-vermilion/15 border-vermilion/50 text-alabaster';
+        shBtn.className = 'channel-btn flex-1 px-2 py-2 rounded-xl font-mono text-[11px] sm:text-xs border transition bg-white/[0.04] border-white/12 text-slateMuted hover:text-alabaster';
+      }
+      updateMarginModel();
+    }
+
+    function updateMarginModel() {
+      const price = Number(document.getElementById('sl-price').value);
+      const cogs = Number(document.getElementById('sl-cogs').value);
+      const freight = Number(document.getElementById('sl-freight').value);
+
+      document.getElementById('val-price').textContent = '$' + price;
+      document.getElementById('val-cogs').textContent = '$' + cogs;
+      document.getElementById('val-freight').textContent = '$' + freight;
+
+      const fee = activeChannel === 'shopify' ? (price * 0.029 + 0.30) : (price * 0.13);
+      const profit = price - cogs - freight - fee;
+      const margin = price > 0 ? (profit / price) * 100 : 0;
+
+      document.getElementById('out-fee').textContent = '$' + fee.toFixed(2);
+      const profitEl = document.getElementById('out-profit');
+      profitEl.textContent = (profit < 0 ? '-$' : '$') + Math.abs(profit).toFixed(2);
+      profitEl.className = profit >= 0
+        ? 'font-display text-sm sm:text-lg tabular-nums font-bold text-emerald-400 mt-1'
+        : 'font-display text-sm sm:text-lg tabular-nums font-bold text-red-400 mt-1';
+
+      const marginEl = document.getElementById('out-margin');
+      marginEl.textContent = margin.toFixed(1) + '%';
+      marginEl.className = profit >= 0
+        ? 'font-display text-sm sm:text-lg tabular-nums font-bold text-vermilion mt-1'
+        : 'font-display text-sm sm:text-lg tabular-nums font-bold text-red-400 mt-1';
+    }
+
+    // ------------------------------------------------------------
+    // 6. Clean Resume Modal Controls
+    // ------------------------------------------------------------
+    let modalLockedScrollY = null;
+    let modalReturnFocusEl = null;
+
+    function setBackgroundInert(isInert) {
+      const targets = [
+        document.getElementById('site-header'),
+        document.querySelector('main'),
+        document.querySelector('footer')
+      ];
+      targets.forEach((el) => {
+        if (el) el.inert = isInert;
+      });
+    }
+
+    function getModalFocusableElements(modal) {
+      return Array.from(
+        modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+      ).filter((el) => {
+        if (el.disabled || el.getAttribute('aria-hidden') === 'true') return false;
+        const style = window.getComputedStyle(el);
+        return style.display !== 'none' && style.visibility !== 'hidden';
+      });
+    }
+
+    function openResumeModal() {
+      closeMobileMenu();
+      const modal = document.getElementById('resume-modal');
+      if (!modal) return;
+
+      modalReturnFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setBackgroundInert(true);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      modal.scrollTop = 0;
+
+      if (isTouchPrimary()) {
+        modalLockedScrollY = window.scrollY;
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${modalLockedScrollY}px`;
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.width = '100%';
+      } else {
+        document.body.style.overflow = 'hidden';
+      }
+
+      const closeBtn = document.getElementById('resume-close-btn');
+      if (closeBtn) {
+        closeBtn.focus({ preventScroll: true });
+      } else {
+        modal.setAttribute('tabindex', '-1');
+        modal.focus({ preventScroll: true });
+      }
+    }
+
+    function closeResumeModal() {
+      const modal = document.getElementById('resume-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      setBackgroundInert(false);
+
+      if (modalLockedScrollY !== null) {
+        const y = modalLockedScrollY;
+        modalLockedScrollY = null;
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.left = '';
+        document.body.style.right = '';
+        document.body.style.width = '';
+        document.documentElement.style.scrollBehavior = 'auto';
+        window.scrollTo(0, y);
+        document.documentElement.style.scrollBehavior = '';
+      } else {
+        document.body.style.overflow = '';
+      }
+
+      const target = modalReturnFocusEl;
+      modalReturnFocusEl = null;
+      if (target && target.isConnected && typeof target.focus === 'function') {
+        target.focus({ preventScroll: true });
+      }
+    }
+
+    function handleModalBackdrop(e) {
+      if (e.target && e.target.id === 'resume-modal') {
+        closeResumeModal();
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('resume-modal');
+      const modalOpen = modal && !modal.classList.contains('hidden');
+
+      if (e.key === 'Tab' && modalOpen) {
+        const focusables = getModalFocusableElements(modal);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          const active = document.activeElement;
+
+          if (e.shiftKey) {
+            if (active === first || !modal.contains(active)) {
+              e.preventDefault();
+              last.focus({ preventScroll: true });
+            }
+          } else if (active === last || !modal.contains(active)) {
+            e.preventDefault();
+            first.focus({ preventScroll: true });
+          }
+        }
+      }
+
+      if (e.key === 'Escape') {
+        closeResumeModal();
+        closeMobileMenu(true);
+      }
+    });
+
+    // ------------------------------------------------------------
+    // 7. Initialize All Modules on Load
+    // ------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      selectSlab(0);
+      updateTouchAwareCopy();
+      renderModQueue();
+      setChannel('shopify');
+
+      if (coarsePointerMQ.addEventListener) {
+        coarsePointerMQ.addEventListener('change', () => {
+          updateTouchAwareCopy();
+        });
+      }
+    });
+  </script>
+</body>
+</html>

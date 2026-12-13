@@ -1,0 +1,50 @@
+# Fly.io config for 64-Tick WebRTC UDP Echo Node
+# Note: On Fly.io, bind UDP_BIND_ADDRESS="fly-global-services" and allocate a dedicated IPv4:
+#   fly launch --no-deploy
+#   fly ips allocate-v4
+#   fly deploy
+
+app = "faceit-udp-diag"
+primary_region = "ord"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8787"
+  UDP_PORT = "40000"
+  UDP_BIND_ADDRESS = "fly-global-services"
+
+[[services]]
+  internal_port = 8787
+  protocol = "tcp"
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[services.ports]]
+    handlers = ["http"]
+    port = 80
+    force_https = true
+
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port = 443
+
+  [[services.http_checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "5s"
+    method = "get"
+    path = "/health"
+
+[[services]]
+  internal_port = 40000
+  protocol = "udp"
+
+  [[services.ports]]
+    port = 40000
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

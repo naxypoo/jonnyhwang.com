@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Bufferbloat &amp; Latency Test — jonnyhwang.com</title>
+  <meta name="description" content="Precision browser-based bufferbloat test measuring unloaded latency, download/upload saturation latency, jitter, percentiles, and A+ to F grading." />
+  <meta name="theme-color" content="#07080B" />
+  <link rel="canonical" href="https://jonnyhwang.com/bufferbloat" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090B'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23FFFFFF' stroke-opacity='0.14' stroke-width='2'/%3E%3Ctext x='29' y='41' text-anchor='middle' font-family='Inter,system-ui,sans-serif' font-weight='700' font-size='26' fill='%23F5F5F7'%3EJH%3C/text%3E%3Ccircle cx='50' cy='18' r='5' fill='%2322D3EE'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jonnyhwang.com/bufferbloat" />
+  <meta property="og:title" content="Bufferbloat &amp; Latency Test — jonnyhwang.com" />
+  <meta property="og:description" content="Measure unloaded latency, latency under download/upload saturation, jitter, and percentiles right in your browser." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Bufferbloat &amp; Latency Test — jonnyhwang.com" />
+  <meta name="twitter:description" content="Measure unloaded latency, latency under download/upload saturation, jitter, and percentiles right in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style id="tailwind-css">
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;}*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Inter,system-ui,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono,ui-monospace,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.-top-24{top:-6rem}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.left-3{left:0.75rem}.right-5{right:1.25rem}.top-0{top:0px}.top-3{top:0.75rem}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.z-\[100\]{z-index:100}.block{display:block}.flex{display:flex}.grid{display:grid}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.hidden{display:none}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.col-span-2{grid-column:span 2 / span 2}.cursor-pointer{cursor:pointer}.flex-1{flex:1 1 0%}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-mono{font-family:JetBrains Mono,ui-monospace,monospace}.font-semibold{font-weight:600}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.h-0\.5{height:0.125rem}.h-1{height:0.25rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-20{height:5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-48{height:12rem}.h-5{height:1.25rem}.h-64{height:16rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-full{height:100%}.items-baseline{align-items:baseline}.items-center{align-items:center}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.leading-relaxed{line-height:1.625}.max-h-\[85vh\]{max-height:85vh}.max-w-2xl{max-width:42rem}.max-w-6xl{max-width:72rem}.max-w-lg{max-width:32rem}.min-h-screen{min-height:100vh}.min-w-0{min-width:0px}.outline-none{outline:2px solid transparent;outline-offset:2px}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.p-1{padding:0.25rem}.p-2\.5{padding:0.625rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.pointer-events-none{pointer-events:none}.select-all{-webkit-user-select:all;user-select:all}.shrink-0{flex-shrink:0}.tabular-nums{font-variant-numeric:tabular-nums}.text-center{text-align:center}.text-left{text-align:left}.text-right{text-align:right}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.translate-y-14{--tw-translate-y:3.5rem;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.underline{text-decoration-line:underline}.uppercase{text-transform:uppercase}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-20{width:5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-9{width:2.25rem}.w-\[520px\]{width:520px}.w-full{width:100%}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-8{padding-top:2rem;padding-bottom:2rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.mt-7{margin-top:1.75rem}.pb-2{padding-bottom:0.5rem}.pb-3{padding-bottom:0.75rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-5{padding-top:1.25rem}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.border-2{border-width:2px}.divide-white\/\[0\.05\]>:not([hidden])~:not([hidden]){border-color:rgb(255 255 255 / 0.05)}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.bg-cyan-500{--tw-bg-opacity:1;background-color:rgb(6 182 212 / var(--tw-bg-opacity, 1))}.bg-cyan-500\/10{background-color:rgb(6 182 212 / 0.1)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-green-500\/10{background-color:rgb(34 197 94 / 0.1)}.bg-green-500\/15{background-color:rgb(34 197 94 / 0.15)}.bg-indigo-400{--tw-bg-opacity:1;background-color:rgb(129 140 248 / var(--tw-bg-opacity, 1))}.bg-lime-500\/10{background-color:rgb(132 204 22 / 0.1)}.bg-lime-500\/15{background-color:rgb(132 204 22 / 0.15)}.bg-orange-500\/10{background-color:rgb(249 115 22 / 0.1)}.bg-orange-500\/15{background-color:rgb(249 115 22 / 0.15)}.bg-rose-400{--tw-bg-opacity:1;background-color:rgb(251 113 133 / var(--tw-bg-opacity, 1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-rose-500\/10{background-color:rgb(244 63 94 / 0.1)}.bg-rose-500\/15{background-color:rgb(244 63 94 / 0.15)}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.bg-slate-400{--tw-bg-opacity:1;background-color:rgb(148 163 184 / var(--tw-bg-opacity, 1))}.bg-surface-800{--tw-bg-opacity:1;background-color:rgb(24 28 38 / var(--tw-bg-opacity, 1))}.bg-surface-900{--tw-bg-opacity:1;background-color:rgb(13 15 20 / var(--tw-bg-opacity, 1))}.bg-surface-900\/90{background-color:rgb(13 15 20 / 0.9)}.bg-surface-900\/95{background-color:rgb(13 15 20 / 0.95)}.bg-surface-950{--tw-bg-opacity:1;background-color:rgb(7 8 11 / var(--tw-bg-opacity, 1))}.bg-surface-950\/80{background-color:rgb(7 8 11 / 0.8)}.bg-surface-950\/85{background-color:rgb(7 8 11 / 0.85)}.bg-surface-950\/90{background-color:rgb(7 8 11 / 0.9)}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/\[0\.03\]{background-color:rgb(255 255 255 / 0.03)}.bg-white\/\[0\.04\]{background-color:rgb(255 255 255 / 0.04)}.bg-white\/\[0\.06\]{background-color:rgb(255 255 255 / 0.06)}.border-amber-400\/50{border-color:rgb(251 191 36 / 0.5)}.border-amber-500\/25{border-color:rgb(245 158 11 / 0.25)}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-cyan-400\/30{border-color:rgb(34 211 238 / 0.3)}.border-cyan-500\/20{border-color:rgb(6 182 212 / 0.2)}.border-cyan-500\/40{border-color:rgb(6 182 212 / 0.4)}.border-emerald-400\/50{border-color:rgb(52 211 153 / 0.5)}.border-emerald-500\/25{border-color:rgb(16 185 129 / 0.25)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-green-400\/50{border-color:rgb(74 222 128 / 0.5)}.border-green-500\/25{border-color:rgb(34 197 94 / 0.25)}.border-lime-400\/50{border-color:rgb(163 230 53 / 0.5)}.border-lime-500\/25{border-color:rgb(132 204 22 / 0.25)}.border-orange-400\/50{border-color:rgb(251 146 60 / 0.5)}.border-orange-500\/25{border-color:rgb(249 115 22 / 0.25)}.border-rose-400\/50{border-color:rgb(251 113 133 / 0.5)}.border-rose-500\/25{border-color:rgb(244 63 94 / 0.25)}.border-rose-500\/30{border-color:rgb(244 63 94 / 0.3)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-white\/25{border-color:rgb(255 255 255 / 0.25)}.border-white\/\[0\.06\]{border-color:rgb(255 255 255 / 0.06)}.border-white\/\[0\.07\]{border-color:rgb(255 255 255 / 0.07)}.border-white\/\[0\.08\]{border-color:rgb(255 255 255 / 0.08)}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-gray-100{--tw-text-opacity:1;color:rgb(243 244 246 / var(--tw-text-opacity, 1))}.text-green-300{--tw-text-opacity:1;color:rgb(134 239 172 / var(--tw-text-opacity, 1))}.text-green-400{--tw-text-opacity:1;color:rgb(74 222 128 / var(--tw-text-opacity, 1))}.text-lime-300{--tw-text-opacity:1;color:rgb(190 242 100 / var(--tw-text-opacity, 1))}.text-orange-400{--tw-text-opacity:1;color:rgb(251 146 60 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-surface-950{--tw-text-opacity:1;color:rgb(7 8 11 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.opacity-0{opacity:0}.from-cyan-500\/20{--tw-gradient-from:rgb(6 182 212 / 0.2) var(--tw-gradient-from-position);--tw-gradient-to:rgb(6 182 212 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-indigo-500\/20{--tw-gradient-to:rgb(99 102 241 / 0.2) var(--tw-gradient-to-position)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur);backdrop-filter:var(--tw-backdrop-blur)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur);backdrop-filter:var(--tw-backdrop-blur)}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}.duration-150{transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1),0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-cyan-500\/25{--tw-shadow-color:rgb(6 182 212 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-rose-500\/25{--tw-shadow-color:rgb(244 63 94 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-white\/10{--tw-shadow-color:rgb(255 255 255 / 0.1);--tw-shadow:var(--tw-shadow-colored)}.selection\:bg-cyan-500\/30 ::-moz-selection{background-color:rgb(6 182 212 / 0.3)}.selection\:bg-cyan-500\/30 ::selection{background-color:rgb(6 182 212 / 0.3)}.selection\:bg-cyan-500\/30::-moz-selection{background-color:rgb(6 182 212 / 0.3)}.selection\:bg-cyan-500\/30::selection{background-color:rgb(6 182 212 / 0.3)}.selection\:text-cyan-100 ::-moz-selection{--tw-text-opacity:1;color:rgb(207 250 254 / var(--tw-text-opacity, 1))}.selection\:text-cyan-100 ::selection{--tw-text-opacity:1;color:rgb(207 250 254 / var(--tw-text-opacity, 1))}.selection\:text-cyan-100::-moz-selection{--tw-text-opacity:1;color:rgb(207 250 254 / var(--tw-text-opacity, 1))}.selection\:text-cyan-100::selection{--tw-text-opacity:1;color:rgb(207 250 254 / var(--tw-text-opacity, 1))}.hover\:bg-cyan-400:hover{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.hover\:bg-cyan-500\/20:hover{background-color:rgb(6 182 212 / 0.2)}.hover\:bg-rose-400:hover{--tw-bg-opacity:1;background-color:rgb(251 113 133 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/\[0\.08\]:hover{background-color:rgb(255 255 255 / 0.08)}.hover\:bg-white\/\[0\.09\]:hover{background-color:rgb(255 255 255 / 0.09)}.hover\:text-amber-100:hover{--tw-text-opacity:1;color:rgb(254 243 199 / var(--tw-text-opacity, 1))}.hover\:text-rose-400:hover{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width:640px){.sm\:flex{display:flex}.sm\:inline{display:inline}.sm\:inline-block{display:inline-block}.sm\:hidden{display:none}.sm\:col-span-1{grid-column:span 1 / span 1}.sm\:flex-row{flex-direction:row}.sm\:gap-2{gap:0.5rem}.sm\:gap-3{gap:0.75rem}.sm\:gap-4{gap:1rem}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:h-72{height:18rem}.sm\:items-center{align-items:center}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:w-64{width:16rem}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-10{padding-top:2.5rem;padding-bottom:2.5rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}}@media (min-width:768px){.md\:inline{display:inline}.md\:hidden{display:none}.md\:px-3{padding-left:0.75rem;padding-right:0.75rem}}@media (min-width:1024px){.lg\:inline{display:inline}.lg\:hidden{display:none}.lg\:col-span-1{grid-column:span 1 / span 1}.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:flex-row{flex-direction:row}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.lg\:items-center{align-items:center}.lg\:justify-end{justify-content:flex-end}}
+  </style>
+
+  <style>
+    html {
+      scroll-padding-top: 5rem;
+    }
+
+    body {
+      background-color: #07080B;
+      color: #F3F4F6;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(20, 24, 34, 0.82) 0%, rgba(13, 15, 20, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
+    }
+
+    .subtle-grid {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.65; }
+      70% { transform: scale(1.12); opacity: 0; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+
+    .pulse-ring::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid currentColor;
+      animation: pulseRing 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      pointer-events: none;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0D0F14; }
+    ::-webkit-scrollbar-thumb { background: #272E3F; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374151; }
+  </style>
+</head>
+<body class="min-h-screen subtle-grid antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-14 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-surface-800 border border-white/15 text-gray-100 font-mono text-xs px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 backdrop-blur-xl">
+      <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+      <span id="toast-msg">Copied</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-surface-950/85 backdrop-blur-xl border-b border-white/[0.08]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3l2.5-6 4 12 2.5-6H21" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-bold tracking-tight text-sm sm:text-base text-white truncate">Bufferbloat Lab</span>
+            <span class="hidden sm:inline-block font-mono text-[10px] px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">LATENCY TELEMETRY</span>
+          </div>
+          <div id="endpoint-badge" class="font-mono text-[11px] text-slate-400 truncate">Target: Detecting edge backend...</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="/" aria-label="Back to jonnyhwang.com" title="Back to jonnyhwang.com" class="px-2.5 md:px-3 py-2 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-xs font-mono text-slate-300 hover:text-white transition inline-flex items-center gap-1.5">
+          <span class="md:hidden">←</span>
+          <span class="hidden md:inline">← jonnyhwang.com</span>
+        </a>
+        <a href="/faceit" aria-label="FACEIT Connection Test (Demo)" title="FACEIT Connection Test (Demo)" class="hidden sm:flex px-2.5 md:px-3 py-2 rounded-xl border border-orange-500/25 bg-orange-500/10 hover:bg-white/[0.08] text-xs font-mono text-amber-300 hover:text-white transition items-center gap-1.5" style="white-space:nowrap">
+          <span class="lg:hidden">FACEIT (Demo) ↗</span>
+          <span class="hidden lg:inline">FACEIT Connection Test (Demo) ↗</span>
+        </a>
+        <button id="worker-btn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-xs font-medium text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+          <span class="hidden sm:inline">Self-Host Worker</span>
+          <span class="sm:hidden">Worker</span>
+        </button>
+        <button id="settings-btn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-xs font-medium text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          <span>Settings</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+
+    <!-- ============================================================
+         HERO: CONTROL BAR, PHASE STEPPER & GRADE SUMMARY
+         ============================================================ -->
+    <section class="glass-panel rounded-3xl p-5 sm:p-8 relative overflow-hidden">
+      <div id="hero-glow" class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-48 rounded-full bg-cyan-500/10 blur-3xl transition-colors duration-500"></div>
+
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-4 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 font-mono text-[11px] text-slate-300">
+            <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="status-text">Ready — Multi-stream saturation + isolated RTT probes</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Latency Under Load &amp; Bufferbloat Test
+          </h1>
+
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Measures your idle ping, then saturates both download and upload with parallel streams while probing latency every <span id="probe-interval-label" class="font-mono text-slate-200">200ms</span> to reveal hidden router queue spikes.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="start-btn" type="button" onclick="toggleTest()" class="relative px-6 py-3 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-surface-950 font-bold text-sm transition shadow-lg shadow-cyan-500/25 flex items-center gap-2.5">
+              <svg id="start-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span id="start-btn-label">Start Bufferbloat Test</span>
+            </button>
+
+            <div class="flex items-center rounded-2xl border border-white/10 bg-surface-900/90 p-1">
+              <select id="run-mode" onchange="onModeChange()" aria-label="Test mode" class="bg-transparent text-xs font-mono text-slate-200 px-3 py-2 outline-none cursor-pointer">
+                <option value="live" class="bg-surface-900">Mode: Live Network Test</option>
+                <option value="sim-fiber" class="bg-surface-900">Demo: Fiber + CAKE SQM (A+)</option>
+                <option value="sim-good" class="bg-surface-900">Demo: Clean Ethernet (A)</option>
+                <option value="sim-cable" class="bg-surface-900">Demo: Cable Modem Bloat (D)</option>
+                <option value="sim-severe" class="bg-surface-900">Demo: Saturated Wi-Fi (F)</option>
+              </select>
+            </div>
+
+            <div id="share-actions" class="hidden flex flex-wrap items-center gap-2">
+              <button id="share-x-btn" type="button" onclick="shareToX()" class="px-4 py-3 rounded-2xl bg-white hover:bg-slate-200 text-surface-950 font-semibold text-xs transition inline-flex items-center gap-2 shadow-lg shadow-white/10">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                <span>Share on X</span>
+              </button>
+              <button id="copy-card-btn" type="button" onclick="copyCardImage()" class="px-4 py-3 rounded-2xl border border-cyan-400/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-xs font-mono text-cyan-200 transition inline-flex items-center gap-2">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"/></svg>
+                <span>Copy Image</span>
+              </button>
+              <button id="copy-report-btn" type="button" onclick="copyReport()" class="px-4 py-3 rounded-2xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-xs font-mono text-slate-200 transition">
+                Copy Text
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grade Ring Card -->
+        <div class="flex items-center justify-center lg:justify-end">
+          <div id="grade-card" class="w-full sm:w-64 rounded-2xl bg-surface-950/80 border border-white/10 p-5 flex items-center gap-5">
+            <div id="grade-circle" class="w-20 h-20 rounded-2xl bg-white/[0.04] border-2 border-white/15 flex flex-col items-center justify-center shrink-0 transition-all duration-300">
+              <span id="grade-letter" class="text-3xl font-extrabold tracking-tight text-slate-500">—</span>
+              <span class="font-mono text-[9px] text-slate-500 uppercase tracking-wider mt-0.5">GRADE</span>
+            </div>
+            <div class="min-w-0">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Bufferbloat</div>
+              <div id="grade-headline" class="text-sm font-bold text-slate-200 mt-0.5">Not Tested</div>
+              <div id="grade-subtext" class="font-mono text-[11px] text-slate-400 mt-1 tabular-nums">Run test to grade</div>
+              <div id="grade-spike-pill" class="hidden mt-1.5 inline-block font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 tabular-nums"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase Progress Stepper -->
+      <div class="relative z-10 mt-7 pt-5 border-t border-white/[0.08]">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
+          <div id="step-warmup" class="step-pill rounded-xl bg-white/[0.03] border border-white/[0.07] px-3 py-2 transition">
+            <div class="flex items-center justify-between font-mono text-[10px] text-slate-400">
+              <span>01 WARMUP</span>
+              <span class="step-state">•</span>
+            </div>
+            <div class="w-full h-1 bg-white/10 rounded-full mt-2 overflow-hidden">
+              <div class="step-bar h-full bg-slate-400 rounded-full transition-all duration-150" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="step-idle" class="step-pill rounded-xl bg-white/[0.03] border border-white/[0.07] px-3 py-2 transition">
+            <div class="flex items-center justify-between font-mono text-[10px] text-slate-400">
+              <span>02 UNLOADED</span>
+              <span class="step-state">•</span>
+            </div>
+            <div class="w-full h-1 bg-white/10 rounded-full mt-2 overflow-hidden">
+              <div class="step-bar h-full bg-emerald-400 rounded-full transition-all duration-150" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="step-download" class="step-pill rounded-xl bg-white/[0.03] border border-white/[0.07] px-3 py-2 transition">
+            <div class="flex items-center justify-between font-mono text-[10px] text-slate-400">
+              <span>03 DOWNLOAD</span>
+              <span class="step-state">•</span>
+            </div>
+            <div class="w-full h-1 bg-white/10 rounded-full mt-2 overflow-hidden">
+              <div class="step-bar h-full bg-cyan-400 rounded-full transition-all duration-150" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="step-cooldown" class="step-pill rounded-xl bg-white/[0.03] border border-white/[0.07] px-3 py-2 transition">
+            <div class="flex items-center justify-between font-mono text-[10px] text-slate-400">
+              <span>04 DRAIN</span>
+              <span class="step-state">•</span>
+            </div>
+            <div class="w-full h-1 bg-white/10 rounded-full mt-2 overflow-hidden">
+              <div class="step-bar h-full bg-indigo-400 rounded-full transition-all duration-150" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="step-upload" class="step-pill col-span-2 sm:col-span-1 rounded-xl bg-white/[0.03] border border-white/[0.07] px-3 py-2 transition">
+            <div class="flex items-center justify-between font-mono text-[10px] text-slate-400">
+              <span>05 UPLOAD</span>
+              <span class="step-state">•</span>
+            </div>
+            <div class="w-full h-1 bg-white/10 rounded-full mt-2 overflow-hidden">
+              <div class="step-bar h-full bg-amber-400 rounded-full transition-all duration-150" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Advisory Banner -->
+      <div id="advisory-banner" class="hidden relative z-10 mt-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 px-4 py-3 text-xs text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span id="advisory-text"></span>
+        <button type="button" onclick="openModal('worker-modal')" class="shrink-0 font-mono text-[11px] underline text-amber-300 hover:text-amber-100">View Worker Setup →</button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PRIMARY 5-METRIC KPI STRIP
+         ============================================================ -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] uppercase text-slate-400">Unloaded</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpi-idle" class="text-2xl sm:text-3xl font-bold text-white tabular-nums">—</span>
+          <span class="font-mono text-xs text-slate-400">ms</span>
+        </div>
+        <div id="kpi-idle-sub" class="font-mono text-[11px] text-slate-500 mt-1 tabular-nums">Jitter: — ms</div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] uppercase text-slate-400">Download Active</span>
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpi-dl-delta" class="text-2xl sm:text-3xl font-bold text-white tabular-nums">—</span>
+          <span class="font-mono text-xs text-slate-400">ms</span>
+        </div>
+        <div id="kpi-dl-sub" class="font-mono text-[11px] text-slate-500 mt-1 tabular-nums">Loaded median: —</div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] uppercase text-slate-400">Upload Active</span>
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpi-ul-delta" class="text-2xl sm:text-3xl font-bold text-white tabular-nums">—</span>
+          <span class="font-mono text-xs text-slate-400">ms</span>
+        </div>
+        <div id="kpi-ul-sub" class="font-mono text-[11px] text-slate-500 mt-1 tabular-nums">Loaded median: —</div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] uppercase text-slate-400">Download Speed</span>
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpi-dl-mbps" class="text-2xl sm:text-3xl font-bold text-cyan-300 tabular-nums">—</span>
+          <span class="font-mono text-xs text-slate-400">Mbps</span>
+        </div>
+        <div id="kpi-dl-bytes" class="font-mono text-[11px] text-slate-500 mt-1 tabular-nums">Transferred: 0 MB</div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 col-span-2 lg:col-span-1">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] uppercase text-slate-400">Upload Speed</span>
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpi-ul-mbps" class="text-2xl sm:text-3xl font-bold text-amber-300 tabular-nums">—</span>
+          <span class="font-mono text-xs text-slate-400">Mbps</span>
+        </div>
+        <div id="kpi-ul-bytes" class="font-mono text-[11px] text-slate-500 mt-1 tabular-nums">Transferred: 0 MB</div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         REAL-TIME DUAL-AXIS TELEMETRY CHART
+         ============================================================ -->
+    <section class="glass-panel rounded-3xl p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Real-Time Latency &amp; Saturation Timeline</h2>
+          <p class="text-xs text-slate-400">Hover chart to inspect individual probe RTT (ms) vs. concurrent throughput (Mbps).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 font-mono text-[11px]">
+          <span class="inline-flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-0.5 bg-emerald-400 rounded"></span>Idle RTT</span>
+          <span class="inline-flex items-center gap-1.5 text-cyan-300"><span class="w-2.5 h-0.5 bg-cyan-400 rounded"></span>DL RTT</span>
+          <span class="inline-flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-0.5 bg-amber-400 rounded"></span>UL RTT</span>
+          <span class="inline-flex items-center gap-1.5 text-slate-400"><span class="w-2.5 h-2.5 bg-white/15 rounded-sm border border-white/20"></span>Throughput</span>
+        </div>
+      </div>
+
+      <div id="chart-wrapper" class="relative w-full h-64 sm:h-72 rounded-2xl bg-surface-950/90 border border-white/[0.07] overflow-hidden">
+        <canvas id="telemetry-canvas" class="block w-full h-full"></canvas>
+        <div id="chart-tooltip" class="hidden pointer-events-none absolute top-3 left-3 bg-surface-900/95 border border-white/15 rounded-xl px-3 py-2 font-mono text-[11px] text-slate-200 shadow-xl backdrop-blur-md"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LATENCY DISTRIBUTION & REAL-WORLD IMPACT
+         ============================================================ -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-base font-bold text-white">Latency Distribution &amp; Percentiles</h2>
+            <span class="font-mono text-[11px] text-slate-400">Min · p25 · Median · p75 · p95 · Max</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-5">Wide whiskers or a high 95th percentile indicate micro-stutters and lag spikes even if median ping looks okay.</p>
+
+          <div id="whisker-container" class="space-y-5">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-emerald-300">Unloaded (Idle)</span>
+                <span id="dist-idle-summary" class="font-mono text-[11px] text-slate-400 tabular-nums">No data yet</span>
+              </div>
+              <div class="relative h-7 rounded-lg bg-surface-950 border border-white/[0.06] px-2 flex items-center">
+                <div id="box-idle-track" class="relative w-full h-full"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-cyan-300">Download Active</span>
+                <span id="dist-dl-summary" class="font-mono text-[11px] text-slate-400 tabular-nums">No data yet</span>
+              </div>
+              <div class="relative h-7 rounded-lg bg-surface-950 border border-white/[0.06] px-2 flex items-center">
+                <div id="box-dl-track" class="relative w-full h-full"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-amber-300">Upload Active</span>
+                <span id="dist-ul-summary" class="font-mono text-[11px] text-slate-400 tabular-nums">No data yet</span>
+              </div>
+              <div class="relative h-7 rounded-lg bg-surface-950 border border-white/[0.06] px-2 flex items-center">
+                <div id="box-ul-track" class="relative w-full h-full"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-white/[0.08] overflow-x-auto">
+          <table class="w-full text-left font-mono text-[11px] tabular-nums">
+            <thead>
+              <tr class="text-slate-500 border-b border-white/[0.06]">
+                <th class="pb-2 font-medium">PHASE</th>
+                <th class="pb-2 font-medium text-right">MIN</th>
+                <th class="pb-2 font-medium text-right">MEDIAN</th>
+                <th class="pb-2 font-medium text-right">MEAN</th>
+                <th class="pb-2 font-medium text-right">P95</th>
+                <th class="pb-2 font-medium text-right">MAX</th>
+                <th class="pb-2 font-medium text-right">JITTER</th>
+              </tr>
+            </thead>
+            <tbody id="stats-tbody" class="divide-y divide-white/[0.05] text-slate-300">
+              <tr>
+                <td class="py-2 text-emerald-300">Unloaded</td>
+                <td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td>
+              </tr>
+              <tr>
+                <td class="py-2 text-cyan-300">Download</td>
+                <td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td>
+              </tr>
+              <tr>
+                <td class="py-2 text-amber-300">Upload</td>
+                <td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+        <div>
+          <h2 class="text-base font-bold text-white mb-1">Your Connection Under Load</h2>
+          <p class="text-xs text-slate-400 mb-4">Real-world app responsiveness when someone else on your network is downloading or uploading.</p>
+          <div id="suitability-list" class="space-y-2.5"></div>
+        </div>
+
+        <div id="diagnosis-box" class="rounded-2xl bg-surface-950/90 border border-white/10 p-4 space-y-1.5">
+          <div class="font-mono text-[10px] uppercase tracking-wider text-cyan-400">Diagnostic &amp; Tuning Advice</div>
+          <p id="diagnosis-text" class="text-xs text-slate-300 leading-relaxed">
+            For the most accurate reading, pause active downloads/cloud backups and test over wired Ethernet if your plan exceeds 300 Mbps.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         GRADING SCALE LEGEND & LOCAL RUN HISTORY
+         ============================================================ -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6">
+        <h2 class="text-sm font-bold text-white mb-1">Bufferbloat Grading Scale</h2>
+        <p class="text-xs text-slate-400 mb-4">Determined by the larger median latency increase between Download Active and Upload Active.</p>
+        <div class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-2 font-mono text-xs">
+          <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-2.5 text-center">
+            <div class="text-base font-extrabold text-emerald-400">A+</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">&lt; 5 ms</div>
+          </div>
+          <div class="rounded-xl bg-green-500/10 border border-green-500/25 p-2.5 text-center">
+            <div class="text-base font-extrabold text-green-400">A</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">&lt; 30 ms</div>
+          </div>
+          <div class="rounded-xl bg-lime-500/10 border border-lime-500/25 p-2.5 text-center">
+            <div class="text-base font-extrabold text-lime-300">B</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">&lt; 60 ms</div>
+          </div>
+          <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 p-2.5 text-center">
+            <div class="text-base font-extrabold text-amber-400">C</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">&lt; 200 ms</div>
+          </div>
+          <div class="rounded-xl bg-orange-500/10 border border-orange-500/25 p-2.5 text-center">
+            <div class="text-base font-extrabold text-orange-400">D</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">&lt; 400 ms</div>
+          </div>
+          <div class="rounded-xl bg-rose-500/10 border border-rose-500/25 p-2.5 text-center">
+            <div class="text-base font-extrabold text-rose-400">F</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">&ge; 400 ms</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Saved Test History</h2>
+            <p class="text-xs text-slate-400">Compare Ethernet vs. Wi-Fi or before/after enabling SQM (CAKE / FQ-CoDel).</p>
+          </div>
+          <button type="button" onclick="clearHistory()" class="font-mono text-[11px] text-slate-400 hover:text-rose-400 transition">Clear All</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left font-mono text-[11px] tabular-nums">
+            <thead>
+              <tr class="text-slate-500 border-b border-white/[0.06]">
+                <th class="pb-2 font-medium">TIME</th>
+                <th class="pb-2 font-medium">GRADE</th>
+                <th class="pb-2 font-medium text-right">IDLE</th>
+                <th class="pb-2 font-medium text-right">DL +Δ</th>
+                <th class="pb-2 font-medium text-right">UL +Δ</th>
+                <th class="pb-2 font-medium text-right">DL / UL</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-white/[0.05] text-slate-300">
+              <tr><td colspan="6" class="py-5 text-center text-slate-500">No runs saved yet. Complete a test to log results here.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="py-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-slate-400">
+      <a href="/" class="hover:text-white transition">← jonnyhwang.com</a>
+      <a href="/faceit" class="text-amber-300 hover:text-white transition">FACEIT Connection Test (Demo) ↗</a>
+    </footer>
+  </main>
+
+  <!-- ============================================================
+       SETTINGS MODAL
+       ============================================================ -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-[100] bg-black/75 backdrop-blur-md items-center justify-center p-4 overflow-y-auto" onclick="backdropClose(event, 'settings-modal')">
+    <div class="glass-panel rounded-3xl w-full max-w-lg p-6 space-y-5 my-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="font-bold text-base text-white">Engine Settings</h3>
+        <button type="button" onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-white font-mono text-xs px-2 py-1">ESC ✕</button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div>
+          <label class="block font-mono text-[11px] text-slate-400 mb-1.5">Test Server Backend</label>
+          <select id="cfg-backend" onchange="syncCustomUrlVisibility()" class="w-full rounded-xl bg-surface-950 border border-white/15 px-3 py-2.5 text-slate-200 font-mono outline-none">
+            <option value="auto">Auto (speed.jonnyhwang.com → Cloudflare Edge)</option>
+            <option value="cloudflare">Cloudflare Global Edge (speed.cloudflare.com)</option>
+            <option value="same-origin">Same-Origin Worker (/__down &amp; /__up)</option>
+            <option value="custom">Custom Base URL</option>
+          </select>
+        </div>
+
+        <div id="cfg-custom-wrap" class="hidden">
+          <label class="block font-mono text-[11px] text-slate-400 mb-1.5">Custom Endpoint Base URL (no trailing slash)</label>
+          <input id="cfg-custom-url" type="url" placeholder="https://speed.jonnyhwang.com" class="w-full rounded-xl bg-surface-950 border border-white/15 px-3 py-2.5 text-slate-200 font-mono outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-[11px] text-slate-400 mb-1.5">Parallel Load Streams</label>
+            <select id="cfg-streams" class="w-full rounded-xl bg-surface-950 border border-white/15 px-3 py-2.5 text-slate-200 font-mono outline-none">
+              <option value="2">2 Streams (Light)</option>
+              <option value="3">3 Streams (Balanced)</option>
+              <option value="4" selected>4 Streams (Recommended)</option>
+              <option value="6">6 Streams (Gigabit+)</option>
+              <option value="8">8 Streams (Multi-Gig)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] text-slate-400 mb-1.5">Load Phase Duration</label>
+            <select id="cfg-duration" class="w-full rounded-xl bg-surface-950 border border-white/15 px-3 py-2.5 text-slate-200 font-mono outline-none">
+              <option value="8">Quick (8s DL / 8s UL)</option>
+              <option value="12" selected>Standard (12s DL / 12s UL)</option>
+              <option value="16">Thorough (16s DL / 16s UL)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-mono text-[11px] text-slate-400 mb-1.5">Latency Probe Cadence</label>
+          <select id="cfg-probe-ms" class="w-full rounded-xl bg-surface-950 border border-white/15 px-3 py-2.5 text-slate-200 font-mono outline-none">
+            <option value="100">High Resolution (100 ms)</option>
+            <option value="150">Fast (150 ms)</option>
+            <option value="200" selected>Balanced (200 ms)</option>
+            <option value="250">Light (250 ms)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-mono text-[11px] text-slate-400 mb-1.5">Latency Probe Target</label>
+          <select id="cfg-probe-target" class="w-full rounded-xl bg-surface-950 border border-white/15 px-3 py-2.5 text-slate-200 font-mono outline-none">
+            <option value="auto">Auto (Native /cdn-cgi/trace — Lowest Overhead)</option>
+            <option value="cf-zero">Isolated Cloudflare Edge (speed.cloudflare.com)</option>
+            <option value="1111">Cloudflare 1.1.1.1 (no-cors fallback)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
+        <button type="button" onclick="closeModal('settings-modal')" class="px-4 py-2 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-xs font-mono text-slate-300 transition">Cancel</button>
+        <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-surface-950 font-bold text-xs transition">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SELF-HOST WORKER MODAL
+       ============================================================ -->
+  <div id="worker-modal" class="hidden fixed inset-0 z-[100] bg-black/75 backdrop-blur-md items-center justify-center p-4 overflow-y-auto" onclick="backdropClose(event, 'worker-modal')">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[85vh] p-6 flex flex-col gap-4 my-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h3 class="font-bold text-base text-white">Dedicated Cloudflare Edge Worker</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Eliminates public rate limits with zero bandwidth cost on Cloudflare's free tier.</p>
+        </div>
+        <button type="button" onclick="closeModal('worker-modal')" class="text-slate-400 hover:text-white font-mono text-xs px-2 py-1">ESC ✕</button>
+      </div>
+
+      <pre id="worker-code-block" class="flex-1 overflow-auto rounded-2xl bg-surface-950 border border-white/10 p-4 font-mono text-[11px] leading-relaxed text-cyan-200 select-all">let cachedRandomChunk = null;
+
+function getRandomChunk() {
+  if (!cachedRandomChunk) {
+    const buf = new Uint8Array(524288);
+    for (let offset = 0; offset &lt; buf.byteLength; offset += 65536) {
+      crypto.getRandomValues(buf.subarray(offset, offset + 65536));
+    }
+    cachedRandomChunk = buf;
+  }
+  return cachedRandomChunk;
+}
+
+export default {
+  async fetch(request) {
+    const cors = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "*",
+      "Access-Control-Max-Age": "86400",
+      "Timing-Allow-Origin": "*",
+      "Cache-Control": "no-store, no-cache, must-revalidate",
+    };
+
+    try {
+      const url = new URL(request.url);
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+      if (url.pathname === "/") return Response.redirect("https://jonnyhwang.com/bufferbloat", 302);
+
+      if (url.pathname === "/__down") {
+        const requestedBytes = parseInt(url.searchParams.get("bytes") || "0", 10);
+        const bytes = Number.isFinite(requestedBytes)
+          ? Math.min(Math.max(requestedBytes, 0), 50_000_000)
+          : 0;
+        if (bytes === 0) return new Response("ok", { status: 200, headers: cors });
+
+        const chunk = getRandomChunk();
+        let remaining = bytes;
+        const stream = new ReadableStream({
+          pull(controller) {
+            if (remaining &lt;= 0) return controller.close();
+            const size = Math.min(chunk.byteLength, remaining);
+            controller.enqueue(size === chunk.byteLength ? chunk : chunk.subarray(0, size));
+            remaining -= size;
+          },
+        });
+        return new Response(stream, {
+          headers: {
+            ...cors,
+            "Content-Type": "application/octet-stream",
+            "Content-Length": String(bytes),
+            "X-Content-Type-Options": "nosniff",
+          },
+        });
+      }
+
+      if (url.pathname === "/__up" &amp;&amp; request.method === "POST") {
+        const contentLength = Number(request.headers.get("content-length") || 0);
+        if (contentLength &gt; 10_000_000) {
+          return new Response("Payload too large", { status: 413, headers: cors });
+        }
+        try {
+          await request.arrayBuffer();
+        } catch {}
+        return new Response("ok", { status: 200, headers: cors });
+      }
+
+      return new Response("Not Found", { status: 404, headers: cors });
+    } catch (err) {
+      return new Response(`Worker error: ${err?.message || "Internal Error"}`, { status: 500, headers: cors });
+    }
+  },
+};</pre>
+
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <span class="text-[11px] text-slate-400">Cloudflare Dashboard → <span class="font-mono text-slate-200">Create Worker → Edit Code</span> → paste &amp; attach <span class="font-mono text-slate-200">speed.jonnyhwang.com</span>.</span>
+        <button type="button" onclick="copyWorkerCode()" class="shrink-0 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-surface-950 font-bold text-xs transition">Copy worker.js</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       BUFFERBLOAT MEASUREMENT ENGINE & VISUALIZATION
+       ============================================================ -->
+  <script>
+    'use strict';
+
+    // ------------------------------------------------------------
+    // 1. Engine Configuration & Runtime State
+    // ------------------------------------------------------------
+    const DEFAULT_CONFIG = {
+      backend: 'auto',
+      customUrl: '',
+      streams: 4,
+      durationSec: 12,
+      probeIntervalMs: 200,
+      probeTarget: 'auto',
+    };
+
+    let config = { ...DEFAULT_CONFIG };
+    try {
+      const saved = JSON.parse(localStorage.getItem('bb_config_v1') || 'null');
+      if (saved && typeof saved === 'object') {
+        config = { ...DEFAULT_CONFIG, ...saved };
+      }
+    } catch {
+      // Ignore storage errors in sandboxed iframes
+    }
+
+    const DEDICATED_WORKER_URL = 'https://speed.jonnyhwang.com';
+    const PROBE_EDGE_URL = 'https://1.1.1.1/cdn-cgi/trace';
+    const CF_ZERO_PROBE_URL = 'https://speed.cloudflare.com/__down';
+
+    let resolvedBaseUrl = 'https://speed.cloudflare.com';
+    let resolvedProbeMode = 'isolated-cf'; // 'same-origin-trace' | 'cf-zero-probe' | 'isolated-cf' | 'backend'
+    let hasSameOriginTrace = false;
+    let detectedColo = '';
+
+    let isRunning = false;
+    let abortController = null;
+    let toastTimer = null;
+    let hoverSampleIdx = -1;
+    let lastReportText = '';
+    let lastTweetText = '';
+    let lastShareData = null;
+
+    // Expand ResourceTiming buffer so long runs always keep exact TTFB entries
+    try {
+      if (performance && typeof performance.setResourceTimingBufferSize === 'function') {
+        performance.setResourceTimingBufferSize(1000);
+      }
+    } catch {
+      // Ignore unsupported environments
+    }
+
+    function createEmptyState() {
+      return {
+        startTime: 0,
+        phase: 'idle',
+        timeline: [],        // { tSec, phase, rtt, mbps }
+        idleRtts: [],
+        dlRtts: [],
+        ulRtts: [],
+        dlBytes: 0,
+        ulBytes: 0,
+        dlMbps: 0,
+        ulMbps: 0,
+        dlBlocked: false,
+        ulBlocked: false,
+        dlRateLimited: false,
+        phaseBounds: {
+          idle: null,
+          download: null,
+          cooldown: null,
+          upload: null,
+        },
+        lastResult: null,
+      };
+    }
+
+    let state = createEmptyState();
+
+    // ------------------------------------------------------------
+    // 2. UI Utilities, Toast & Modals
+    // ------------------------------------------------------------
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const label = document.getElementById('toast-msg');
+      if (!toast || !label) return;
+      label.textContent = msg;
+      toast.classList.remove('translate-y-14', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-14', 'opacity-0');
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(successMsg),
+          () => fallbackCopy(text, successMsg)
+        );
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch {
+        showToast('Could not copy automatically');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function setSelectSafe(id, value, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const strVal = String(value);
+      const hasOption = Array.from(el.options).some((opt) => opt.value === strVal);
+      el.value = hasOption ? strVal : String(fallback);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+
+      if (id === 'settings-modal') {
+        try {
+          setSelectSafe('cfg-backend', config.backend, DEFAULT_CONFIG.backend);
+          const customInput = document.getElementById('cfg-custom-url');
+          if (customInput) customInput.value = config.customUrl || '';
+          setSelectSafe('cfg-streams', config.streams, DEFAULT_CONFIG.streams);
+          setSelectSafe('cfg-duration', config.durationSec, DEFAULT_CONFIG.durationSec);
+          setSelectSafe('cfg-probe-ms', config.probeIntervalMs, DEFAULT_CONFIG.probeIntervalMs);
+          setSelectSafe('cfg-probe-target', config.probeTarget, DEFAULT_CONFIG.probeTarget);
+          syncCustomUrlVisibility();
+        } catch {
+          // Never block opening the modal if saved config values are stale
+        }
+      }
+
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      el.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        el.style.display = 'none';
+      }
+      document.body.style.overflow = '';
+    }
+
+    function backdropClose(e, id) {
+      if (e.target && e.target.id === id) closeModal(id);
+    }
+
+    function syncCustomUrlVisibility() {
+      const val = document.getElementById('cfg-backend').value;
+      const wrap = document.getElementById('cfg-custom-wrap');
+      if (wrap) wrap.classList.toggle('hidden', val !== 'custom');
+    }
+
+    function copyWorkerCode() {
+      const el = document.getElementById('worker-code-block');
+      if (el) copyTextToClipboard(el.textContent, 'Copied worker.js to clipboard');
+    }
+
+    function copyReport() {
+      if (lastReportText) copyTextToClipboard(lastReportText, 'Shareable report copied');
+    }
+
+    function shareToX() {
+      if (!lastTweetText) return;
+      const url = `https://x.com/intent/tweet?text=${encodeURIComponent(lastTweetText)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function gradeHexForLetter(letter) {
+      const map = {
+        'A+': { fg: '#34D399', bg: 'rgba(16, 185, 129, 0.16)', border: 'rgba(52, 211, 153, 0.55)', glow: 'rgba(16, 185, 129, 0.22)' },
+        'A':  { fg: '#4ADE80', bg: 'rgba(34, 197, 94, 0.16)',  border: 'rgba(74, 222, 128, 0.55)', glow: 'rgba(34, 197, 94, 0.20)' },
+        'B':  { fg: '#BEF264', bg: 'rgba(132, 204, 22, 0.16)', border: 'rgba(163, 230, 53, 0.55)', glow: 'rgba(132, 204, 22, 0.18)' },
+        'C':  { fg: '#FBBF24', bg: 'rgba(245, 158, 11, 0.16)', border: 'rgba(251, 191, 36, 0.55)', glow: 'rgba(245, 158, 11, 0.20)' },
+        'D':  { fg: '#FB923C', bg: 'rgba(249, 115, 22, 0.16)', border: 'rgba(251, 146, 60, 0.55)', glow: 'rgba(249, 115, 22, 0.22)' },
+        'F':  { fg: '#FB7185', bg: 'rgba(244, 63, 94, 0.16)',  border: 'rgba(251, 113, 133, 0.55)', glow: 'rgba(244, 63, 94, 0.24)' },
+      };
+      return map[letter] || map['A+'];
+    }
+
+    function renderShareCardBlob(data) {
+      return new Promise((resolve, reject) => {
+        const W = 1200;
+        const H = 675;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        const pal = gradeHexForLetter(data.gradeLetter);
+
+        // Background
+        ctx.fillStyle = '#07080B';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle grid
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 40) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+        }
+        for (let gy = 0; gy < H; gy += 40) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+        }
+
+        // Top ambient glow colored by grade
+        const glow = ctx.createRadialGradient(W * 0.82, 90, 20, W * 0.82, 90, 420);
+        glow.addColorStop(0, pal.glow);
+        glow.addColorStop(1, 'rgba(7, 8, 11, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        // Outer glass frame
+        drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 28);
+        const cardGrad = ctx.createLinearGradient(0, 28, 0, H - 28);
+        cardGrad.addColorStop(0, 'rgba(20, 24, 34, 0.90)');
+        cardGrad.addColorStop(1, 'rgba(11, 13, 19, 0.96)');
+        ctx.fillStyle = cardGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Top header row
+        const padX = 64;
+        ctx.fillStyle = '#22D3EE';
+        ctx.beginPath();
+        ctx.arc(padX + 6, 78, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '700 16px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = '#94A3B8';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('BUFFERBLOAT LAB', padX + 20, 78);
+
+        ctx.font = '600 16px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = '#CBD5E1';
+        ctx.textAlign = 'right';
+        ctx.fillText(
+          data.serverLabel ? `${data.serverLabel}  ·  jonnyhwang.com/bufferbloat` : 'jonnyhwang.com/bufferbloat',
+          W - padX,
+          78
+        );
+
+        // Headline + Grade Badge
+        ctx.textAlign = 'left';
+        ctx.font = '800 40px Inter, system-ui, sans-serif';
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillText(`${data.headline}${data.partialNote}`, padX, 146);
+
+        ctx.font = '500 18px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(
+          `Latency under load · DL ${data.dlText} · UL ${data.ulText}`,
+          padX,
+          184
+        );
+
+        // Grade Box on right
+        const gx = W - padX - 136;
+        const gy = 108;
+        drawRoundedRect(ctx, gx, gy, 136, 108, 22);
+        ctx.fillStyle = pal.bg;
+        ctx.fill();
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.font = '800 52px Inter, system-ui, sans-serif';
+        ctx.fillStyle = pal.fg;
+        ctx.fillText(data.gradeLetter, gx + 68, gy + 46);
+
+        ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText('GRADE', gx + 68, gy + 86);
+
+        // 5 KPI Cards (Unloaded, DL/UL Latency Delta, DL/UL Speed)
+        const kpiY = 236;
+        const kpiH = 112;
+        const kpiGap = 14;
+        const kpiW = (W - padX * 2 - kpiGap * 4) / 5;
+        const kpis = [
+          { label: 'UNLOADED', val: `${data.idleMedian} ms`, sub: `Jitter ${data.idleJitter} ms`, valColor: '#F8FAFC', dot: '#34D399' },
+          { label: 'DL ACTIVE', val: data.dlText, sub: 'Latency delta', valColor: '#F8FAFC', dot: '#22D3EE' },
+          { label: 'UL ACTIVE', val: data.ulText, sub: 'Latency delta', valColor: '#F8FAFC', dot: '#FBBF24' },
+          { label: 'DOWNLOAD', val: `${data.dlMbps}`, sub: 'Mbps · ↓ Down', valColor: '#67E8F9', dot: '#22D3EE' },
+          { label: 'UPLOAD', val: `${data.ulMbps}`, sub: 'Mbps · ↑ Up', valColor: '#FCD34D', dot: '#FBBF24' },
+        ];
+
+        kpis.forEach((k, i) => {
+          const x = padX + i * (kpiW + kpiGap);
+          drawRoundedRect(ctx, x, kpiY, kpiW, kpiH, 18);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = k.dot;
+          ctx.beginPath();
+          ctx.arc(x + kpiW - 20, kpiY + 26, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.textAlign = 'left';
+          ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
+          ctx.fillStyle = '#94A3B8';
+          ctx.fillText(k.label, x + 18, kpiY + 26);
+
+          ctx.font = '800 28px Inter, system-ui, sans-serif';
+          ctx.fillStyle = k.valColor;
+          ctx.fillText(k.val, x + 18, kpiY + 64, kpiW - 36);
+
+          ctx.font = '500 13px "JetBrains Mono", ui-monospace, monospace';
+          ctx.fillStyle = '#94A3B8';
+          ctx.fillText(k.sub, x + 18, kpiY + 92, kpiW - 36);
+        });
+
+        // Embedded Telemetry Chart Panel
+        const chartX = padX;
+        const chartY = 368;
+        const chartW = W - padX * 2;
+        const chartH = 248;
+
+        drawRoundedRect(ctx, chartX, chartY, chartW, chartH, 18);
+        ctx.fillStyle = 'rgba(7, 8, 11, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const srcCanvas = document.getElementById('telemetry-canvas');
+        if (srcCanvas && srcCanvas.width > 0 && srcCanvas.height > 0) {
+          ctx.save();
+          drawRoundedRect(ctx, chartX + 10, chartY + 10, chartW - 20, chartH - 20, 12);
+          ctx.clip();
+          ctx.drawImage(srcCanvas, chartX + 10, chartY + 10, chartW - 20, chartH - 20);
+          ctx.restore();
+        }
+
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error('Could not encode PNG'));
+        }, 'image/png');
+      });
+    }
+
+    function downloadPngBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function copyCardImage() {
+      if (!lastShareData) return;
+      const safeGrade = lastShareData.gradeLetter.replace('+', 'plus');
+      const filename = `bufferbloat-${safeGrade}-result.png`;
+      const blobPromise = renderShareCardBlob(lastShareData);
+
+      if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]).then(
+          () => showToast('Card PNG copied — paste into X (Ctrl+V)'),
+          () => blobPromise.then((blob) => {
+            downloadPngBlob(blob, filename);
+            showToast('Saved result PNG — attach on X');
+          }).catch(() => showToast('Could not generate result image'))
+        );
+      } else {
+        blobPromise.then((blob) => {
+          downloadPngBlob(blob, filename);
+          showToast('Saved result PNG — attach on X');
+        }).catch(() => showToast('Could not generate result image'));
+      }
+    }
+
+    function setAdvisory(msg) {
+      const banner = document.getElementById('advisory-banner');
+      const text = document.getElementById('advisory-text');
+      if (!banner || !text) return;
+      if (!msg) {
+        banner.classList.add('hidden');
+        return;
+      }
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function setStatus(text, dotClass = 'bg-emerald-400') {
+      const st = document.getElementById('status-text');
+      const dot = document.getElementById('status-dot');
+      if (st) st.textContent = text;
+      if (dot) dot.className = `w-2 h-2 rounded-full ${dotClass}`;
+    }
+
+    function setStepProgress(stepKey, pct, stateLabel) {
+      const el = document.getElementById(`step-${stepKey}`);
+      if (!el) return;
+      const bar = el.querySelector('.step-bar');
+      const st = el.querySelector('.step-state');
+      if (bar) bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      if (st && stateLabel !== undefined) st.textContent = stateLabel;
+
+      const isActive = pct > 0 && pct < 100;
+      el.classList.toggle('border-white/25', isActive);
+      el.classList.toggle('bg-white/[0.06]', isActive);
+    }
+
+    function resetStepper() {
+      ['warmup', 'idle', 'download', 'cooldown', 'upload'].forEach((k) => {
+        setStepProgress(k, 0, '•');
+      });
+    }
+
+    function onModeChange() {
+      const mode = document.getElementById('run-mode').value;
+      if (mode === 'live') {
+        resolveBackend();
+      } else {
+        const badge = document.getElementById('endpoint-badge');
+        if (badge) badge.textContent = 'Target: Local Physics Simulation (No Network Traffic)';
+      }
+    }
+
+    // ------------------------------------------------------------
+    // 3. Backend & Isolated Probe Discovery
+    // ------------------------------------------------------------
+    function updateEndpointBadge(targetLabel) {
+      const badge = document.getElementById('endpoint-badge');
+      if (!badge) return;
+      const probeLabel = resolvedProbeMode === 'same-origin-trace'
+        ? 'Native Edge TTFB'
+        : resolvedProbeMode === 'cf-zero-probe'
+          ? 'Isolated CF Edge TTFB'
+          : resolvedProbeMode === 'isolated-cf'
+            ? 'Isolated 1.1.1.1 Probe'
+            : 'Backend Probe';
+      const coloSuffix = detectedColo ? ` · PoP ${detectedColo}` : '';
+      badge.textContent = `Target: ${targetLabel}${coloSuffix} · ${probeLabel}`;
+    }
+
+    // Pick a probe endpoint on a completely different IP + TLS cert than the bulk transfer host
+    // to prevent HTTP/2 & HTTP/3 connection coalescing from contaminating download latency.
+    async function selectIsolatedProbeForCustomEdge() {
+      try {
+        const probeCheck = await fetch(`${CF_ZERO_PROBE_URL}?bytes=0&init=${Date.now()}`, {
+          method: 'GET',
+          mode: 'cors',
+          cache: 'no-store',
+          credentials: 'omit',
+          signal: AbortSignal.timeout(1500),
+        });
+        if (probeCheck.ok) return 'cf-zero-probe';
+      } catch {
+        // Fall back to 1.1.1.1 edge trace if speed.cloudflare.com is unavailable
+      }
+      return 'isolated-cf';
+    }
+
+    // Choose the lowest-overhead latency probe mode while respecting user Settings
+    async function selectProbeMode() {
+      if (config.probeTarget === '1111') return 'isolated-cf';
+      if (config.probeTarget === 'cf-zero') return selectIsolatedProbeForCustomEdge();
+
+      // Default ('auto'): prefer same-origin /cdn-cgi/trace when hosted on Cloudflare.
+      // It runs natively on the edge with zero Worker overhead (~11ms) and stays on a
+      // separate browser socket pool (credentials: 'same-origin' vs 'omit' on bulk streams).
+      if (hasSameOriginTrace) return 'same-origin-trace';
+      return selectIsolatedProbeForCustomEdge();
+    }
+
+    async function resolveBackend() {
+      hasSameOriginTrace = false;
+      detectedColo = '';
+
+      // Detect if current host is served by Cloudflare (gives PoP code & native /cdn-cgi/trace)
+      if (window.location.protocol.startsWith('http')) {
+        try {
+          const traceRes = await fetch(`${window.location.origin}/cdn-cgi/trace?init=${Date.now()}`, {
+            cache: 'no-store',
+            signal: AbortSignal.timeout(1200),
+          });
+          if (traceRes.ok) {
+            const body = await traceRes.text();
+            const match = body.match(/colo=([A-Z]{3})/);
+            if (match) {
+              hasSameOriginTrace = true;
+              detectedColo = match[1];
+            }
+          }
+        } catch {
+          // Not hosted on Cloudflare or running inside preview sandbox
+        }
+      }
+
+      if (config.backend === 'custom' && config.customUrl) {
+        resolvedBaseUrl = config.customUrl.replace(/\/+$/, '');
+        resolvedProbeMode = await selectProbeMode();
+        updateEndpointBadge(resolvedBaseUrl.replace(/^https?:\/\//, ''));
+        return resolvedBaseUrl;
+      }
+
+      if (config.backend === 'same-origin') {
+        resolvedBaseUrl = window.location.origin;
+        resolvedProbeMode = await selectProbeMode();
+        updateEndpointBadge(`${window.location.host} (Same-Origin Worker)`);
+        return resolvedBaseUrl;
+      }
+
+      if (config.backend === 'auto') {
+        // 1. Prefer dedicated speed.jonnyhwang.com Worker and verify bulk streaming works
+        try {
+          const res = await fetch(`${DEDICATED_WORKER_URL}/__down?bytes=65536&probe=detect`, {
+            cache: 'no-store',
+            mode: 'cors',
+            credentials: 'omit',
+            signal: AbortSignal.timeout(2000),
+          });
+          if (res.ok) {
+            const buf = await res.arrayBuffer();
+            if (buf.byteLength > 0) {
+              resolvedBaseUrl = DEDICATED_WORKER_URL;
+              resolvedProbeMode = await selectProbeMode();
+              updateEndpointBadge('speed.jonnyhwang.com (Dedicated Edge)');
+              return resolvedBaseUrl;
+            }
+          }
+        } catch {
+          // Dedicated worker unavailable; fall through
+        }
+
+        // 2. Check same-origin Worker if hosted with /__down
+        if (window.location.protocol.startsWith('http')) {
+          try {
+            const res = await fetch(`${window.location.origin}/__down?bytes=0&probe=detect`, {
+              cache: 'no-store',
+              signal: AbortSignal.timeout(1200),
+            });
+            if (res.ok) {
+              const text = await res.text();
+              if (text.length <= 16) {
+                resolvedBaseUrl = window.location.origin;
+                resolvedProbeMode = await selectProbeMode();
+                updateEndpointBadge(`${window.location.host} (Same-Origin Worker)`);
+                return resolvedBaseUrl;
+              }
+            }
+          } catch {
+            // Fall through to public Cloudflare Edge
+          }
+        }
+      }
+
+      resolvedBaseUrl = 'https://speed.cloudflare.com';
+      resolvedProbeMode = await selectProbeMode();
+      updateEndpointBadge('Cloudflare Edge (speed.cloudflare.com)');
+      return resolvedBaseUrl;
+    }
+
+    // ------------------------------------------------------------
+    // 4. Isolated RTT Probe & Saturation Streams
+    // ------------------------------------------------------------
+    function extractPreciseRtt(url, wallMs) {
+      try {
+        const entries = performance.getEntriesByName(url, 'resource');
+        if (entries && entries.length > 0) {
+          const entry = entries[entries.length - 1];
+          if (entry.responseStart > 0 && entry.requestStart > 0) {
+            let ttfb = entry.responseStart - entry.requestStart;
+            // Subtract Cloudflare Worker server processing time if reported via Server-Timing
+            if (Array.isArray(entry.serverTiming)) {
+              const cfDur = entry.serverTiming.find((t) => t.name === 'cfRequestDuration');
+              if (cfDur && Number.isFinite(cfDur.duration) && cfDur.duration > 0 && cfDur.duration < ttfb - 1) {
+                ttfb -= cfDur.duration;
+              }
+            }
+            if (ttfb > 0.5 && ttfb < 10000) {
+              return ttfb;
+            }
+          }
+        }
+      } catch {
+        // Fallback to wall-clock timing
+      }
+      return wallMs;
+    }
+
+    async function measureSingleRtt(signal) {
+      const nonce = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      let url;
+      let fetchOpts;
+
+      if (resolvedProbeMode === 'same-origin-trace') {
+        url = `${window.location.origin}/cdn-cgi/trace?r=${nonce}`;
+        fetchOpts = { method: 'GET', cache: 'no-store', credentials: 'same-origin', signal };
+      } else if (resolvedProbeMode === 'cf-zero-probe') {
+        url = `${CF_ZERO_PROBE_URL}?bytes=0&r=${nonce}`;
+        fetchOpts = { method: 'GET', mode: 'cors', cache: 'no-store', credentials: 'omit', signal };
+      } else if (resolvedProbeMode === 'isolated-cf') {
+        url = `${PROBE_EDGE_URL}?r=${nonce}`;
+        fetchOpts = { method: 'GET', mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal };
+      } else {
+        url = `${resolvedBaseUrl}/__down?bytes=0&r=${nonce}`;
+        fetchOpts = { method: 'GET', mode: 'cors', cache: 'no-store', credentials: 'omit', signal };
+      }
+
+      const t0 = performance.now();
+      const res = await fetch(url, fetchOpts);
+      if (resolvedProbeMode === 'cf-zero-probe' && res.status === 429) {
+        // Fall back to 1.1.1.1 if speed.cloudflare.com rate-limits 0-byte probes
+        resolvedProbeMode = 'isolated-cf';
+        updateEndpointBadge(resolvedBaseUrl.replace(/^https?:\/\//, ''));
+      }
+      try {
+        await res.text();
+      } catch {
+        // Ignore opaque body read on no-cors responses
+      }
+      const wallMs = performance.now() - t0;
+      return extractPreciseRtt(url, wallMs);
+    }
+
+    function sleep(ms, signal) {
+      return new Promise((resolve) => {
+        if (signal && signal.aborted) return resolve();
+        const timer = setTimeout(resolve, ms);
+        if (signal) {
+          signal.addEventListener('abort', () => {
+            clearTimeout(timer);
+            resolve();
+          }, { once: true });
+        }
+      });
+    }
+
+    // Continuous non-overlapping latency probe loop during a given phase
+    async function runProbeLoop(phase, durationMs, signal, onProgress, getLiveMbps) {
+      const phaseStart = performance.now();
+      const tStartSec = (phaseStart - state.startTime) / 1000;
+      if (phase !== 'warmup') {
+        state.phaseBounds[phase] = { start: tStartSec, end: tStartSec + durationMs / 1000 };
+      }
+
+      while (!signal.aborted) {
+        const elapsed = performance.now() - phaseStart;
+        if (elapsed >= durationMs) break;
+
+        if (onProgress) onProgress((elapsed / durationMs) * 100);
+
+        const iterStart = performance.now();
+        try {
+          const rtt = await measureSingleRtt(signal);
+          if (signal.aborted) break;
+
+          const now = performance.now();
+          const tSec = (now - state.startTime) / 1000;
+          const mbps = getLiveMbps ? getLiveMbps() : 0;
+
+          if (phase !== 'warmup') {
+            state.timeline.push({ tSec, phase, rtt, mbps });
+            if (phase === 'idle') state.idleRtts.push(rtt);
+            else if (phase === 'download') state.dlRtts.push(rtt);
+            else if (phase === 'upload') state.ulRtts.push(rtt);
+
+            updateLiveKpis();
+            renderChart();
+          }
+        } catch {
+          if (signal.aborted) break;
+        }
+
+        const spent = performance.now() - iterStart;
+        const waitMs = Math.max(40, config.probeIntervalMs - spent);
+        const remaining = durationMs - (performance.now() - phaseStart);
+        if (remaining <= 0) break;
+        await sleep(Math.min(waitMs, remaining), signal);
+      }
+
+      if (phase !== 'warmup' && state.phaseBounds[phase]) {
+        state.phaseBounds[phase].end = (performance.now() - state.startTime) / 1000;
+      }
+      if (onProgress && !signal.aborted) onProgress(100);
+    }
+
+    // Parallel Download Saturation Engine (phase-scoped abort + 2.5s stall watchdog)
+    function triggerWorkerFailoverIfNeeded(currentBaseUrl, reason) {
+      if (config.backend !== 'auto') return false;
+      if (currentBaseUrl !== DEDICATED_WORKER_URL) return false;
+      if (resolvedBaseUrl === CF_ZERO_PROBE_URL.replace(/\/__down$/, '')) return false;
+
+      resolvedBaseUrl = 'https://speed.cloudflare.com';
+      updateEndpointBadge('Cloudflare Edge (Auto Failover)');
+      setAdvisory(`speed.jonnyhwang.com ${reason} — switched bulk load to speed.cloudflare.com for consistency.`);
+      return true;
+    }
+
+    async function runDownloadSaturation(durationMs, signal) {
+      const baseUrl = resolvedBaseUrl;
+      const isPublicCf = baseUrl.includes('speed.cloudflare.com');
+      const chunkLadder = isPublicCf
+        ? [10_000_000, 4_000_000, 1_500_000]
+        : [16_000_000, 8_000_000, 4_000_000];
+
+      const phaseStart = performance.now();
+      const phaseCtrl = new AbortController();
+      const onGlobalAbort = () => phaseCtrl.abort();
+      signal.addEventListener('abort', onGlobalAbort, { once: true });
+      const phaseEndTimer = setTimeout(() => phaseCtrl.abort(), durationMs);
+
+      let ladderIdx = 0;
+      let totalBytes = 0;
+      let errorCount = 0;
+      let windowSamples = []; // { t, bytes }
+      let liveMbps = 0;
+
+      const calcLiveMbps = () => {
+        const now = performance.now();
+        windowSamples.push({ t: now, bytes: totalBytes });
+        // Keep a 1.5s sliding window for smooth instantaneous throughput
+        while (windowSamples.length > 2 && now - windowSamples[0].t > 1500) {
+          windowSamples.shift();
+        }
+        const dtSec = (now - windowSamples[0].t) / 1000;
+        const dBytes = totalBytes - windowSamples[0].bytes;
+        liveMbps = dtSec > 0.15 ? (dBytes * 8) / (dtSec * 1_000_000) : 0;
+        state.dlBytes = totalBytes;
+        state.dlMbps = liveMbps;
+        return liveMbps;
+      };
+
+      const streamWorker = async (workerIdx) => {
+        let consecutiveFailures = 0;
+        while (!phaseCtrl.signal.aborted && performance.now() - phaseStart < durationMs) {
+          const activeUrl = resolvedBaseUrl || baseUrl;
+          const activeIsPublicCf = activeUrl.includes('speed.cloudflare.com');
+          const activeLadder = activeIsPublicCf
+            ? [10_000_000, 4_000_000, 1_500_000]
+            : chunkLadder;
+          const bytes = activeLadder[Math.min(ladderIdx, activeLadder.length - 1)];
+          const url = `${activeUrl}/__down?bytes=${bytes}&w=${workerIdx}&r=${Math.random().toString(36).slice(2)}`;
+          const reqCtrl = new AbortController();
+          const onPhaseAbort = () => reqCtrl.abort();
+          phaseCtrl.signal.addEventListener('abort', onPhaseAbort, { once: true });
+
+          let stallTimer = null;
+          const resetStall = () => {
+            clearTimeout(stallTimer);
+            stallTimer = setTimeout(() => reqCtrl.abort(), 2500);
+          };
+          resetStall();
+
+          try {
+            const res = await fetch(url, {
+              method: 'GET',
+              mode: 'cors',
+              cache: 'no-store',
+              credentials: 'omit',
+              signal: reqCtrl.signal,
+            });
+
+            if (res.status === 429) {
+              clearTimeout(stallTimer);
+              consecutiveFailures++;
+              if (triggerWorkerFailoverIfNeeded(activeUrl, 'rate-limited (429)')) {
+                ladderIdx = 0;
+                consecutiveFailures = 0;
+                continue;
+              }
+              if (activeIsPublicCf) state.dlRateLimited = true;
+              if (ladderIdx < activeLadder.length - 1) ladderIdx++;
+              errorCount++;
+              await sleep(250, phaseCtrl.signal);
+              continue;
+            }
+            if (!res.ok) {
+              clearTimeout(stallTimer);
+              consecutiveFailures++;
+              if (res.status >= 500 && consecutiveFailures >= 2) {
+                if (triggerWorkerFailoverIfNeeded(activeUrl, `returned HTTP ${res.status}`)) {
+                  ladderIdx = 0;
+                  consecutiveFailures = 0;
+                  continue;
+                }
+              }
+              errorCount++;
+              await sleep(200, phaseCtrl.signal);
+              continue;
+            }
+            consecutiveFailures = 0;
+
+            if (res.body && res.body.getReader) {
+              const reader = res.body.getReader();
+              while (!reqCtrl.signal.aborted && performance.now() - phaseStart < durationMs) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value && value.byteLength > 0) {
+                  resetStall();
+                  totalBytes += value.byteLength;
+                  state.dlBytes = totalBytes;
+                }
+              }
+              try { await reader.cancel(); } catch { /* ignore */ }
+            } else {
+              const buf = await res.arrayBuffer();
+              totalBytes += buf.byteLength;
+              state.dlBytes = totalBytes;
+            }
+          } catch {
+            if (phaseCtrl.signal.aborted) break;
+            consecutiveFailures++;
+            if (consecutiveFailures >= 3) {
+              if (triggerWorkerFailoverIfNeeded(activeUrl, 'stalled during download')) {
+                ladderIdx = 0;
+                consecutiveFailures = 0;
+                continue;
+              }
+            }
+            errorCount++;
+            if (activeIsPublicCf && errorCount >= 2) state.dlRateLimited = true;
+            if (ladderIdx < activeLadder.length - 1) ladderIdx++;
+            await sleep(150, phaseCtrl.signal);
+          } finally {
+            clearTimeout(stallTimer);
+            phaseCtrl.signal.removeEventListener('abort', onPhaseAbort);
+          }
+        }
+      };
+
+      const streamCount = Math.max(1, Math.min(8, config.streams));
+      const workers = Array.from({ length: streamCount }, (_, idx) => streamWorker(idx));
+
+      // Run latency probes concurrently with download streams
+      await Promise.all([
+        runProbeLoop('download', durationMs, signal, (p) => setStepProgress('download', p, `${Math.round(p)}%`), calcLiveMbps),
+        Promise.allSettled(workers),
+      ]);
+
+      clearTimeout(phaseEndTimer);
+      phaseCtrl.abort();
+      signal.removeEventListener('abort', onGlobalAbort);
+
+      const totalSec = Math.max(0.5, Math.min(durationMs / 1000, (performance.now() - phaseStart) / 1000));
+      state.dlBytes = totalBytes;
+      state.dlMbps = (totalBytes * 8) / (totalSec * 1_000_000);
+      state.dlBlocked = totalBytes === 0;
+
+      if (state.dlBlocked && isPublicCf) {
+        setAdvisory('Public speed.cloudflare.com rate-limited bulk downloads (HTTP 429). Deploy your speed.jonnyhwang.com Worker for unrestricted full-speed downloads.');
+      }
+    }
+
+    // Build a 2 MB incompressible upload payload once per run
+    function createUploadPayload(sizeBytes) {
+      const buf = new Uint8Array(sizeBytes);
+      for (let off = 0; off < sizeBytes; off += 65536) {
+        const len = Math.min(65536, sizeBytes - off);
+        crypto.getRandomValues(buf.subarray(off, off + len));
+      }
+      return new Blob([buf], { type: 'application/octet-stream' });
+    }
+
+    // Parallel Upload Saturation Engine (larger chunks on dedicated edge + stall watchdog)
+    async function runUploadSaturation(durationMs, signal) {
+      const baseUrl = resolvedBaseUrl;
+      const payload = createUploadPayload(2_000_000);
+      const cfPayload = payload;
+      const phaseStart = performance.now();
+
+      let totalBytes = 0;
+      let windowSamples = [];
+      let liveMbps = 0;
+
+      const calcLiveMbps = () => {
+        const now = performance.now();
+        windowSamples.push({ t: now, bytes: totalBytes });
+        while (windowSamples.length > 2 && now - windowSamples[0].t > 1500) {
+          windowSamples.shift();
+        }
+        const dtSec = (now - windowSamples[0].t) / 1000;
+        const dBytes = totalBytes - windowSamples[0].bytes;
+        liveMbps = dtSec > 0.15 ? (dBytes * 8) / (dtSec * 1_000_000) : 0;
+        state.ulBytes = totalBytes;
+        state.ulMbps = liveMbps;
+        return liveMbps;
+      };
+
+      let ulFailStreak = 0;
+      const sendOneUpload = (workerIdx) => new Promise((resolve) => {
+        if (signal.aborted || performance.now() - phaseStart >= durationMs) return resolve();
+
+        const activeUrl = resolvedBaseUrl || baseUrl;
+        const activePayload = activeUrl.includes('speed.cloudflare.com') ? cfPayload : payload;
+        const xhr = new XMLHttpRequest();
+        let lastLoaded = 0;
+        let settled = false;
+        const url = `${activeUrl}/__up`;
+
+        const cleanup = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(endTimer);
+          clearTimeout(stallTimer);
+          signal.removeEventListener('abort', onAbort);
+          resolve();
+        };
+
+        const onAbort = () => {
+          try { xhr.abort(); } catch { /* ignore */ }
+          cleanup();
+        };
+
+        let stallTimer = null;
+        const resetStall = () => {
+          clearTimeout(stallTimer);
+          stallTimer = setTimeout(onAbort, 3500);
+        };
+
+        const remainingMs = Math.max(50, durationMs - (performance.now() - phaseStart));
+        const endTimer = setTimeout(onAbort, remainingMs);
+        signal.addEventListener('abort', onAbort, { once: true });
+        resetStall();
+
+        xhr.upload.onprogress = (ev) => {
+          if (ev.loaded > lastLoaded) {
+            resetStall();
+            totalBytes += ev.loaded - lastLoaded;
+            lastLoaded = ev.loaded;
+            state.ulBytes = totalBytes;
+          }
+        };
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            ulFailStreak = 0;
+            if (activePayload.size > lastLoaded) {
+              totalBytes += activePayload.size - lastLoaded;
+              state.ulBytes = totalBytes;
+            }
+          } else {
+            ulFailStreak++;
+            if (ulFailStreak >= 2) {
+              triggerWorkerFailoverIfNeeded(activeUrl, `upload returned HTTP ${xhr.status}`);
+            }
+          }
+          cleanup();
+        };
+        xhr.onerror = () => {
+          ulFailStreak++;
+          if (ulFailStreak >= 3) triggerWorkerFailoverIfNeeded(activeUrl, 'upload stalled or errored');
+          cleanup();
+        };
+        xhr.onabort = cleanup;
+
+        try {
+          xhr.open('POST', url, true);
+          xhr.send(activePayload);
+        } catch {
+          cleanup();
+        }
+      });
+
+      const streamWorker = async (workerIdx) => {
+        while (!signal.aborted && performance.now() - phaseStart < durationMs) {
+          await sendOneUpload(workerIdx);
+        }
+      };
+
+      const streamCount = Math.max(1, Math.min(8, config.streams));
+      const workers = Array.from({ length: streamCount }, (_, idx) => streamWorker(idx));
+
+      await Promise.all([
+        runProbeLoop('upload', durationMs, signal, (p) => setStepProgress('upload', p, `${Math.round(p)}%`), calcLiveMbps),
+        Promise.allSettled(workers),
+      ]);
+
+      const totalSec = Math.max(0.5, Math.min(durationMs / 1000, (performance.now() - phaseStart) / 1000));
+      state.ulBytes = totalBytes;
+      state.ulMbps = (totalBytes * 8) / (totalSec * 1_000_000);
+      state.ulBlocked = totalBytes === 0;
+    }
+
+    // ------------------------------------------------------------
+    // 5. Statistics, Grading & Diagnostics
+    // ------------------------------------------------------------
+    function percentile(sorted, p) {
+      if (!sorted.length) return 0;
+      const idx = (sorted.length - 1) * p;
+      const lo = Math.floor(idx);
+      const hi = Math.ceil(idx);
+      if (lo === hi) return sorted[lo];
+      return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+    }
+
+    function computeStats(samples) {
+      if (!samples || !samples.length) return null;
+      const sorted = [...samples].sort((a, b) => a - b);
+      const sum = samples.reduce((a, b) => a + b, 0);
+      let jitterSum = 0;
+      for (let i = 1; i < samples.length; i++) {
+        jitterSum += Math.abs(samples[i] - samples[i - 1]);
+      }
+      return {
+        count: samples.length,
+        min: sorted[0],
+        p25: percentile(sorted, 0.25),
+        median: percentile(sorted, 0.5),
+        mean: sum / samples.length,
+        p75: percentile(sorted, 0.75),
+        p95: percentile(sorted, 0.95),
+        max: sorted[sorted.length - 1],
+        jitter: samples.length > 1 ? jitterSum / (samples.length - 1) : 0,
+      };
+    }
+
+    function gradeFromDelta(deltaMs) {
+      if (deltaMs < 5) {
+        return { letter: 'A+', headline: 'Virtually No Bufferbloat', color: 'text-emerald-400', border: 'border-emerald-400/50', bg: 'bg-emerald-500/15', glow: 'bg-emerald-500/15' };
+      }
+      if (deltaMs < 30) {
+        return { letter: 'A', headline: 'Low Bufferbloat', color: 'text-green-400', border: 'border-green-400/50', bg: 'bg-green-500/15', glow: 'bg-green-500/15' };
+      }
+      if (deltaMs < 60) {
+        return { letter: 'B', headline: 'Mild Bufferbloat', color: 'text-lime-300', border: 'border-lime-400/50', bg: 'bg-lime-500/15', glow: 'bg-lime-500/15' };
+      }
+      if (deltaMs < 200) {
+        return { letter: 'C', headline: 'Moderate Bufferbloat', color: 'text-amber-400', border: 'border-amber-400/50', bg: 'bg-amber-500/15', glow: 'bg-amber-500/15' };
+      }
+      if (deltaMs < 400) {
+        return { letter: 'D', headline: 'Heavy Bufferbloat', color: 'text-orange-400', border: 'border-orange-400/50', bg: 'bg-orange-500/15', glow: 'bg-orange-500/15' };
+      }
+      return { letter: 'F', headline: 'Severe Bufferbloat', color: 'text-rose-400', border: 'border-rose-400/50', bg: 'bg-rose-500/15', glow: 'bg-rose-500/15' };
+    }
+
+    function formatMs(val, decimals = 0) {
+      if (!Number.isFinite(val)) return '—';
+      return val.toFixed(decimals);
+    }
+
+    function formatMbps(val) {
+      if (!Number.isFinite(val)) return '—';
+      if (val >= 100) return val.toFixed(0);
+      if (val >= 10) return val.toFixed(1);
+      return val.toFixed(2);
+    }
+
+    function updateLiveKpis() {
+      const idleStats = computeStats(state.idleRtts);
+      const dlStats = computeStats(state.dlRtts);
+      const ulStats = computeStats(state.ulRtts);
+
+      if (idleStats) {
+        document.getElementById('kpi-idle').textContent = formatMs(idleStats.median, 0);
+        document.getElementById('kpi-idle-sub').textContent = `Jitter: ${formatMs(idleStats.jitter, 1)} ms`;
+      }
+
+      if (state.dlBlocked) {
+        document.getElementById('kpi-dl-delta').textContent = 'Blocked';
+        document.getElementById('kpi-dl-sub').textContent = state.dlRateLimited ? 'Rate-limited (429)' : 'No bytes received';
+      } else if (idleStats && dlStats) {
+        const delta = Math.max(0, dlStats.median - idleStats.median);
+        document.getElementById('kpi-dl-delta').textContent = `+${delta.toFixed(1)}`;
+        document.getElementById('kpi-dl-sub').textContent = `Loaded median: ${formatMs(dlStats.median, 0)} ms`;
+      }
+
+      if (state.ulBlocked) {
+        document.getElementById('kpi-ul-delta').textContent = 'Blocked';
+        document.getElementById('kpi-ul-sub').textContent = 'Upload stream failed';
+      } else if (idleStats && ulStats) {
+        const delta = Math.max(0, ulStats.median - idleStats.median);
+        document.getElementById('kpi-ul-delta').textContent = `+${delta.toFixed(1)}`;
+        document.getElementById('kpi-ul-sub').textContent = `Loaded median: ${formatMs(ulStats.median, 0)} ms`;
+      }
+
+      if (state.dlBytes > 0 || state.dlBlocked) {
+        document.getElementById('kpi-dl-mbps').textContent = formatMbps(state.dlMbps);
+        document.getElementById('kpi-dl-bytes').textContent = `Transferred: ${(state.dlBytes / 1_000_000).toFixed(1)} MB`;
+      }
+      if (state.ulBytes > 0 || state.ulBlocked) {
+        document.getElementById('kpi-ul-mbps').textContent = formatMbps(state.ulMbps);
+        document.getElementById('kpi-ul-bytes').textContent = `Transferred: ${(state.ulBytes / 1_000_000).toFixed(1)} MB`;
+      }
+    }
+
+    function renderDistributions(idleStats, dlStats, ulStats) {
+      const allMax = Math.max(
+        30,
+        idleStats ? idleStats.max : 0,
+        dlStats ? dlStats.max : 0,
+        ulStats ? ulStats.max : 0
+      );
+
+      const drawWhisker = (trackId, summaryId, st, colorHex, fillRgba) => {
+        const track = document.getElementById(trackId);
+        const summary = document.getElementById(summaryId);
+        if (!track || !summary) return;
+        if (!st) {
+          track.innerHTML = '';
+          summary.textContent = 'No data yet';
+          return;
+        }
+        summary.textContent = `Med ${st.median.toFixed(0)}ms · p95 ${st.p95.toFixed(0)}ms · Max ${st.max.toFixed(0)}ms`;
+        const pct = (v) => `${Math.max(0, Math.min(100, (v / allMax) * 100)).toFixed(2)}%`;
+        const wLeft = (st.min / allMax) * 100;
+        const wRight = (st.max / allMax) * 100;
+        const bLeft = (st.p25 / allMax) * 100;
+        const bRight = (st.p75 / allMax) * 100;
+        const mPos = (st.median / allMax) * 100;
+
+        track.innerHTML = `
+          <div style="position:absolute;top:50%;left:${wLeft.toFixed(2)}%;width:${Math.max(0.5, wRight - wLeft).toFixed(2)}%;height:2px;background:${colorHex};opacity:0.45;transform:translateY(-50%);"></div>
+          <div style="position:absolute;top:25%;left:${wLeft.toFixed(2)}%;width:2px;height:50%;background:${colorHex};opacity:0.7;"></div>
+          <div style="position:absolute;top:25%;left:${wRight.toFixed(2)}%;width:2px;height:50%;background:${colorHex};opacity:0.7;"></div>
+          <div style="position:absolute;top:20%;left:${bLeft.toFixed(2)}%;width:${Math.max(1.2, bRight - bLeft).toFixed(2)}%;height:60%;background:${fillRgba};border:1px solid ${colorHex};border-radius:4px;"></div>
+          <div style="position:absolute;top:14%;left:${pct(st.median)};width:2.5px;height:72%;background:#ffffff;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 8px ${colorHex};"></div>
+        `;
+      };
+
+      drawWhisker('box-idle-track', 'dist-idle-summary', idleStats, '#34d399', 'rgba(52,211,153,0.22)');
+      drawWhisker('box-dl-track', 'dist-dl-summary', dlStats, '#22d3ee', 'rgba(34,211,238,0.22)');
+      drawWhisker('box-ul-track', 'dist-ul-summary', ulStats, '#fbbf24', 'rgba(251,191,36,0.22)');
+
+      const rowHtml = (label, cls, st) => {
+        if (!st) {
+          return `<tr><td class="py-2 ${cls}">${label}</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td><td class="py-2 text-right">—</td></tr>`;
+        }
+        return `
+          <tr>
+            <td class="py-2 ${cls}">${label}</td>
+            <td class="py-2 text-right">${st.min.toFixed(0)} ms</td>
+            <td class="py-2 text-right font-semibold text-white">${st.median.toFixed(0)} ms</td>
+            <td class="py-2 text-right">${st.mean.toFixed(0)} ms</td>
+            <td class="py-2 text-right">${st.p95.toFixed(0)} ms</td>
+            <td class="py-2 text-right">${st.max.toFixed(0)} ms</td>
+            <td class="py-2 text-right">${st.jitter.toFixed(1)} ms</td>
+          </tr>
+        `;
+      };
+
+      document.getElementById('stats-tbody').innerHTML =
+        rowHtml('Unloaded', 'text-emerald-300', idleStats) +
+        rowHtml('Download', 'text-cyan-300', dlStats) +
+        rowHtml('Upload', 'text-amber-300', ulStats);
+    }
+
+    function renderSuitability(worstDelta, dlMbps, ulMbps, p95Spike) {
+      const items = [
+        {
+          name: 'Competitive Gaming (CS2 / Valorant)',
+          tier: worstDelta < 15 && p95Spike < 35 ? 'optimal' : worstDelta < 45 ? 'ok' : 'poor',
+        },
+        {
+          name: 'Video Conferencing (Zoom / Meet)',
+          tier: worstDelta < 40 && ulMbps >= 5 ? 'optimal' : worstDelta < 120 ? 'ok' : 'poor',
+        },
+        {
+          name: 'Audio Calls & Discord Voice',
+          tier: worstDelta < 60 ? 'optimal' : worstDelta < 160 ? 'ok' : 'poor',
+        },
+        {
+          name: '4K Video Streaming',
+          tier: dlMbps >= 25 && worstDelta < 250 ? 'optimal' : dlMbps >= 10 ? 'ok' : 'poor',
+        },
+        {
+          name: 'Web Browsing',
+          tier: worstDelta < 100 ? 'optimal' : worstDelta < 300 ? 'ok' : 'poor',
+        },
+      ];
+
+      const badgeMap = {
+        optimal: '<span class="font-mono text-[10px] px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">OPTIMAL</span>',
+        ok: '<span class="font-mono text-[10px] px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">FAIR</span>',
+        poor: '<span class="font-mono text-[10px] px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">POOR UNDER LOAD</span>',
+      };
+
+      document.getElementById('suitability-list').innerHTML = items.map((it) => `
+        <div class="flex items-center justify-between gap-3 rounded-xl bg-surface-950/80 border border-white/[0.06] px-3.5 py-2.5">
+          <span class="text-xs font-medium text-slate-200">${it.name}</span>
+          ${badgeMap[it.tier]}
+        </div>
+      `).join('');
+    }
+
+    function renderDefaultSuitability() {
+      const names = [
+        'Competitive Gaming (CS2 / Valorant)',
+        'Video Conferencing (Zoom / Meet)',
+        'Audio Calls & Discord Voice',
+        '4K Video Streaming',
+        'Web Browsing',
+      ];
+      document.getElementById('suitability-list').innerHTML = names.map((n) => `
+        <div class="flex items-center justify-between gap-3 rounded-xl bg-surface-950/80 border border-white/[0.06] px-3.5 py-2.5">
+          <span class="text-xs font-medium text-slate-300">${n}</span>
+          <span class="font-mono text-[10px] px-2.5 py-1 rounded-md bg-white/[0.04] text-slate-500 border border-white/10">PENDING</span>
+        </div>
+      `).join('');
+    }
+
+    // ------------------------------------------------------------
+    // 6. Dual-Axis Real-Time Telemetry Chart (Canvas)
+    // ------------------------------------------------------------
+    function renderChart() {
+      const canvas = document.getElementById('telemetry-canvas');
+      const wrap = document.getElementById('chart-wrapper');
+      if (!canvas || !wrap) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      if (w <= 0 || h <= 0) return;
+
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { top: 22, right: 48, bottom: 26, left: 46 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      const pts = state.timeline;
+      if (!pts.length) {
+        ctx.fillStyle = 'rgba(148,163,184,0.55)';
+        ctx.font = '12px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Press "Start Bufferbloat Test" to stream live latency & throughput telemetry', w / 2, h / 2);
+        return;
+      }
+
+      const minT = pts[0].tSec;
+      const maxT = Math.max(minT + 4, pts[pts.length - 1].tSec);
+      const maxRtt = Math.max(40, ...pts.map((p) => p.rtt)) * 1.15;
+      const maxMbps = Math.max(50, ...pts.map((p) => p.mbps)) * 1.15;
+
+      const xOf = (t) => pad.left + ((t - minT) / (maxT - minT)) * plotW;
+      const yRtt = (v) => pad.top + plotH - (v / maxRtt) * plotH;
+      const yMbps = (v) => pad.top + plotH - (v / maxMbps) * plotH;
+
+      // Phase background bands
+      const bandMeta = [
+        { key: 'idle', label: 'IDLE', fill: 'rgba(16,185,129,0.05)' },
+        { key: 'download', label: 'DOWNLOAD', fill: 'rgba(6,182,212,0.06)' },
+        { key: 'cooldown', label: 'DRAIN', fill: 'rgba(99,102,241,0.05)' },
+        { key: 'upload', label: 'UPLOAD', fill: 'rgba(245,158,11,0.06)' },
+      ];
+      ctx.font = '600 9px JetBrains Mono, monospace';
+      ctx.textAlign = 'left';
+      bandMeta.forEach((b) => {
+        const bounds = state.phaseBounds[b.key];
+        if (!bounds) return;
+        const x1 = Math.max(pad.left, xOf(bounds.start));
+        const x2 = Math.min(pad.left + plotW, xOf(bounds.end));
+        if (x2 > x1) {
+          ctx.fillStyle = b.fill;
+          ctx.fillRect(x1, pad.top, x2 - x1, plotH);
+          ctx.fillStyle = 'rgba(148,163,184,0.45)';
+          if (x2 - x1 > 34) ctx.fillText(b.label, x1 + 6, pad.top + 12);
+        }
+      });
+
+      // Horizontal grid & Y axes labels
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      ctx.font = '10px JetBrains Mono, monospace';
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+
+        const rttVal = Math.round(maxRtt * (1 - i / 4));
+        const mbpsVal = Math.round(maxMbps * (1 - i / 4));
+
+        ctx.fillStyle = 'rgba(148,163,184,0.65)';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${rttVal}ms`, pad.left - 6, y + 3);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(148,163,184,0.45)';
+        ctx.fillText(`${mbpsVal}M`, pad.left + plotW + 6, y + 3);
+      }
+
+      // X axis time ticks
+      ctx.fillStyle = 'rgba(148,163,184,0.55)';
+      ctx.textAlign = 'center';
+      const tickCount = 5;
+      for (let i = 0; i <= tickCount; i++) {
+        const tVal = minT + ((maxT - minT) * i) / tickCount;
+        ctx.fillText(`${Math.round(tVal - minT)}s`, xOf(tVal), h - 8);
+      }
+
+      // Throughput filled area (download cyan, upload amber)
+      const drawThroughputPhase = (phaseName, fillStyle) => {
+        const sub = pts.filter((p) => p.phase === phaseName && p.mbps > 0);
+        if (sub.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(xOf(sub[0].tSec), pad.top + plotH);
+        sub.forEach((p) => ctx.lineTo(xOf(p.tSec), yMbps(p.mbps)));
+        ctx.lineTo(xOf(sub[sub.length - 1].tSec), pad.top + plotH);
+        ctx.closePath();
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      };
+      drawThroughputPhase('download', 'rgba(34,211,238,0.14)');
+      drawThroughputPhase('upload', 'rgba(251,191,36,0.14)');
+
+      // Dashed idle median baseline
+      const idleStats = computeStats(state.idleRtts);
+      if (idleStats) {
+        const by = yRtt(idleStats.median);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(52,211,153,0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, by);
+        ctx.lineTo(pad.left + plotW, by);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Latency line segments colored by phase
+      const phaseColors = {
+        idle: '#34d399',
+        download: '#22d3ee',
+        cooldown: '#818cf8',
+        upload: '#fbbf24',
+      };
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        if (a.phase !== b.phase && (a.phase === 'cooldown' || b.phase === 'cooldown')) continue;
+        ctx.strokeStyle = phaseColors[b.phase] || '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(xOf(a.tSec), yRtt(a.rtt));
+        ctx.lineTo(xOf(b.tSec), yRtt(b.rtt));
+        ctx.stroke();
+      }
+
+      // Hover crosshair & point highlight
+      if (hoverSampleIdx >= 0 && hoverSampleIdx < pts.length) {
+        const p = pts[hoverSampleIdx];
+        const px = xOf(p.tSec);
+        const py = yRtt(p.rtt);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = phaseColors[p.phase] || '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px, py, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#07080B';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    function bindChartHover() {
+      const wrap = document.getElementById('chart-wrapper');
+      const tip = document.getElementById('chart-tooltip');
+      if (!wrap || !tip) return;
+
+      wrap.addEventListener('mousemove', (e) => {
+        const pts = state.timeline;
+        if (!pts.length) {
+          tip.classList.add('hidden');
+          return;
+        }
+        const rect = wrap.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const padLeft = 46;
+        const padRight = 48;
+        const plotW = rect.width - padLeft - padRight;
+        const frac = Math.max(0, Math.min(1, (mx - padLeft) / plotW));
+        const minT = pts[0].tSec;
+        const maxT = Math.max(minT + 4, pts[pts.length - 1].tSec);
+        const targetT = minT + frac * (maxT - minT);
+
+        let bestIdx = 0;
+        let bestDiff = Infinity;
+        for (let i = 0; i < pts.length; i++) {
+          const diff = Math.abs(pts[i].tSec - targetT);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestIdx = i;
+          }
+        }
+        hoverSampleIdx = bestIdx;
+        const p = pts[bestIdx];
+        tip.innerHTML = `
+          <div class="text-slate-400">${p.phase.toUpperCase()} · ${(p.tSec - minT).toFixed(1)}s</div>
+          <div class="text-white font-bold">RTT: ${p.rtt.toFixed(1)} ms</div>
+          ${p.mbps > 0 ? `<div class="text-cyan-300">Throughput: ${formatMbps(p.mbps)} Mbps</div>` : ''}
+        `;
+        tip.classList.remove('hidden');
+        renderChart();
+      });
+
+      wrap.addEventListener('mouseleave', () => {
+        hoverSampleIdx = -1;
+        tip.classList.add('hidden');
+        renderChart();
+      });
+    }
+
+    // ------------------------------------------------------------
+    // 7. Test Execution: Live & Simulated Modes
+    // ------------------------------------------------------------
+    function resetUiForRun() {
+      // Clear stale PerformanceResourceTiming entries so long/repeated runs never fall back to wall-clock timing
+      try {
+        if (performance && typeof performance.clearResourceTimings === 'function') {
+          performance.clearResourceTimings();
+        }
+      } catch {
+        // Ignore unsupported environments
+      }
+
+      state = createEmptyState();
+      state.startTime = performance.now();
+      hoverSampleIdx = -1;
+      resetStepper();
+      setAdvisory('');
+
+      document.getElementById('share-actions').classList.add('hidden');
+      lastShareData = null;
+      lastReportText = '';
+      lastTweetText = '';
+      document.getElementById('kpi-idle').textContent = '—';
+      document.getElementById('kpi-idle-sub').textContent = 'Jitter: — ms';
+      document.getElementById('kpi-dl-delta').textContent = '—';
+      document.getElementById('kpi-dl-sub').textContent = 'Loaded median: —';
+      document.getElementById('kpi-ul-delta').textContent = '—';
+      document.getElementById('kpi-ul-sub').textContent = 'Loaded median: —';
+      document.getElementById('kpi-dl-mbps').textContent = '—';
+      document.getElementById('kpi-dl-bytes').textContent = 'Transferred: 0 MB';
+      document.getElementById('kpi-ul-mbps').textContent = '—';
+      document.getElementById('kpi-ul-bytes').textContent = 'Transferred: 0 MB';
+
+      document.getElementById('grade-letter').textContent = '…';
+      document.getElementById('grade-letter').className = 'text-3xl font-extrabold tracking-tight text-cyan-300';
+      document.getElementById('grade-circle').className = 'w-20 h-20 rounded-2xl bg-cyan-500/10 border-2 border-cyan-500/40 flex flex-col items-center justify-center shrink-0 transition-all duration-300';
+      document.getElementById('grade-headline').textContent = 'Testing...';
+      document.getElementById('grade-subtext').textContent = 'Measuring latency under load';
+      document.getElementById('grade-spike-pill').classList.add('hidden');
+      renderDistributions(null, null, null);
+      renderDefaultSuitability();
+      renderChart();
+    }
+
+    function setRunningButton(running) {
+      const btn = document.getElementById('start-btn');
+      const lbl = document.getElementById('start-btn-label');
+      const icon = document.getElementById('start-icon');
+      if (running) {
+        btn.className = 'relative px-6 py-3 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm transition shadow-lg shadow-rose-500/25 flex items-center gap-2.5';
+        lbl.textContent = 'Stop Test';
+        icon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
+      } else {
+        btn.className = 'relative px-6 py-3 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-surface-950 font-bold text-sm transition shadow-lg shadow-cyan-500/25 flex items-center gap-2.5';
+        lbl.textContent = state.lastResult ? 'Run Test Again' : 'Start Bufferbloat Test';
+        icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      }
+    }
+
+    async function toggleTest() {
+      if (isRunning) {
+        if (abortController) abortController.abort();
+        return;
+      }
+
+      isRunning = true;
+      abortController = new AbortController();
+      const signal = abortController.signal;
+      const mode = document.getElementById('run-mode').value;
+
+      resetUiForRun();
+      setRunningButton(true);
+
+      try {
+        if (mode === 'live') {
+          await runLiveTest(signal);
+        } else {
+          await runSimulatedTest(mode, signal);
+        }
+        if (!signal.aborted) {
+          finalizeTest(mode);
+        } else {
+          setStatus('Test cancelled by user', 'bg-slate-400');
+        }
+      } catch (err) {
+        if (!signal.aborted) {
+          setStatus(`Error: ${err?.message || 'Test interrupted'}`, 'bg-rose-400');
+        }
+      } finally {
+        isRunning = false;
+        setRunningButton(false);
+      }
+    }
+
+    async function runLiveTest(signal) {
+      const loadMs = config.durationSec * 1000;
+
+      // 01 Warmup (primes DNS + TLS + edge route)
+      setStatus('Phase 1/5 — Warming up edge sockets...', 'bg-slate-300');
+      await resolveBackend();
+      await runProbeLoop('warmup', 1800, signal, (p) => setStepProgress('warmup', p, `${Math.round(p)}%`));
+      if (signal.aborted) return;
+      setStepProgress('warmup', 100, '✓');
+
+      // 02 Unloaded Baseline
+      setStatus('Phase 2/5 — Measuring unloaded baseline latency...', 'bg-emerald-400');
+      await runProbeLoop('idle', 4200, signal, (p) => setStepProgress('idle', p, `${Math.round(p)}%`));
+      if (signal.aborted) return;
+      setStepProgress('idle', 100, '✓');
+
+      // 03 Download Saturation
+      setStatus(`Phase 3/5 — Saturating download (${config.streams} parallel streams)...`, 'bg-cyan-400');
+      await runDownloadSaturation(loadMs, signal);
+      if (signal.aborted) return;
+      setStepProgress('download', 100, '✓');
+
+      // 04 Queue Drain / Cooldown
+      setStatus('Phase 4/5 — Draining downstream queues before upload...', 'bg-indigo-400');
+      await runProbeLoop('cooldown', 2400, signal, (p) => setStepProgress('cooldown', p, `${Math.round(p)}%`));
+      if (signal.aborted) return;
+      setStepProgress('cooldown', 100, '✓');
+
+      // 05 Upload Saturation
+      setStatus(`Phase 5/5 — Saturating upload (${config.streams} parallel streams)...`, 'bg-amber-400');
+      await runUploadSaturation(loadMs, signal);
+      if (signal.aborted) return;
+      setStepProgress('upload', 100, '✓');
+    }
+
+    async function runSimulatedTest(mode, signal) {
+      const profiles = {
+        'sim-fiber': { idle: 9, dlDelta: 2, ulDelta: 1.5, dlMbps: 920, ulMbps: 890, jitter: 1.2 },
+        'sim-good': { idle: 14, dlDelta: 16, ulDelta: 12, dlMbps: 480, ulMbps: 110, jitter: 2.5 },
+        'sim-cable': { idle: 18, dlDelta: 145, ulDelta: 260, dlMbps: 410, ulMbps: 22, jitter: 6 },
+        'sim-severe': { idle: 24, dlDelta: 460, ulDelta: 520, dlMbps: 125, ulMbps: 14, jitter: 15 },
+      };
+      const prof = profiles[mode] || profiles['sim-fiber'];
+      const randNoise = (amp) => (Math.random() - 0.5) * amp;
+
+      const simPhase = async (phase, stepKey, ms, label, dot) => {
+        setStatus(label, dot);
+        const start = performance.now();
+        const t0 = (start - state.startTime) / 1000;
+        if (phase !== 'warmup') state.phaseBounds[phase] = { start: t0, end: t0 + ms / 1000 };
+
+        while (!signal.aborted && performance.now() - start < ms) {
+          const el = performance.now() - start;
+          const frac = Math.min(1, el / ms);
+          setStepProgress(stepKey, frac * 100, `${Math.round(frac * 100)}%`);
+
+          if (phase !== 'warmup') {
+            const ramp = Math.min(1, frac * 4);
+            let rtt = prof.idle + randNoise(prof.jitter);
+            let mbps = 0;
+
+            if (phase === 'download') {
+              rtt = prof.idle + prof.dlDelta * ramp + Math.max(0, randNoise(prof.dlDelta * 0.35 + prof.jitter));
+              mbps = prof.dlMbps * (0.85 + 0.15 * ramp) + randNoise(prof.dlMbps * 0.05);
+              state.dlBytes += (mbps * 1_000_000 * 0.1) / 8;
+              state.dlMbps = mbps;
+              state.dlRtts.push(Math.max(2, rtt));
+            } else if (phase === 'upload') {
+              rtt = prof.idle + prof.ulDelta * ramp + Math.max(0, randNoise(prof.ulDelta * 0.35 + prof.jitter));
+              mbps = prof.ulMbps * (0.85 + 0.15 * ramp) + randNoise(prof.ulMbps * 0.05);
+              state.ulBytes += (mbps * 1_000_000 * 0.1) / 8;
+              state.ulMbps = mbps;
+              state.ulRtts.push(Math.max(2, rtt));
+            } else if (phase === 'idle') {
+              state.idleRtts.push(Math.max(2, rtt));
+            } else if (phase === 'cooldown') {
+              rtt = prof.idle + prof.dlDelta * Math.max(0, 1 - frac * 2.5) + randNoise(prof.jitter);
+            }
+
+            const tSec = (performance.now() - state.startTime) / 1000;
+            state.timeline.push({ tSec, phase, rtt: Math.max(2, rtt), mbps: Math.max(0, mbps) });
+            updateLiveKpis();
+            renderChart();
+          }
+          await sleep(100, signal);
+        }
+        if (phase !== 'warmup' && state.phaseBounds[phase]) {
+          state.phaseBounds[phase].end = (performance.now() - state.startTime) / 1000;
+        }
+        if (!signal.aborted) setStepProgress(stepKey, 100, '✓');
+      };
+
+      await simPhase('warmup', 'warmup', 600, 'Demo 1/5 — Warming up simulation...', 'bg-slate-300');
+      await simPhase('idle', 'idle', 1600, 'Demo 2/5 — Sampling idle baseline...', 'bg-emerald-400');
+      await simPhase('download', 'download', 3200, 'Demo 3/5 — Simulating download saturation...', 'bg-cyan-400');
+      await simPhase('cooldown', 'cooldown', 900, 'Demo 4/5 — Draining queues...', 'bg-indigo-400');
+      await simPhase('upload', 'upload', 3200, 'Demo 5/5 — Simulating upload saturation...', 'bg-amber-400');
+    }
+
+    function finalizeTest(mode) {
+      const idleStats = computeStats(state.idleRtts);
+      const dlStats = computeStats(state.dlRtts);
+      const ulStats = computeStats(state.ulRtts);
+
+      if (!idleStats) {
+        setStatus('Could not collect latency probes. Check your connection.', 'bg-rose-400');
+        return;
+      }
+
+      const dlDelta = (!state.dlBlocked && dlStats) ? Math.max(0, dlStats.median - idleStats.median) : null;
+      const ulDelta = (!state.ulBlocked && ulStats) ? Math.max(0, ulStats.median - idleStats.median) : null;
+
+      const validDeltas = [dlDelta, ulDelta].filter((v) => v !== null);
+      const worstDelta = validDeltas.length ? Math.max(...validDeltas) : 0;
+      const grade = gradeFromDelta(worstDelta);
+
+      const dlP95Spike = (!state.dlBlocked && dlStats) ? Math.max(0, dlStats.p95 - idleStats.median) : 0;
+      const ulP95Spike = (!state.ulBlocked && ulStats) ? Math.max(0, ulStats.p95 - idleStats.median) : 0;
+      const worstP95Spike = Math.max(dlP95Spike, ulP95Spike);
+
+      const partialNote = state.dlBlocked && !state.ulBlocked
+        ? ' (UL Only)'
+        : !state.dlBlocked && state.ulBlocked
+          ? ' (DL Only)'
+          : '';
+
+      // Update Grade Card
+      const gradeCircle = document.getElementById('grade-circle');
+      const gradeLetter = document.getElementById('grade-letter');
+      const heroGlow = document.getElementById('hero-glow');
+      gradeCircle.className = `w-20 h-20 rounded-2xl ${grade.bg} border-2 ${grade.border} flex flex-col items-center justify-center shrink-0 transition-all duration-300`;
+      gradeLetter.textContent = grade.letter;
+      gradeLetter.className = `text-3xl font-extrabold tracking-tight ${grade.color}`;
+      heroGlow.className = `pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-48 rounded-full ${grade.glow} blur-3xl transition-colors duration-500`;
+
+      document.getElementById('grade-headline').textContent = `${grade.headline}${partialNote}`;
+      const dlText = dlDelta !== null ? `+${dlDelta.toFixed(1)} ms` : 'Blocked';
+      const ulText = ulDelta !== null ? `+${ulDelta.toFixed(1)} ms` : 'Blocked';
+      document.getElementById('grade-subtext').textContent = `DL ${dlText} · UL ${ulText}`;
+
+      const spikePill = document.getElementById('grade-spike-pill');
+      if (worstP95Spike >= 35 && worstDelta < 30) {
+        spikePill.textContent = `p95 spikes +${worstP95Spike.toFixed(0)} ms`;
+        spikePill.classList.remove('hidden');
+      } else {
+        spikePill.classList.add('hidden');
+      }
+
+      // Diagnostic Advice
+      const diag = document.getElementById('diagnosis-text');
+      const suggestedDl = Math.max(10, Math.round(state.dlMbps * 0.9));
+      const suggestedUl = Math.max(5, Math.round(state.ulMbps * 0.9));
+      if (worstDelta < 5) {
+        diag.innerHTML = `<span class="text-emerald-300 font-semibold">Dialed in.</span> Your latency barely budges under full saturation (DL ${dlText} / UL ${ulText}). Either SQM (CAKE / FQ-CoDel) is tuned cleanly or your ISP line has ample headroom.`;
+      } else if (worstDelta < 30) {
+        diag.innerHTML = `<span class="text-green-300 font-semibold">Very responsive.</span> Minor queue buildup under saturation. Competitive FPS players can squeeze out even tighter frame times by capping SQM near <span class="font-mono text-white">${suggestedDl} Mbps down / ${suggestedUl} Mbps up</span>.`;
+      } else if (worstDelta < 60) {
+        diag.innerHTML = `<span class="text-lime-300 font-semibold">Mild bufferbloat.</span> Fine for calls and streaming, though competitive gaming can feel inconsistent during heavy downloads. Enabling <span class="font-mono text-white">CAKE / FQ-CoDel SQM</span> around <span class="font-mono text-white">${suggestedDl} Mbps down / ${suggestedUl} Mbps up</span> (90% of measured speed) will flatten spikes.`;
+      } else {
+        diag.innerHTML = `<span class="text-amber-300 font-semibold">Noticeable queue bloat detected.</span> Under load, packets are sitting in your router or modem buffer for +${worstDelta.toFixed(0)} ms. Enable <span class="font-mono text-white">SQM (CAKE or FQ-CoDel)</span> on your router capped near <span class="font-mono text-white">${suggestedDl} Mbps down / ${suggestedUl} Mbps up</span>, and test over wired Ethernet.`;
+      }
+
+      updateLiveKpis();
+      renderDistributions(idleStats, dlStats, ulStats);
+      renderSuitability(worstDelta, state.dlMbps, state.ulMbps, worstP95Spike);
+      renderChart();
+
+      setStatus(`Completed — Grade ${grade.letter} (DL ${dlText}, UL ${ulText})`, 'bg-emerald-400');
+
+      const record = {
+        ts: Date.now(),
+        mode,
+        grade: grade.letter,
+        idle: Number(idleStats.median.toFixed(1)),
+        dlDelta: dlDelta !== null ? Number(dlDelta.toFixed(1)) : null,
+        ulDelta: ulDelta !== null ? Number(ulDelta.toFixed(1)) : null,
+        dlMbps: Number(state.dlMbps.toFixed(1)),
+        ulMbps: Number(state.ulMbps.toFixed(1)),
+        dlBlocked: state.dlBlocked,
+        ulBlocked: state.ulBlocked,
+      };
+      state.lastResult = record;
+
+      const serverLabel = mode !== 'live'
+        ? 'Demo Mode'
+        : detectedColo
+          ? `Cloudflare ${detectedColo}`
+          : '';
+      const dlMbpsText = formatMbps(state.dlMbps);
+      const ulMbpsText = formatMbps(state.ulMbps);
+
+      lastShareData = {
+        gradeLetter: grade.letter,
+        headline: grade.headline,
+        partialNote,
+        idleMedian: idleStats.median.toFixed(1),
+        idleJitter: idleStats.jitter.toFixed(1),
+        dlText,
+        ulText,
+        dlMbps: dlMbpsText,
+        ulMbps: ulMbpsText,
+        serverLabel,
+      };
+
+      lastReportText = [
+        `Bufferbloat Grade: ${grade.letter}${partialNote} (${grade.headline})`,
+        `Idle: ${idleStats.median.toFixed(1)} ms (${idleStats.jitter.toFixed(1)} ms jitter) | DL: ${dlText} @ ${dlMbpsText} Mbps | UL: ${ulText} @ ${ulMbpsText} Mbps`,
+        `${serverLabel ? serverLabel + ' · ' : ''}https://jonnyhwang.com/bufferbloat`,
+      ].join('\n');
+
+      lastTweetText = [
+        `Bufferbloat Test: Grade ${grade.letter}${partialNote} (${grade.headline})`,
+        `Idle ${idleStats.median.toFixed(1)} ms · DL ${dlText} (${dlMbpsText} Mbps) · UL ${ulText} (${ulMbpsText} Mbps)`,
+        ``,
+        `https://jonnyhwang.com/bufferbloat`,
+      ].join('\n');
+
+      document.getElementById('share-actions').classList.remove('hidden');
+      saveHistory(record);
+    }
+
+    // ------------------------------------------------------------
+    // 8. Local Run History & Settings Persistence
+    // ------------------------------------------------------------
+    function getHistory() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('bb_history_v1') || '[]');
+        if (!Array.isArray(raw)) return [];
+        // Filter out any legacy/corrupted rows (e.g., missing timestamp or idle RTT)
+        return raw.filter((h) => h && Number.isFinite(h.ts) && Number.isFinite(h.idle));
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(entry) {
+      const list = getHistory();
+      list.unshift(entry);
+      const trimmed = list.slice(0, 12);
+      try {
+        localStorage.setItem('bb_history_v1', JSON.stringify(trimmed));
+      } catch {
+        // Ignore storage quota errors
+      }
+      renderHistory();
+    }
+
+    function clearHistory() {
+      try {
+        localStorage.removeItem('bb_history_v1');
+      } catch {
+        // Ignore
+      }
+      renderHistory();
+      showToast('Test history cleared');
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('history-tbody');
+      if (!tbody) return;
+      const list = getHistory();
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-slate-500">No runs saved yet. Complete a test to log results here.</td></tr>';
+        return;
+      }
+
+      const gradeColors = {
+        'A+': 'text-emerald-400',
+        'A': 'text-green-400',
+        'B': 'text-lime-300',
+        'C': 'text-amber-400',
+        'D': 'text-orange-400',
+        'F': 'text-rose-400',
+      };
+
+      tbody.innerHTML = list.map((h) => {
+        const d = new Date(h.ts);
+        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const suffix = h.mode && h.mode !== 'live' ? ' (sim)' : '';
+        const dlStr = h.dlBlocked || h.dlDelta === null ? 'Blocked' : `+${h.dlDelta.toFixed(1)} ms`;
+        const ulStr = h.ulBlocked || h.ulDelta === null ? 'Blocked' : `+${h.ulDelta.toFixed(1)} ms`;
+        const gCls = gradeColors[h.grade] || 'text-slate-300';
+        return `
+          <tr>
+            <td class="py-2 text-slate-400">${timeStr}${suffix}</td>
+            <td class="py-2 font-bold ${gCls}">${h.grade}</td>
+            <td class="py-2 text-right">${h.idle.toFixed(0)} ms</td>
+            <td class="py-2 text-right text-cyan-300">${dlStr}</td>
+            <td class="py-2 text-right text-amber-300">${ulStr}</td>
+            <td class="py-2 text-right text-slate-300">${formatMbps(h.dlMbps)} / ${formatMbps(h.ulMbps)} M</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function saveSettings() {
+      config.backend = document.getElementById('cfg-backend').value;
+      config.customUrl = document.getElementById('cfg-custom-url').value.trim();
+      config.streams = parseInt(document.getElementById('cfg-streams').value, 10) || 4;
+      config.durationSec = parseInt(document.getElementById('cfg-duration').value, 10) || 12;
+      config.probeIntervalMs = parseInt(document.getElementById('cfg-probe-ms').value, 10) || 200;
+      config.probeTarget = document.getElementById('cfg-probe-target').value || 'auto';
+
+      try {
+        localStorage.setItem('bb_config_v1', JSON.stringify(config));
+      } catch {
+        // Ignore
+      }
+      document.getElementById('probe-interval-label').textContent = `${config.probeIntervalMs}ms`;
+      closeModal('settings-modal');
+      resolveBackend();
+      showToast('Settings saved');
+    }
+
+    // ------------------------------------------------------------
+    // 9. Initialization
+    // ------------------------------------------------------------
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+    window.backdropClose = backdropClose;
+    window.saveSettings = saveSettings;
+    window.syncCustomUrlVisibility = syncCustomUrlVisibility;
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal('settings-modal');
+        closeModal('worker-modal');
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      renderChart();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const settingsBtn = document.getElementById('settings-btn');
+      if (settingsBtn) {
+        settingsBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          openModal('settings-modal');
+        });
+      }
+
+      const workerBtn = document.getElementById('worker-btn');
+      if (workerBtn) {
+        workerBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          openModal('worker-modal');
+        });
+      }
+
+      document.getElementById('probe-interval-label').textContent = `${config.probeIntervalMs}ms`;
+      renderDefaultSuitability();
+      renderHistory();
+      bindChartHover();
+      renderChart();
+      resolveBackend();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,4393 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>FACEIT NA Connection Doctor — CS2 Lag &amp; Ping Checker</title>
+  <meta name="description" content="One-click CS2 & FACEIT North America single-player lag check: tests quiet internet, downloading, and uploading to pinpoint Wi-Fi spikes, router lag, packet loss, and ISP routing." />
+  <meta name="theme-color" content="#0C0C10" />
+  <link rel="canonical" href="https://jonnyhwang.com/faceit" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230C0C10'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23FFFFFF' stroke-opacity='0.16' stroke-width='2'/%3E%3Ctext x='29' y='41' text-anchor='middle' font-family='Inter,system-ui,sans-serif' font-weight='700' font-size='26' fill='%23F5F5F7'%3EJH%3C/text%3E%3Ccircle cx='50' cy='18' r='5' fill='%23FF5500'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jonnyhwang.com/faceit" />
+  <meta property="og:title" content="FACEIT NA Connection Doctor — CS2 Single-Player Lag Check" />
+  <meta property="og:description" content="Find out why you're lagging on FACEIT CS2 in 30 seconds: checks Wi-Fi spikes, router slowdowns, packet loss, and ISP routing." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0C0C10;
+      --surface: #15161D;
+      --surface-deep: #090A0E;
+      --hairline: rgba(255, 255, 255, 0.11);
+      --hairline-soft: rgba(255, 255, 255, 0.065);
+      --vermilion: #FF5500;
+      --vermilion-hover: #FF6A1F;
+      --cyan: #22D3EE;
+      --emerald: #34D399;
+      --amber: #FBBF24;
+      --rose: #FB7185;
+      --text: #F5F5F7;
+      --muted: #94A3B8;
+      --dim: #64748B;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+      scrollbar-gutter: stable;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 85% 480px at 50% -60px, rgba(255, 85, 0, 0.13), transparent 72%),
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      background-repeat: no-repeat, repeat, repeat;
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, p, ul, ol, pre, figure { margin: 0; }
+    ul, ol { list-style: none; padding: 0; }
+    a { color: inherit; text-decoration: none; }
+    button, select, input {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+    }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.6; }
+
+    .font-display { font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0C0C10; }
+    ::-webkit-scrollbar-thumb { background: #262936; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #363A4D; }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 0 1.5rem; }
+    }
+
+    .swiss-panel {
+      background: linear-gradient(180deg, rgba(23, 24, 32, 0.90) 0%, rgba(15, 16, 22, 0.95) 100%);
+      border: 1px solid var(--hairline);
+      border-radius: 24px;
+      box-shadow: 0 22px 50px -24px rgba(0, 0, 0, 0.78);
+    }
+
+    .swiss-subcard {
+      background: rgba(9, 10, 14, 0.72);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 16px;
+    }
+
+    .swiss-nested {
+      background: rgba(9, 10, 14, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      border-radius: 18px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(12, 12, 16, 0.86);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 85, 0, 0.22), rgba(255, 85, 0, 0.05));
+      border: 1px solid rgba(255, 85, 0, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--vermilion);
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+    .badge-vermilion {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 85, 0, 0.13);
+      color: #FF884D;
+      border: 1px solid rgba(255, 85, 0, 0.30);
+      white-space: nowrap;
+      display: none;
+    }
+    @media (min-width: 640px) {
+      .badge-vermilion { display: inline-block; }
+    }
+    .engine-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 620px;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      padding: 0.48rem 0.75rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.035);
+      font-size: 12px;
+      font-weight: 500;
+      color: #CBD5E1;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.085);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+    .hide-mobile { display: none; }
+    @media (min-width: 720px) {
+      .hide-mobile { display: inline; }
+      .only-mobile { display: none; }
+    }
+
+    .main-stack {
+      padding-top: 1.65rem;
+      padding-bottom: 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    /* Hero Section */
+    .hero-panel {
+      position: relative;
+      overflow: hidden;
+      padding: 1.35rem;
+    }
+    @media (min-width: 640px) {
+      .hero-panel { padding: 1.85rem 2.05rem; }
+    }
+    .hero-glow {
+      position: absolute;
+      top: -110px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 560px;
+      height: 210px;
+      border-radius: 999px;
+      background: rgba(255, 85, 0, 0.14);
+      filter: blur(68px);
+      pointer-events: none;
+      transition: background 0.45s ease;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      font-size: 11px;
+      color: #CBD5E1;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-emerald { background: var(--emerald); box-shadow: 0 0 10px rgba(52, 211, 153, 0.6); }
+    .dot-vermilion { background: var(--vermilion); box-shadow: 0 0 10px rgba(255, 85, 0, 0.65); }
+    .dot-cyan { background: var(--cyan); box-shadow: 0 0 10px rgba(34, 211, 238, 0.6); }
+    .dot-amber { background: var(--amber); box-shadow: 0 0 10px rgba(251, 191, 36, 0.6); }
+    .dot-rose { background: var(--rose); box-shadow: 0 0 10px rgba(251, 113, 133, 0.6); }
+    .dot-slate { background: #94A3B8; }
+
+    .hero-title {
+      margin-top: 0.8rem;
+      font-size: clamp(1.55rem, 3.3vw, 2.3rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: #FFFFFF;
+    }
+    .hero-desc {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 760px;
+      line-height: 1.6;
+    }
+    .hero-desc strong { color: #E2E8F0; font-weight: 600; }
+
+    /* Symptom Pills */
+    .symptom-row {
+      margin-top: 1.05rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .symptom-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-right: 0.25rem;
+    }
+    .symptom-pill {
+      padding: 0.35rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+      font-weight: 500;
+      color: #CBD5E1;
+      transition: all 0.15s ease;
+    }
+    .symptom-pill:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #FFFFFF;
+    }
+    .symptom-pill.active {
+      background: rgba(255, 85, 0, 0.16);
+      border-color: rgba(255, 85, 0, 0.55);
+      color: #FFD6C2;
+      box-shadow: 0 0 18px -4px rgba(255, 85, 0, 0.35);
+    }
+
+    /* Controls Bar */
+    .controls-row {
+      margin-top: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .btn-primary {
+      padding: 0.78rem 1.35rem;
+      border-radius: 15px;
+      background: var(--vermilion);
+      color: #0B0B0E;
+      font-weight: 800;
+      font-size: 0.87rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      box-shadow: 0 10px 26px -6px rgba(255, 85, 0, 0.48);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn-primary:hover {
+      background: var(--vermilion-hover);
+      transform: translateY(-1px);
+    }
+    .btn-primary.is-stop {
+      background: #F43F5E;
+      color: #FFFFFF;
+      box-shadow: 0 10px 26px -6px rgba(244, 63, 94, 0.45);
+    }
+    .btn-primary.is-stop:hover { background: #FB7185; }
+
+    .select-box {
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(10, 11, 16, 0.9);
+      padding: 0.14rem 0.32rem;
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+    }
+    .select-box select {
+      padding: 0.54rem 0.6rem;
+      font-size: 11.5px;
+      color: #E2E8F0;
+      outline: none;
+      cursor: pointer;
+      background: transparent;
+      max-width: 100%;
+    }
+    .select-box select option {
+      background: #12131A;
+      color: #F5F5F7;
+    }
+
+    /* 4-Step Progress Strip */
+    .stepper-grid {
+      margin-top: 1.3rem;
+      padding-top: 1.05rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+    @media (min-width: 680px) {
+      .stepper-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .step-card {
+      padding: 0.6rem 0.78rem;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .step-card.active {
+      border-color: rgba(255, 85, 0, 0.45);
+      background: rgba(255, 85, 0, 0.06);
+    }
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .step-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      margin-top: 0.45rem;
+      overflow: hidden;
+    }
+    .step-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.15s linear;
+    }
+
+    /* ============================================================
+       VERDICT CARD (FRONT & CENTER — PLAIN ENGLISH CONNECTION DOCTOR)
+       ============================================================ */
+    .verdict-panel {
+      padding: 1.35rem;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    @media (min-width: 640px) {
+      .verdict-panel { padding: 1.7rem 1.95rem; }
+    }
+    .verdict-panel.tone-good {
+      border-color: rgba(52, 211, 153, 0.38);
+      box-shadow: 0 22px 50px -24px rgba(16, 185, 129, 0.22);
+    }
+    .verdict-panel.tone-warn {
+      border-color: rgba(251, 191, 36, 0.40);
+      box-shadow: 0 22px 50px -24px rgba(245, 158, 11, 0.22);
+    }
+    .verdict-panel.tone-bad {
+      border-color: rgba(255, 85, 0, 0.50);
+      box-shadow: 0 22px 50px -24px rgba(255, 85, 0, 0.26);
+    }
+
+    .verdict-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+    }
+    @media (min-width: 960px) {
+      .verdict-grid {
+        grid-template-columns: 1.55fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .verdict-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .v-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 0.25rem 0.62rem;
+      border-radius: 8px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .v-pill-good { background: rgba(16, 185, 129, 0.15); color: #6EE7B7; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .v-pill-warn { background: rgba(245, 158, 11, 0.15); color: #FCD34D; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .v-pill-bad  { background: rgba(255, 85, 0, 0.16); color: #FFB088; border: 1px solid rgba(255, 85, 0, 0.45); }
+    .v-pill-neutral { background: rgba(255, 255, 255, 0.05); color: #CBD5E1; border: 1px solid rgba(255, 255, 255, 0.12); }
+    .v-pill-cyan { background: rgba(6, 182, 212, 0.13); color: #67E8F9; border: 1px solid rgba(34, 211, 238, 0.30); }
+
+    .verdict-headline {
+      margin-top: 0.68rem;
+      font-size: clamp(1.2rem, 2.2vw, 1.58rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      line-height: 1.25;
+    }
+    .verdict-prose {
+      margin-top: 0.52rem;
+      font-size: 0.89rem;
+      color: #CBD5E1;
+      line-height: 1.62;
+    }
+    .verdict-prose strong { color: #FFFFFF; font-weight: 600; }
+
+    .fix-list {
+      margin-top: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+    }
+    .fix-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.7rem 0.88rem;
+      border-radius: 14px;
+      background: rgba(9, 10, 14, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.835rem;
+      color: #CBD5E1;
+      line-height: 1.52;
+    }
+    .fix-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: rgba(255, 85, 0, 0.16);
+      border: 1px solid rgba(255, 85, 0, 0.4);
+      color: #FF945E;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .inline-link-btn {
+      color: #FF945E;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-weight: 600;
+      padding: 0;
+    }
+    .inline-link-btn:hover { color: #FFB088; }
+
+    /* Scorecard & Ticket Buttons */
+    .scorecard-box {
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.58rem;
+    }
+    .scorecard-title {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.1rem;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      font-size: 12px;
+    }
+    .check-name { color: #CBD5E1; font-weight: 500; }
+    .check-val { font-size: 11px; font-weight: 600; text-align: right; }
+
+    .ticket-actions {
+      margin-top: 0.65rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.48rem;
+    }
+    .btn-ticket {
+      flex: 1 1 auto;
+      padding: 0.66rem 0.9rem;
+      border-radius: 12px;
+      background: #F5F5F7;
+      color: #0C0C10;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: background 0.15s ease;
+    }
+    .btn-ticket:hover { background: #FFFFFF; }
+    .btn-secondary {
+      padding: 0.64rem 0.82rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #E2E8F0;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: background 0.15s ease;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.09); }
+
+    .ticket-preview-wrap {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ticket-pre {
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      background: #07080C;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      line-height: 1.6;
+      color: #E2E8F0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      user-select: all;
+    }
+
+    /* ============================================================
+       COLLAPSIBLE TECHNICAL DETAILS ACCORDION
+       ============================================================ */
+    .tech-accordion {
+      overflow: hidden;
+    }
+    .tech-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1.15rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+    @media (min-width: 640px) {
+      .tech-summary { padding: 1.25rem 1.85rem; }
+    }
+    .tech-summary::-webkit-details-marker { display: none; }
+    .tech-summary:hover { background: rgba(255, 255, 255, 0.025); }
+    .tech-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+    .tech-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #CBD5E1;
+      flex-shrink: 0;
+    }
+    .tech-summary-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .tech-summary-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .tech-summary-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.42rem 0.78rem;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.035);
+      font-size: 11.5px;
+      color: #CBD5E1;
+      flex-shrink: 0;
+    }
+    .tech-chevron {
+      transition: transform 0.2s ease;
+    }
+    .tech-accordion[open] .tech-chevron {
+      transform: rotate(180deg);
+    }
+    .tech-accordion .label-open { display: none; }
+    .tech-accordion[open] .label-open { display: inline; }
+    .tech-accordion[open] .label-closed { display: none; }
+
+    .tech-body {
+      padding: 1.25rem 1.35rem 1.45rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    @media (min-width: 640px) {
+      .tech-body { padding: 1.35rem 1.85rem 1.8rem; }
+    }
+
+    /* Sections inside Technical Details */
+    .section-panel { padding: 1.15rem; }
+    @media (min-width: 640px) {
+      .section-panel { padding: 1.3rem 1.45rem; }
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.95rem;
+    }
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Clean 3x3 Grid on Desktop for all 9 Official FACEIT NA Hubs */
+    .hubs-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+    @media (min-width: 520px) {
+      .hubs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 860px) {
+      .hubs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .hub-card {
+      text-align: left;
+      padding: 0.78rem 0.92rem;
+      border-radius: 15px;
+      background: rgba(9, 10, 14, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .hub-card:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.045);
+    }
+    .hub-card.selected {
+      border-color: rgba(255, 85, 0, 0.58);
+      background: rgba(255, 85, 0, 0.085);
+    }
+    .hub-city-row {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+    }
+    .hub-city {
+      font-size: 13px;
+      font-weight: 700;
+      color: #F8FAFC;
+    }
+    .hub-new-pill {
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 85, 0, 0.16);
+      color: #FF945E;
+      border: 1px solid rgba(255, 85, 0, 0.35);
+    }
+    .hub-sub {
+      font-size: 10.5px;
+      color: var(--dim);
+      margin-top: 2px;
+    }
+    .hub-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .hub-ping {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .hub-tag {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+    .hub-tag.udp-live {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6EE7B7;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    /* Targeted ~25s AS60068 Route Trace Bar */
+    .route-helper-bar {
+      margin-top: 0.95rem;
+      padding: 0.85rem 1rem;
+      border-radius: 15px;
+      background: rgba(9, 10, 14, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    @media (min-width: 820px) {
+      .route-helper-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    /* 6-Card KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+    @media (min-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1060px) {
+      .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    .kpi-card { padding: 0.9rem 1rem; }
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .kpi-val-row {
+      margin-top: 0.4rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.3rem;
+    }
+    .kpi-val {
+      font-size: 1.48rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.15;
+    }
+    .kpi-unit { font-size: 11px; color: var(--muted); }
+    .kpi-sub {
+      margin-top: 0.25rem;
+      font-size: 10.5px;
+      color: var(--dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Canvas Chart */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 11px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      color: #CBD5E1;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 265px;
+      border-radius: 14px;
+      background: #07080C;
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      overflow: hidden;
+    }
+    .chart-tooltip {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      padding: 0.5rem 0.75rem;
+      border-radius: 11px;
+      background: rgba(16, 18, 25, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 11px;
+      color: #E2E8F0;
+      pointer-events: none;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Bottom Tables */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+    }
+    @media (min-width: 980px) {
+      .bottom-grid { grid-template-columns: 1.38fr 1fr; }
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 11px;
+    }
+    th {
+      padding-bottom: 0.55rem;
+      color: var(--dim);
+      font-weight: 600;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.6rem 0.35rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+      color: #CBD5E1;
+      white-space: nowrap;
+    }
+    td:first-child, th:first-child { padding-left: 0; }
+    td:last-child, th:last-child { padding-right: 0; }
+    .text-right { text-align: right; }
+    .text-emerald { color: #6EE7B7; }
+    .text-cyan { color: #67E8F9; }
+    .text-amber { color: #FCD34D; }
+    .text-rose { color: #FDA4AF; }
+    .text-vermilion { color: #FF884D; }
+    .text-white { color: #FFFFFF; }
+    .text-muted { color: var(--muted); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      transform: translateY(60px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast.visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .toast-inner {
+      background: #181A24;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F5F5F7;
+      padding: 0.65rem 1rem;
+      border-radius: 13px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.76);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      padding: 1.5rem;
+      margin: auto;
+    }
+    .modal-card.wide { max-width: 720px; }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.8rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .field-group { margin-bottom: 0.9rem; }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .field-input {
+      width: 100%;
+      border-radius: 12px;
+      background: #090A0E;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 0.6rem 0.75rem;
+      font-size: 12px;
+      color: #F1F5F9;
+      outline: none;
+    }
+    .field-input:focus { border-color: rgba(255, 85, 0, 0.6); }
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .code-box {
+      padding: 0.9rem;
+      border-radius: 14px;
+      background: #07080C;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      line-height: 1.58;
+      color: #FED7AA;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    /* Status Strip & Optional ISP/ASN Pill */
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .isp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.07);
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      font-size: 11px;
+      color: #BAE6FD;
+    }
+
+    /* Collapsed Test Options Toggle */
+    .test-options-toggle {
+      margin-top: 0.72rem;
+    }
+    .test-options-summary {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.34rem 0.7rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 11.5px;
+      color: var(--muted);
+      user-select: none;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .test-options-summary::-webkit-details-marker { display: none; }
+    .test-options-summary:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+    .test-options-chevron { transition: transform 0.18s ease; }
+    .test-options-toggle[open] .test-options-chevron { transform: rotate(180deg); }
+    .test-options-body {
+      margin-top: 0.68rem;
+      padding: 0.9rem 1rem;
+      border-radius: 16px;
+      background: rgba(9, 10, 14, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .test-options-selects {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    /* Instant Scannable Letter Grade Badge (Bufferbloat Lab Style) */
+    .verdict-top-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .grade-badge {
+      width: 78px;
+      height: 78px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .grade-letter {
+      font-size: 2.05rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: #64748B;
+    }
+    .grade-caption {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-top: 5px;
+    }
+    .grade-badge.grade-aplus {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 26px -8px rgba(52, 211, 153, 0.45);
+    }
+    .grade-badge.grade-aplus .grade-letter { color: #34D399; }
+    .grade-badge.grade-a {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(74, 222, 128, 0.50);
+    }
+    .grade-badge.grade-a .grade-letter { color: #4ADE80; }
+    .grade-badge.grade-b {
+      background: rgba(132, 204, 22, 0.15);
+      border-color: rgba(163, 230, 53, 0.50);
+    }
+    .grade-badge.grade-b .grade-letter { color: #BEF264; }
+    .grade-badge.grade-c {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(251, 191, 36, 0.50);
+    }
+    .grade-badge.grade-c .grade-letter { color: #FBBF24; }
+    .grade-badge.grade-d {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: rgba(251, 146, 60, 0.55);
+    }
+    .grade-badge.grade-d .grade-letter { color: #FB923C; }
+    .grade-badge.grade-f {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(251, 113, 133, 0.55);
+      box-shadow: 0 0 26px -8px rgba(251, 113, 133, 0.45);
+    }
+    .grade-badge.grade-f .grade-letter { color: #FB7185; }
+    .grade-badge.grade-busy {
+      background: rgba(34, 211, 238, 0.10);
+      border-color: rgba(34, 211, 238, 0.42);
+    }
+    .grade-badge.grade-busy .grade-letter { color: #67E8F9; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">
+    <div class="toast-inner font-mono">
+      <span class="dot dot-vermilion"></span>
+      <span id="toast-msg">Copied</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3.5l2.2-6 4.1 12 2.4-6H21" />
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title-row">
+            <span class="brand-title font-display">FACEIT NA Connection Doctor</span>
+            <span class="badge-vermilion font-mono">CONCEPT · CHICAGO LIVE</span>
+          </div>
+          <div id="engine-badge" class="engine-sub font-mono">Connecting to CS2 test server...</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <a href="/" class="nav-btn font-mono" title="Back to jonnyhwang.com">
+          <span class="only-mobile">←</span>
+          <span class="hide-mobile">← jonnyhwang.com</span>
+        </a>
+        <a href="/bufferbloat" class="nav-btn font-mono" title="Open Bufferbloat Lab">
+          <span class="hide-mobile">Bufferbloat Lab</span>
+          <span class="only-mobile">Bloat</span>
+        </a>
+        <button type="button" class="nav-btn" onclick="openModal('server-modal')">
+          <svg width="14" height="14" fill="none" stroke="#FF884D" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="hide-mobile">How It Works</span>
+        </button>
+        <button type="button" class="nav-btn" onclick="openModal('settings-modal')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          <span class="hide-mobile">Settings</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+
+    <!-- ============================================================
+         1. 1-CLICK HERO (ZERO PRE-TEST CLUTTER)
+         ============================================================ -->
+    <section class="swiss-panel hero-panel">
+      <div id="hero-glow" class="hero-glow"></div>
+
+      <div style="position:relative;z-index:2">
+        <div class="hero-meta-row font-mono">
+          <div class="status-pill">
+            <span id="status-dot" class="dot dot-emerald"></span>
+            <span id="status-text">Ready — checks your CS2 connection in ~30 seconds</span>
+          </div>
+          <div id="isp-pill" class="isp-pill hidden">
+            <span id="isp-pill-text"></span>
+          </div>
+        </div>
+
+        <h1 class="hero-title font-display">Why Am I Lagging on FACEIT?</h1>
+        <p class="hero-desc">
+          One click tests your connection on <strong>Quiet Internet</strong>, <strong>While Downloading</strong>, and <strong>While Uploading</strong> to pinpoint Wi-Fi spikes, router bufferbloat, packet loss, or ISP routing.
+        </p>
+
+        <!-- Single Prominent 1-Click Start CTA -->
+        <div class="controls-row">
+          <button id="start-btn" type="button" class="btn-primary" onclick="toggleDiagnostic()">
+            <svg id="start-icon" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span id="start-btn-label">Start Connection Check</span>
+          </button>
+        </div>
+
+        <!-- Optional Collapsed Controls (Preserves #hub-select, #test-profile, #run-mode & symptom pills) -->
+        <details class="test-options-toggle">
+          <summary class="test-options-summary font-mono">
+            <span>Test Options</span>
+            <svg class="test-options-chevron" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+
+          <div class="test-options-body">
+            <div class="test-options-selects">
+              <div class="select-box">
+                <select id="hub-select" class="font-mono" onchange="onHubSelectChange()" aria-label="Target FACEIT NA Server">
+                  <option value="auto">Server: Auto (Chicago Live)</option>
+                  <option value="chicago">Chicago (Live Server)</option>
+                  <option value="newyork">New York (Tests via Chicago)</option>
+                  <option value="atlanta">Atlanta (Tests via Chicago)</option>
+                  <option value="virginia">Virginia (Tests via Chicago)</option>
+                  <option value="dallas">Dallas (Tests via Chicago)</option>
+                  <option value="denver">Denver (Tests via Chicago)</option>
+                  <option value="losangeles">Los Angeles (Tests via Chicago)</option>
+                  <option value="seattle">Seattle (Tests via Chicago)</option>
+                  <option value="sanjose">San Jose (Tests via Chicago)</option>
+                </select>
+              </div>
+
+              <div class="select-box">
+                <select id="test-profile" class="font-mono" aria-label="Check type">
+                  <option value="full">Check: Full (~30s)</option>
+                  <option value="stability60">Check: 60s Wi-Fi Spike Check (Safe Mid-Match)</option>
+                </select>
+              </div>
+
+              <div class="select-box">
+                <select id="run-mode" class="font-mono" onchange="onRunModeChange()" aria-label="Test mode">
+                  <option value="live">Mode: My Real Connection</option>
+                  <option value="demo-clean">Demo: Clean Wired Ethernet (Chicago)</option>
+                  <option value="demo-wifi">Demo: Wi-Fi Lag Spikes (Atlanta)</option>
+                  <option value="demo-bloat">Demo: Lag While Uploading (NY)</option>
+                  <option value="demo-upstream">Demo: Broken Upload Line (Virginia)</option>
+                  <option value="demo-routing">Demo: High Ping ISP Route (Dallas)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="symptom-row" style="margin-top:0" role="group" aria-label="In-game symptom">
+              <span class="symptom-label font-mono">WHAT FEELS WRONG IN-GAME?</span>
+              <button type="button" class="symptom-pill active" data-symptom="testing" onclick="selectSymptom('testing')">Just Checking</button>
+              <button type="button" class="symptom-pill" data-symptom="rubberband" onclick="selectSymptom('rubberband')">Rubberbanding / Stuttering</button>
+              <button type="button" class="symptom-pill" data-symptom="highping" onclick="selectSymptom('highping')">High Steady Ping</button>
+              <button type="button" class="symptom-pill" data-symptom="hitreg" onclick="selectSymptom('hitreg')">Delayed Shots / Bad Hitreg</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- 4-Phase Plain-English Stepper -->
+        <div class="stepper-grid font-mono">
+          <div id="step-sweep" class="step-card">
+            <div class="step-top"><span>01 CONNECTING</span><span class="step-state">•</span></div>
+            <div class="step-track"><div class="step-fill" style="background:#94A3B8"></div></div>
+          </div>
+          <div id="step-idle" class="step-card">
+            <div class="step-top"><span id="step-idle-title">02 QUIET INTERNET</span><span class="step-state">•</span></div>
+            <div class="step-track"><div class="step-fill" style="background:#34D399"></div></div>
+          </div>
+          <div id="step-download" class="step-card">
+            <div class="step-top"><span>03 WHILE DOWNLOADING</span><span class="step-state">•</span></div>
+            <div class="step-track"><div class="step-fill" style="background:#22D3EE"></div></div>
+          </div>
+          <div id="step-upload" class="step-card">
+            <div class="step-top"><span>04 WHILE UPLOADING</span><span class="step-state">•</span></div>
+            <div class="step-track"><div class="step-fill" style="background:#FF5500"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         2. INSTANT SCANNABLE GRADE & VERDICT CARD (REVEALS ON CHECK)
+         ============================================================ -->
+    <section id="verdict-panel" class="swiss-panel verdict-panel hidden">
+      <div class="verdict-grid">
+        <div>
+          <div class="verdict-top-row">
+            <div id="grade-badge" class="grade-badge">
+              <span id="grade-letter" class="grade-letter font-display">—</span>
+              <span class="grade-caption font-mono">GRADE</span>
+            </div>
+
+            <div style="min-width:0;flex:1">
+              <div id="verdict-badges" class="verdict-badges font-mono">
+                <span class="v-pill v-pill-neutral">READY TO CHECK</span>
+                <span id="transport-pill" class="v-pill v-pill-cyan">CHECKING SERVER...</span>
+              </div>
+
+              <h2 id="verdict-headline" class="verdict-headline font-display">
+                Testing your CS2 connection...
+              </h2>
+            </div>
+          </div>
+
+          <p id="verdict-prose" class="verdict-prose">
+            Testing quiet internet, downloading, and uploading in ~30 seconds.
+          </p>
+
+          <div id="fix-list" class="fix-list"></div>
+        </div>
+
+        <!-- Right-hand Live Scorecard + Support Actions -->
+        <div class="swiss-subcard scorecard-box">
+          <div class="scorecard-title font-mono">Connection Quick Summary</div>
+
+          <div class="check-row">
+            <span class="check-name">Dropped Packets (Up / Down)</span>
+            <span id="sc-loss" class="check-val font-mono text-muted tabular">Pending</span>
+          </div>
+          <div class="check-row">
+            <span class="check-name">Connection Smoothness</span>
+            <span id="sc-jitter" class="check-val font-mono text-muted tabular">Pending</span>
+          </div>
+          <div class="check-row">
+            <span class="check-name">While Downloading / Uploading</span>
+            <span id="sc-bloat" class="check-val font-mono text-muted tabular">Pending</span>
+          </div>
+          <div class="check-row">
+            <span class="check-name">Ping to Test Server</span>
+            <span id="sc-ping" class="check-val font-mono text-muted tabular">Pending</span>
+          </div>
+
+          <div id="verdict-actions" class="ticket-actions hidden">
+            <button type="button" class="btn-ticket" onclick="copySupportTicket()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              <span>Copy for FACEIT Support</span>
+            </button>
+            <button type="button" class="btn-secondary font-mono" onclick="copyCardPng()">
+              <span>Copy PNG</span>
+            </button>
+            <button type="button" class="btn-secondary font-mono" onclick="toggleTicketPreview()">
+              <span id="ticket-toggle-label">View Report</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expandable Monospace Support Ticket Block -->
+      <div id="ticket-preview-wrap" class="ticket-preview-wrap hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.45rem">
+          <span class="font-mono" style="font-size:11px;color:var(--muted)">FACEIT SUPPORT / ADMIN TRIAGE SUMMARY (PASTE INTO TICKET)</span>
+          <button type="button" class="font-mono" style="font-size:11px;color:#FF884D" onclick="copySupportTicket()">Copy to Clipboard →</button>
+        </div>
+        <pre id="ticket-pre" class="ticket-pre font-mono"></pre>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         3. LIVE PING, JITTER & PACKET-LOSS TIMELINE (ALWAYS VISIBLE)
+         ============================================================ -->
+    <section class="swiss-panel section-panel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title font-display">Live Ping, Jitter &amp; Packet-Loss Timeline</h2>
+          <p class="section-sub">Watch your ping stay flat or spike in real time across Quiet Internet, While Downloading, and While Uploading.</p>
+        </div>
+        <div class="legend-row font-mono">
+          <span class="legend-item"><span class="legend-swatch" style="background:#34D399"></span>Quiet Internet</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#22D3EE"></span>While Downloading</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#FF5500"></span>While Uploading</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#FB7185;height:8px;width:3px"></span>Dropped Packet</span>
+        </div>
+      </div>
+
+      <div id="chart-wrapper" class="chart-box">
+        <canvas id="telemetry-canvas" style="width:100%;height:100%;display:block"></canvas>
+        <div id="chart-tooltip" class="chart-tooltip font-mono hidden"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         4. COLLAPSIBLE TECHNICAL DETAILS (FOR FACEIT SUPPORT)
+         ============================================================ -->
+    <details id="tech-accordion" class="swiss-panel tech-accordion">
+      <summary class="tech-summary">
+        <div class="tech-summary-left">
+          <div class="tech-icon" aria-hidden="true">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <div style="min-width:0">
+            <div class="tech-summary-title font-display">Technical Details (For FACEIT Support)</div>
+            <div class="tech-summary-sub">6 telemetry cards, packet-loss breakdown, recent checks, all 9 NA server hubs, and ~25s ISP route trace</div>
+          </div>
+        </div>
+        <span class="tech-summary-right font-mono">
+          <span class="label-closed">Show Details</span>
+          <span class="label-open">Hide Details</span>
+          <svg class="tech-chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </span>
+      </summary>
+
+      <div class="tech-body">
+
+        <!-- 6-Card Telemetry KPI Strip -->
+        <section class="kpi-grid">
+          <div class="swiss-nested kpi-card">
+            <div class="kpi-head font-mono"><span>Quiet Ping</span><span class="dot dot-emerald"></span></div>
+            <div class="kpi-val-row"><span id="kpi-ping" class="kpi-val font-display tabular">—</span><span class="kpi-unit font-mono">ms</span></div>
+            <div id="kpi-ping-sub" class="kpi-sub font-mono tabular">p99: — ms</div>
+          </div>
+
+          <div class="swiss-nested kpi-card">
+            <div class="kpi-head font-mono"><span>Packet Loss</span><span class="dot dot-vermilion"></span></div>
+            <div class="kpi-val-row"><span id="kpi-loss" class="kpi-val font-display tabular">—</span><span class="kpi-unit font-mono">%</span></div>
+            <div id="kpi-loss-sub" class="kpi-sub font-mono tabular">↑ Up: — · ↓ Down: —</div>
+          </div>
+
+          <div class="swiss-nested kpi-card">
+            <div class="kpi-head font-mono"><span>Jitter</span><span class="dot dot-amber"></span></div>
+            <div class="kpi-val-row"><span id="kpi-jitter" class="kpi-val font-display tabular">—</span><span class="kpi-unit font-mono">ms</span></div>
+            <div id="kpi-jitter-sub" class="kpi-sub font-mono tabular">Late (&gt;+20ms): —</div>
+          </div>
+
+          <div class="swiss-nested kpi-card">
+            <div class="kpi-head font-mono"><span>Worst Freeze</span><span class="dot dot-rose"></span></div>
+            <div class="kpi-val-row"><span id="kpi-burst" class="kpi-val font-display tabular">—</span><span class="kpi-unit font-mono">ticks</span></div>
+            <div id="kpi-burst-sub" class="kpi-sub font-mono tabular">Longest drop burst: —</div>
+          </div>
+
+          <div class="swiss-nested kpi-card">
+            <div class="kpi-head font-mono"><span>While Downloading</span><span class="dot dot-cyan"></span></div>
+            <div class="kpi-val-row"><span id="kpi-dl-bloat" class="kpi-val font-display tabular">—</span><span class="kpi-unit font-mono">ms</span></div>
+            <div id="kpi-dl-sub" class="kpi-sub font-mono tabular">Loss: — · — Mbps</div>
+          </div>
+
+          <div class="swiss-nested kpi-card">
+            <div class="kpi-head font-mono"><span>While Uploading</span><span class="dot dot-vermilion"></span></div>
+            <div class="kpi-val-row"><span id="kpi-ul-bloat" class="kpi-val font-display tabular">—</span><span class="kpi-unit font-mono">ms</span></div>
+            <div id="kpi-ul-sub" class="kpi-sub font-mono tabular">Loss: — · — Mbps</div>
+          </div>
+        </section>
+
+        <!-- Phase Breakdown Table & Local Run History -->
+        <section class="bottom-grid">
+          <div class="swiss-nested section-panel">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title font-display">Packet-Loss &amp; Timing Breakdown</h2>
+                <p class="section-sub">Separates outgoing (64B ↑) vs. incoming (512B ↓) drops and late CS2 ticks per stage.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="font-mono tabular">
+                <thead>
+                  <tr>
+                    <th>STAGE</th>
+                    <th class="text-right">MEDIAN</th>
+                    <th class="text-right">P99</th>
+                    <th class="text-right">JITTER</th>
+                    <th class="text-right">UP LOSS</th>
+                    <th class="text-right">DOWN LOSS</th>
+                    <th class="text-right">LATE TICKS</th>
+                    <th class="text-right">BURST</th>
+                  </tr>
+                </thead>
+                <tbody id="phase-tbody">
+                  <tr>
+                    <td class="text-emerald">Quiet Internet</td>
+                    <td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td>
+                    <td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td>
+                  </tr>
+                  <tr>
+                    <td class="text-cyan">While Downloading</td>
+                    <td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td>
+                    <td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td>
+                  </tr>
+                  <tr>
+                    <td class="text-vermilion">While Uploading</td>
+                    <td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td>
+                    <td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="swiss-nested section-panel">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title font-display">Recent Checks on This PC</h2>
+                <p class="section-sub">Compare Wi-Fi vs. Ethernet or before/after router settings.</p>
+              </div>
+              <button type="button" class="font-mono" style="font-size:11px;color:var(--muted)" onclick="clearDiagHistory()">Clear</button>
+            </div>
+            <div class="table-wrap">
+              <table class="font-mono tabular">
+                <thead>
+                  <tr>
+                    <th>TIME</th>
+                    <th>VERDICT</th>
+                    <th class="text-right">PING</th>
+                    <th class="text-right">LOSS</th>
+                    <th class="text-right">LOAD +MS</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody">
+                  <tr><td colspan="5" style="text-align:center;padding:1.4rem 0;color:var(--dim)">No checks saved yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- All 9 Official FACEIT NA Server Locations + ~25s AS60068 Route Helper -->
+        <section id="tech-route-section" class="swiss-nested section-panel">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title font-display">FACEIT North America Server Hubs (All 9 Locations)</h2>
+              <p class="section-sub"><strong style="color:#FF945E">Demo Notice:</strong> Only <strong class="text-white">Chicago (US Central)</strong> is currently active as a live 64-tick UDP echo server in this showcase. The other 8 NA hubs are DataPacket (<code class="font-mono text-white">AS60068</code>) route-trace targets—picking one runs your live check via Chicago and updates the carrier trace command below.</p>
+            </div>
+            <span class="v-pill v-pill-neutral font-mono">DEMO: 1 OF 9 LIVE (CHICAGO)</span>
+          </div>
+
+          <div id="hubs-grid" class="hubs-grid"></div>
+
+          <!-- Targeted ~25-Second AS60068 Carrier Route Helper -->
+          <div class="route-helper-bar">
+            <div style="min-width:0">
+              <div class="font-mono" style="font-size:11px;color:#FF945E;font-weight:600">
+                OPTIONAL ~25-SECOND ISP ROUTE TRACE · <span id="route-city-label">CHICAGO (185.93.1.65 · AS60068)</span>
+              </div>
+              <p style="font-size:12px;color:var(--muted);margin-top:2px">
+                Only needed if your home connection passed above and support asks for hop-by-hop routing to FACEIT's <span id="route-city-inline" class="text-white">Chicago</span> servers—finishes in ~25s and auto-copies to clipboard.
+              </p>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0">
+              <button type="button" class="btn-secondary font-mono" onclick="copyTargetedRouteCmd()">
+                <svg width="13" height="13" fill="none" stroke="#FF884D" stroke-width="2.2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                <span>Copy ~25s Windows Trace</span>
+              </button>
+              <button type="button" class="btn-secondary font-mono" onclick="toggleRouteCmdPreview()">
+                <span id="route-cmd-toggle">Preview Cmd</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="route-cmd-wrap" class="hidden" style="margin-top:0.65rem">
+            <div class="font-mono" style="font-size:10.5px;color:var(--muted);margin-bottom:0.3rem">
+              Press <strong class="text-white">Win + X → Terminal (or PowerShell)</strong>, paste, and press Enter (safe read-only <code class="font-mono">ping</code> + <code class="font-mono">tracert -d</code> to DataPacket's public test IP):
+            </div>
+            <pre id="route-cmd-pre" class="code-box font-mono"></pre>
+          </div>
+        </section>
+
+      </div>
+    </details>
+
+    <footer style="margin-top:1.5rem;padding:1.25rem 0 2.5rem;border-top:1px solid rgba(255,255,255,0.08);text-align:center;font-size:12px;line-height:1.6;color:var(--dim)">
+      <div class="font-mono" style="color:var(--muted);font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.35rem">
+        Demo / Showcase Only — Not Affiliated With FACEIT or Valve
+      </div>
+      <div>
+        This is an independent community demo / showcase prototype and is not an official FACEIT product, nor affiliated with, endorsed, or sponsored by FACEIT Ltd. or Valve Corporation. All tests run strictly against independent measurement nodes and never contact live game servers or user accounts.
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- ============================================================
+       SETTINGS MODAL
+       ============================================================ -->
+  <div id="settings-modal" class="modal-backdrop" onclick="backdropClose(event, 'settings-modal')">
+    <div class="swiss-panel modal-card">
+      <div class="modal-head">
+        <h3 class="font-display" style="font-weight:700;font-size:1rem">Diagnostic Settings</h3>
+        <button type="button" class="font-mono text-muted" style="font-size:12px" onclick="closeModal('settings-modal')">ESC ✕</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label font-mono">Primary 64-Tick WebRTC UDP Node URL (optional override)</label>
+        <input id="cfg-udp-url" type="url" class="field-input font-mono" placeholder="Auto (http://localhost:8787 or regional udp-*.jonnyhwang.com)" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label font-mono">Bulk Download/Upload Load Backend ($0 Egress Split-Plane)</label>
+        <select id="cfg-load-backend" class="field-input font-mono">
+          <option value="auto">Auto (speed.jonnyhwang.com → Cloudflare Edge)</option>
+          <option value="cloudflare">Cloudflare Global Edge (speed.cloudflare.com)</option>
+          <option value="udp-node">Same as Active UDP Node (/__down &amp; /__up)</option>
+        </select>
+      </div>
+
+      <div class="field-grid-2">
+        <div class="field-group">
+          <label class="field-label font-mono">Parallel Stress Streams</label>
+          <select id="cfg-streams" class="field-input font-mono">
+            <option value="2">2 Streams (Light)</option>
+            <option value="4" selected>4 Streams (Recommended)</option>
+            <option value="6">6 Streams (Gigabit+)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label font-mono">Full Check Phase Duration</label>
+          <select id="cfg-duration" class="field-input font-mono">
+            <option value="7">Quick (~23s total)</option>
+            <option value="9" selected>Standard (~30s total)</option>
+            <option value="12">Thorough (~40s total)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;padding-top:0.6rem;border-top:1px solid rgba(255,255,255,0.08)">
+        <button type="button" class="btn-secondary font-mono" onclick="closeModal('settings-modal')">Cancel</button>
+        <button type="button" class="btn-primary" style="padding:0.55rem 1.1rem;font-size:12px" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       HOW IT WORKS & ARCHITECTURE MODAL
+       ============================================================ -->
+  <div id="server-modal" class="modal-backdrop" onclick="backdropClose(event, 'server-modal')">
+    <div class="swiss-panel modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h3 class="font-display" style="font-weight:700;font-size:1.05rem">Why This Solves Single-Player Lag Tickets</h3>
+          <p style="font-size:12px;color:var(--muted);margin-top:2px">Step 1 self-triage between <code class="font-mono">speedtest.net</code> and Hiperz's 20-minute <code class="font-mono">.bat</code> script — catches home Wi-Fi &amp; bufferbloat in ~30 seconds.</p>
+        </div>
+        <button type="button" class="font-mono text-muted" style="font-size:12px" onclick="closeModal('server-modal')">ESC ✕</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.85rem;font-size:12.5px;color:#CBD5E1;line-height:1.55">
+        <div class="swiss-subcard" style="padding:0.85rem 1rem">
+          <div class="font-mono" style="font-size:11px;color:#FF884D;font-weight:700;margin-bottom:3px">1. REPLACES SPEEDTEST.NET AS STEP 1 (BEFORE HIPERZ)</div>
+          FACEIT's current single-player lag guide sends players to <code class="font-mono text-white">speedtest.net</code> (which tests idle ping to a nearby ISP node and falsely looks clean) and then a 20-minute <code class="font-mono text-white">hiperz_test.bat</code> download. This check runs an unordered, zero-retransmit <strong>64-tick WebRTC UDP stream (64B ↑ / 512B ↓)</strong> alongside background <strong>Web Worker bandwidth load</strong> (or a 60s mid-match Wi-Fi scan) to deflect the ~90% home-network issues on the spot—and only escalates clean home connections with ISP/ASN context and a targeted ~25s route trace.
+        </div>
+
+        <div class="swiss-subcard" style="padding:0.85rem 1rem">
+          <div class="font-mono" style="font-size:11px;color:#67E8F9;font-weight:700;margin-bottom:3px">2. SPLIT-PLANE ARCHITECTURE (NEAR-$0 SERVER BANDWIDTH)</div>
+          Each 64-tick UDP test transfers under 1 MB on the UDP echo node (single-port ICE-UDP mux on <code class="font-mono text-white">40000/udp</code>), while multi-hundred-Mbps download/upload stress runs through zero-egress edge workers. Co-located inside regional server clusters (e.g., DataPacket <code class="font-mono text-white">AS60068</code> / partner carriers), it also validates the regional peering path before a player ever opens a ticket.
+        </div>
+
+        <div>
+          <div class="font-mono" style="font-size:11px;color:#6EE7B7;margin-bottom:0.35rem">DEPLOY NODE LOCALLY OR ON ANY LINUX VPS / DATAPACKET VM</div>
+          <pre class="code-box font-mono">cd server &amp;&amp; npm install &amp;&amp; NODE_ENV=production REGION_ID=chicago node server.js
+# Expose TCP 443 (via Caddy/Nginx -&gt; 127.0.0.1:8787) and UDP 40000 directly to Node.</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       DIAGNOSTIC ENGINE, WEB WORKER LOAD & WEBRTC 64-TICK UDP
+       ============================================================ -->
+  <script>
+    'use strict';
+
+    // ------------------------------------------------------------
+    // 1. All 9 Official FACEIT NA Locations (Season 10 / DataPacket AS60068)
+    // ------------------------------------------------------------
+    const FACEIT_HUBS = [
+      { id: 'newyork',    faceitId: 'NewYork',    city: 'New York',    short: 'NYC', sub: 'US East · JFK12',      lgIp: '185.59.223.8',  isNew: true,  url: null },
+      { id: 'chicago',    faceitId: 'Chicago',    city: 'Chicago',     short: 'CHI', sub: 'US Central · CH1',     lgIp: '185.93.1.65',   isNew: false, url: 'https://udp-ord.jonnyhwang.com' },
+      { id: 'atlanta',    faceitId: 'Atlanta',    city: 'Atlanta',     short: 'ATL', sub: 'US Southeast · ATL13', lgIp: '185.152.66.67', isNew: true,  url: null },
+      { id: 'virginia',   faceitId: 'Virginia',   city: 'Virginia',    short: 'ASH', sub: 'US East · Ashburn',    lgIp: '37.19.206.20',  isNew: false, url: null },
+      { id: 'dallas',     faceitId: 'Dallas',     city: 'Dallas',      short: 'DAL', sub: 'US South Central',     lgIp: '89.187.164.1',  isNew: false, url: null },
+      { id: 'denver',     faceitId: 'Denver',     city: 'Denver',      short: 'DEN', sub: 'US Mountain',          lgIp: '84.17.63.68',   isNew: false, url: null },
+      { id: 'losangeles', faceitId: 'LosAngeles', city: 'Los Angeles', short: 'LAX', sub: 'US West · LA',         lgIp: '185.152.67.2',  isNew: true,  url: null },
+      { id: 'seattle',    faceitId: 'Seattle',    city: 'Seattle',     short: 'SEA', sub: 'US Northwest · SEA10', lgIp: '84.17.41.11',   isNew: true,  url: null },
+      { id: 'sanjose',    faceitId: 'SanJose',    city: 'San Jose',    short: 'SJC', sub: 'US West · SV10',       lgIp: '156.146.53.53', isNew: false, url: null },
+    ];
+
+    const DEDICATED_LOAD_WORKER = 'https://speed.jonnyhwang.com';
+    const CF_PUBLIC_LOAD = 'https://speed.cloudflare.com';
+    const CF_ISOLATED_PROBE = 'https://1.1.1.1/cdn-cgi/trace';
+    const MAGIC_FCIT = 0x46434954;
+    const TICK_INTERVAL_MS = 1000 / 64;   // 15.625 ms (CS2 64-tick cadence)
+    const CS2_LATE_THRESHOLD_MS = 20;     // > +20 ms over baseline median starves ~1-2 tick CS2 buffer
+    const CS2_REPLY_BLOCKS_64B = 8;       // 8 * 64 = 512-byte realistic CS2 downstream snapshot reply
+
+    const DEFAULT_CFG = {
+      customUdpUrl: '',
+      loadBackend: 'auto',
+      streams: 4,
+      durationSec: 9,
+    };
+
+    let config = { ...DEFAULT_CFG };
+    try {
+      const saved = JSON.parse(localStorage.getItem('fc_diag_cfg_v1') || 'null');
+      if (saved && typeof saved === 'object') config = { ...DEFAULT_CFG, ...saved };
+    } catch { /* ignore */ }
+
+    let selectedSymptom = 'testing';
+    let hubStatusMap = {}; // hubId -> { online, pingMs, udpUrl, simulated }
+    let localUdpNode = null;
+    let resolvedLoadBaseUrl = CF_PUBLIC_LOAD;
+    let detectedColo = '';
+    let detectedIpVersion = 'IPv4';
+    let detectedAsn = '';
+    let detectedIsp = '';
+    let detectedLocation = '';
+
+    let isRunning = false;
+    let abortController = null;
+    let toastTimer = null;
+    let hoverIdx = -1;
+    let lastCompletedSummary = null;
+    let lastTicketReport = '';
+
+    try {
+      if (performance && typeof performance.setResourceTimingBufferSize === 'function') {
+        performance.setResourceTimingBufferSize(2000);
+      }
+    } catch { /* ignore */ }
+
+    function createEmptyRunState() {
+      return {
+        startTime: 0,
+        profile: 'full',      // 'full' | 'stability60'
+        transportMode: 'udp', // 'udp' | 'https-fallback' | 'demo'
+        targetHub: null,
+        rxSnapshotBytes: 512,
+        timeline: [],
+        phaseBounds: { idle: null, download: null, upload: null },
+        phases: {
+          idle: createEmptyPhaseBucket(),
+          download: createEmptyPhaseBucket(),
+          upload: createEmptyPhaseBucket(),
+        },
+        dlBytes: 0,
+        ulBytes: 0,
+        dlMbps: 0,
+        ulMbps: 0,
+        dlBlocked: false,
+        ulBlocked: false,
+      };
+    }
+
+    function createEmptyPhaseBucket() {
+      return {
+        sentCount: 0,
+        recvCount: 0,
+        serverRxCount: null,
+        upLossPct: 0,
+        downLossPct: 0,
+        totalLossPct: 0,
+        maxBurstTicks: 0,
+        outOfOrder: 0,
+        rtts: [],
+        spikeEventTimesSec: [],
+        downJitterSamples: [],
+        serverUpJitterMs: null,
+        receivedSeqSet: new Set(),
+      };
+    }
+
+    let state = createEmptyRunState();
+
+    // ------------------------------------------------------------
+    // 2. Inline Background Web Worker for Bulk Bandwidth Stress
+    //    Keeps 300-1000+ Mbps stream pumping 100% OFF the main JS thread!
+    // ------------------------------------------------------------
+    const BULK_WORKER_SOURCE = `
+      let aborted = false;
+      const activeControllers = new Set();
+      const activeXhrs = new Set();
+
+      function stopAll() {
+        aborted = true;
+        for (const c of activeControllers) { try { c.abort(); } catch {} }
+        for (const x of activeXhrs) { try { x.abort(); } catch {} }
+        activeControllers.clear();
+        activeXhrs.clear();
+      }
+
+      function sleep(ms) {
+        return new Promise((r) => setTimeout(r, ms));
+      }
+
+      function makeUploadBlob(size) {
+        const buf = new Uint8Array(size);
+        for (let off = 0; off < size; off += 65536) {
+          crypto.getRandomValues(buf.subarray(off, Math.min(size, off + 65536)));
+        }
+        return new Blob([buf], { type: 'application/octet-stream' });
+      }
+
+      async function runDownload(baseUrl, durationMs, streams) {
+        const isPublicCf = baseUrl.includes('speed.cloudflare.com');
+        const ladder = isPublicCf ? [10000000, 4000000, 1500000] : [16000000, 8000000, 4000000];
+        let ladderIdx = 0;
+        let totalBytes = 0;
+        const start = performance.now();
+        const win = [];
+
+        const reportTimer = setInterval(() => {
+          const now = performance.now();
+          win.push({ t: now, b: totalBytes });
+          while (win.length > 2 && now - win[0].t > 1400) win.shift();
+          const dt = (now - win[0].t) / 1000;
+          const db = totalBytes - win[0].b;
+          const liveMbps = dt > 0.12 ? (db * 8) / (dt * 1000000) : 0;
+          self.postMessage({ type: 'progress', totalBytes, liveMbps });
+        }, 140);
+
+        const phaseEndTimer = setTimeout(stopAll, durationMs);
+
+        const workerLoop = async (idx) => {
+          while (!aborted && performance.now() - start < durationMs) {
+            const bytes = ladder[ladderIdx];
+            const ctrl = new AbortController();
+            activeControllers.add(ctrl);
+            const url = baseUrl + '/__down?bytes=' + bytes + '&w=' + idx + '&r=' + Math.random().toString(36).slice(2, 8);
+            try {
+              const res = await fetch(url, { method: 'GET', mode: 'cors', cache: 'no-store', credentials: 'omit', signal: ctrl.signal });
+              if (res.status === 429) {
+                if (ladderIdx < ladder.length - 1) ladderIdx++;
+                await sleep(220);
+                continue;
+              }
+              if (!res.ok) { await sleep(160); continue; }
+              if (res.body && res.body.getReader) {
+                const reader = res.body.getReader();
+                while (!aborted && performance.now() - start < durationMs) {
+                  const { done, value } = await reader.read();
+                  if (done) break;
+                  if (value) totalBytes += value.byteLength;
+                }
+                try { await reader.cancel(); } catch {}
+              } else {
+                const ab = await res.arrayBuffer();
+                totalBytes += ab.byteLength;
+              }
+            } catch {
+              if (aborted) break;
+              if (ladderIdx < ladder.length - 1) ladderIdx++;
+              await sleep(160);
+            } finally {
+              activeControllers.delete(ctrl);
+            }
+          }
+        };
+
+        await Promise.allSettled(Array.from({ length: streams }, (_, i) => workerLoop(i)));
+        clearTimeout(phaseEndTimer);
+        clearInterval(reportTimer);
+        stopAll();
+        const durSec = Math.max(0.4, (performance.now() - start) / 1000);
+        self.postMessage({
+          type: 'done',
+          totalBytes,
+          avgMbps: (totalBytes * 8) / (durSec * 1000000),
+          blocked: totalBytes === 0,
+        });
+      }
+
+      async function runUpload(baseUrl, durationMs, streams) {
+        const payload = makeUploadBlob(2000000);
+        let totalBytes = 0;
+        const start = performance.now();
+        const win = [];
+
+        const reportTimer = setInterval(() => {
+          const now = performance.now();
+          win.push({ t: now, b: totalBytes });
+          while (win.length > 2 && now - win[0].t > 1400) win.shift();
+          const dt = (now - win[0].t) / 1000;
+          const db = totalBytes - win[0].b;
+          const liveMbps = dt > 0.12 ? (db * 8) / (dt * 1000000) : 0;
+          self.postMessage({ type: 'progress', totalBytes, liveMbps });
+        }, 140);
+
+        const sendOne = (idx) => new Promise((resolve) => {
+          if (aborted || performance.now() - start >= durationMs) return resolve();
+          const xhr = new XMLHttpRequest();
+          activeXhrs.add(xhr);
+          let lastLoaded = 0;
+          const rem = Math.max(50, durationMs - (performance.now() - start));
+          const endT = setTimeout(() => { try { xhr.abort(); } catch {} done(); }, rem);
+
+          const done = () => { clearTimeout(endT); activeXhrs.delete(xhr); resolve(); };
+          xhr.upload.onprogress = (ev) => {
+            if (ev.loaded > lastLoaded) {
+              totalBytes += ev.loaded - lastLoaded;
+              lastLoaded = ev.loaded;
+            }
+          };
+          xhr.onload = () => {
+            if (payload.size > lastLoaded) totalBytes += payload.size - lastLoaded;
+            done();
+          };
+          xhr.onerror = done;
+          xhr.onabort = done;
+          try {
+            xhr.open('POST', baseUrl + '/__up?w=' + idx + '&r=' + Math.random().toString(36).slice(2, 8), true);
+            xhr.send(payload);
+          } catch { done(); }
+        });
+
+        const workerLoop = async (idx) => {
+          while (!aborted && performance.now() - start < durationMs) {
+            await sendOne(idx);
+          }
+        };
+
+        await Promise.allSettled(Array.from({ length: streams }, (_, i) => workerLoop(i)));
+        clearInterval(reportTimer);
+        stopAll();
+        const durSec = Math.max(0.4, (performance.now() - start) / 1000);
+        self.postMessage({
+          type: 'done',
+          totalBytes,
+          avgMbps: (totalBytes * 8) / (durSec * 1000000),
+          blocked: totalBytes === 0,
+        });
+      }
+
+      self.onmessage = (e) => {
+        const msg = e.data;
+        if (!msg) return;
+        if (msg.cmd === 'stop') {
+          stopAll();
+        } else if (msg.cmd === 'download') {
+          aborted = false;
+          runDownload(msg.baseUrl, msg.durationMs, msg.streams);
+        } else if (msg.cmd === 'upload') {
+          aborted = false;
+          runUpload(msg.baseUrl, msg.durationMs, msg.streams);
+        }
+      };
+    `;
+
+    function runSaturationInWorker(direction, baseUrl, durationMs, streams, signal, onProgress) {
+      return new Promise((resolve) => {
+        let workerUrl = null;
+        let worker = null;
+        try {
+          workerUrl = URL.createObjectURL(new Blob([BULK_WORKER_SOURCE], { type: 'application/javascript' }));
+          worker = new Worker(workerUrl);
+        } catch {
+          resolve({ totalBytes: 0, avgMbps: 0, blocked: true });
+          return;
+        }
+
+        let finished = false;
+        let lastBytes = 0;
+        let lastMbps = 0;
+        const cleanup = (res) => {
+          if (finished) return;
+          finished = true;
+          try { worker.terminate(); } catch { /* ignore */ }
+          if (workerUrl) URL.revokeObjectURL(workerUrl);
+          resolve(res);
+        };
+
+        const onAbort = () => {
+          clearTimeout(hardSafety);
+          try { worker.postMessage({ cmd: 'stop' }); } catch { /* ignore */ }
+          cleanup({ totalBytes: 0, avgMbps: 0, blocked: false });
+        };
+        signal.addEventListener('abort', onAbort, { once: true });
+
+        const hardSafety = setTimeout(() => {
+          signal.removeEventListener('abort', onAbort);
+          try { worker.postMessage({ cmd: 'stop' }); } catch { /* ignore */ }
+          cleanup({ totalBytes: lastBytes, avgMbps: lastMbps, blocked: lastBytes === 0 });
+        }, durationMs + 3000);
+
+        worker.onmessage = (ev) => {
+          const d = ev.data;
+          if (!d) return;
+          if (d.type === 'progress') {
+            lastBytes = d.totalBytes || 0;
+            lastMbps = d.liveMbps || 0;
+            if (onProgress) onProgress(d.totalBytes, d.liveMbps);
+          } else if (d.type === 'done') {
+            clearTimeout(hardSafety);
+            signal.removeEventListener('abort', onAbort);
+            cleanup(d);
+          }
+        };
+
+        worker.onerror = () => {
+          clearTimeout(hardSafety);
+          signal.removeEventListener('abort', onAbort);
+          cleanup({ totalBytes: 0, avgMbps: 0, blocked: true });
+        };
+
+        worker.postMessage({ cmd: direction, baseUrl, durationMs, streams });
+      });
+    }
+
+    // ------------------------------------------------------------
+    // 3. UI Helpers, Toast, Modals, Accordion & ~25s Route Trace
+    // ------------------------------------------------------------
+    function openTechDetails(scrollTargetId) {
+      const acc = document.getElementById('tech-accordion');
+      if (acc) acc.open = true;
+      requestAnimationFrame(() => {
+        renderChart();
+        const target = scrollTargetId ? document.getElementById(scrollTargetId) : acc;
+        if (target && typeof target.scrollIntoView === 'function') {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      const m = document.getElementById('toast-msg');
+      if (!t || !m) return;
+      m.textContent = msg;
+      t.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('visible'), 2600);
+    }
+
+    function copyToClipboard(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg), () => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch {
+        showToast('Could not copy automatically');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'settings-modal') {
+        document.getElementById('cfg-udp-url').value = config.customUdpUrl || '';
+        document.getElementById('cfg-load-backend').value = config.loadBackend || 'auto';
+        document.getElementById('cfg-streams').value = String(config.streams || 4);
+        document.getElementById('cfg-duration').value = String(config.durationSec || 9);
+      }
+      el.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function backdropClose(e, id) {
+      if (e.target && e.target.id === id) closeModal(id);
+    }
+
+    function saveSettings() {
+      config.customUdpUrl = document.getElementById('cfg-udp-url').value.trim().replace(/\/+$/, '');
+      config.loadBackend = document.getElementById('cfg-load-backend').value || 'auto';
+      config.streams = parseInt(document.getElementById('cfg-streams').value, 10) || 4;
+      config.durationSec = parseInt(document.getElementById('cfg-duration').value, 10) || 9;
+      try {
+        localStorage.setItem('fc_diag_cfg_v1', JSON.stringify(config));
+      } catch { /* ignore */ }
+      closeModal('settings-modal');
+      discoverEnvironment();
+      showToast('Settings saved');
+    }
+
+    function selectSymptom(sym) {
+      selectedSymptom = sym;
+      document.querySelectorAll('.symptom-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-symptom') === sym);
+      });
+      if (lastCompletedSummary && !isRunning) {
+        renderVerdictAndTicket(lastCompletedSummary);
+      }
+    }
+
+    function getCurrentlySelectedHubObj() {
+      const sel = document.getElementById('hub-select').value;
+      if (sel !== 'auto') {
+        return FACEIT_HUBS.find((h) => h.id === sel) || FACEIT_HUBS[1];
+      }
+      let best = null;
+      let bestPing = Infinity;
+      FACEIT_HUBS.forEach((h) => {
+        const st = hubStatusMap[h.id];
+        if (st && st.online && Number.isFinite(st.pingMs) && st.pingMs < bestPing) {
+          bestPing = st.pingMs;
+          best = h;
+        }
+      });
+      return best || FACEIT_HUBS[1]; // default Chicago
+    }
+
+    function buildTargetedPowerShellCmd(hub) {
+      return `$ip='${hub.lgIp}'; $city='${hub.city}'; Write-Host "Running ~25s FACEIT NA ($city / DataPacket AS60068) route & loss check..." -ForegroundColor Cyan; $out = @("=== FACEIT NA CARRIER ROUTE CHECK: $city ($ip / AS60068) ===", "Time: $(Get-Date -Format u)", "--- 12-Packet Loss & Ping Summary ---", (ping.exe -n 12 -w 900 $ip | Select-Object -Last 5 | Out-String).Trim(), "--- Fast Hop-by-Hop Route (tracert -d) ---", (tracert.exe -4 -d -h 20 -w 700 $ip | Out-String).Trim()); $txt = $out -join "\`r\`n"; $txt | Set-Clipboard; Write-Host "\`nDONE! Copied to clipboard — press Ctrl+V in your FACEIT ticket.\`n" -ForegroundColor Green; $txt`;
+    }
+
+    function syncRouteHelperUi() {
+      const hub = getCurrentlySelectedHubObj();
+      const lbl = document.getElementById('route-city-label');
+      const inl = document.getElementById('route-city-inline');
+      const pre = document.getElementById('route-cmd-pre');
+      if (lbl) lbl.textContent = `${hub.city.toUpperCase()} (${hub.lgIp} · AS60068)`;
+      if (inl) inl.textContent = hub.city;
+      if (pre) pre.textContent = buildTargetedPowerShellCmd(hub);
+    }
+
+    function copyTargetedRouteCmd() {
+      const hub = getCurrentlySelectedHubObj();
+      copyToClipboard(buildTargetedPowerShellCmd(hub), `~25s ${hub.city} (AS60068) trace command copied — paste into PowerShell`);
+    }
+
+    function toggleRouteCmdPreview() {
+      const wrap = document.getElementById('route-cmd-wrap');
+      const btn = document.getElementById('route-cmd-toggle');
+      if (!wrap) return;
+      syncRouteHelperUi();
+      const hidden = wrap.classList.toggle('hidden');
+      if (btn) btn.textContent = hidden ? 'Preview Cmd' : 'Hide Cmd';
+    }
+
+    function onHubSelectChange() {
+      renderHubCards();
+      syncRouteHelperUi();
+    }
+
+    function clickHubCard(hubId) {
+      if (isRunning) return;
+      document.getElementById('hub-select').value = hubId;
+      renderHubCards();
+      syncRouteHelperUi();
+    }
+
+    function onRunModeChange() {
+      const mode = document.getElementById('run-mode').value;
+      if (mode === 'live') {
+        hubStatusMap = {};
+        setStatus('Ready — checks your CS2 connection in ~30 seconds', 'dot-emerald');
+        discoverEnvironment();
+      } else {
+        const badge = document.getElementById('engine-badge');
+        const tPill = document.getElementById('transport-pill');
+        if (badge) badge.textContent = 'Demo mode — previewing sample CS2 lag scenarios';
+        if (tPill) tPill.textContent = 'DEMO PREVIEW';
+        setStatus('Demo scenario selected — click Start Connection Check to preview', 'dot-cyan');
+      }
+    }
+
+    function setStatus(text, dotCls) {
+      const st = document.getElementById('status-text');
+      const dot = document.getElementById('status-dot');
+      if (st) st.textContent = text;
+      if (dot) dot.className = `dot ${dotCls || 'dot-emerald'}`;
+    }
+
+    function setStepProgress(key, pct, label) {
+      const card = document.getElementById(`step-${key}`);
+      if (!card) return;
+      const fill = card.querySelector('.step-fill');
+      const st = card.querySelector('.step-state');
+      const clamped = Math.max(0, Math.min(100, pct));
+      if (fill) fill.style.width = `${clamped}%`;
+      if (st && label !== undefined) st.textContent = label;
+      card.classList.toggle('active', clamped > 0 && clamped < 100);
+    }
+
+    function resetSteps(profile) {
+      const idleTitle = document.getElementById('step-idle-title');
+      if (idleTitle) {
+        idleTitle.textContent = profile === 'stability60' ? '02 60S WI-FI CHECK' : '02 QUIET INTERNET';
+      }
+      ['sweep', 'idle', 'download', 'upload'].forEach((k) => setStepProgress(k, 0, '•'));
+      if (profile === 'stability60') {
+        setStepProgress('download', 0, 'SKIP');
+        setStepProgress('upload', 0, 'SKIP');
+      }
+    }
+
+    function toggleTicketPreview() {
+      const wrap = document.getElementById('ticket-preview-wrap');
+      const lbl = document.getElementById('ticket-toggle-label');
+      if (!wrap) return;
+      const nowHidden = wrap.classList.toggle('hidden');
+      if (lbl) lbl.textContent = nowHidden ? 'View Report' : 'Hide Report';
+    }
+
+    function copySupportTicket() {
+      if (!lastTicketReport) return;
+      copyToClipboard(lastTicketReport, 'FACEIT support report copied to clipboard');
+    }
+
+    // ------------------------------------------------------------
+    // 4. Backend Discovery & 9-Hub NA Directory Rendering
+    // ------------------------------------------------------------
+    function extractPreciseTtfb(url, wallMs) {
+      try {
+        const entries = performance.getEntriesByName(url, 'resource');
+        if (entries && entries.length > 0) {
+          const entry = entries[entries.length - 1];
+          if (entry.responseStart > 0 && entry.requestStart > 0) {
+            let ttfb = entry.responseStart - entry.requestStart;
+            if (Array.isArray(entry.serverTiming)) {
+              const cfDur = entry.serverTiming.find((t) => t.name === 'cfRequestDuration');
+              if (cfDur && Number.isFinite(cfDur.duration) && cfDur.duration > 0 && cfDur.duration < ttfb - 0.5) {
+                ttfb -= cfDur.duration;
+              }
+            }
+            if (ttfb > 0.2 && ttfb < 10000) return ttfb;
+          }
+        }
+      } catch { /* fallback */ }
+      return wallMs;
+    }
+
+    async function probeUdpNodeUrl(baseUrl, timeoutMs = 1300) {
+      const clean = baseUrl.replace(/\/+$/, '');
+      try {
+        const infoRes = await fetch(`${clean}/info?t=${Date.now()}`, {
+          method: 'GET',
+          mode: 'cors',
+          cache: 'no-store',
+          credentials: 'omit',
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        if (!infoRes.ok) return null;
+        const info = await infoRes.json();
+        if (!info || info.service !== 'faceit-udp-diag') return null;
+
+        const rtts = [];
+        for (let i = 0; i < 2; i++) {
+          const pUrl = `${clean}/ping?r=${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`;
+          const t0 = performance.now();
+          const pRes = await fetch(pUrl, {
+            method: 'GET',
+            mode: 'cors',
+            cache: 'no-store',
+            credentials: 'omit',
+            signal: AbortSignal.timeout(1000),
+          });
+          if (pRes.ok) {
+            await pRes.text();
+            rtts.push(extractPreciseTtfb(pUrl, performance.now() - t0));
+          }
+        }
+        const pingMs = rtts.length ? Math.min(...rtts) : 15;
+        return { url: clean, pingMs, info };
+      } catch {
+        return null;
+      }
+    }
+
+    async function resolveBulkLoadBackend(activeUdpUrl) {
+      if (config.loadBackend === 'udp-node' && activeUdpUrl) {
+        resolvedLoadBaseUrl = activeUdpUrl;
+        return resolvedLoadBaseUrl;
+      }
+      if (config.loadBackend === 'cloudflare') {
+        resolvedLoadBaseUrl = CF_PUBLIC_LOAD;
+        return resolvedLoadBaseUrl;
+      }
+
+      try {
+        const res = await fetch(`${DEDICATED_LOAD_WORKER}/__down?bytes=32768&probe=fc`, {
+          mode: 'cors',
+          cache: 'no-store',
+          credentials: 'omit',
+          signal: AbortSignal.timeout(1800),
+        });
+        if (res.ok) {
+          const buf = await res.arrayBuffer();
+          if (buf.byteLength > 0) {
+            resolvedLoadBaseUrl = DEDICATED_LOAD_WORKER;
+            return resolvedLoadBaseUrl;
+          }
+        }
+      } catch { /* fall through */ }
+
+      resolvedLoadBaseUrl = CF_PUBLIC_LOAD;
+      return resolvedLoadBaseUrl;
+    }
+
+    function formatIspLabel() {
+      if (detectedIsp && detectedAsn) return `${detectedIsp} (AS${detectedAsn})`;
+      if (detectedIsp) return detectedIsp;
+      if (detectedAsn) return `AS${detectedAsn}`;
+      return '';
+    }
+
+    function updateIspPill() {
+      const pill = document.getElementById('isp-pill');
+      const txt = document.getElementById('isp-pill-text');
+      if (!pill || !txt) return;
+      const ispLabel = formatIspLabel();
+      if (!ispLabel) {
+        pill.classList.add('hidden');
+        return;
+      }
+      const locSuffix = detectedLocation ? ` · ${detectedLocation}` : '';
+      txt.textContent = `ISP: ${ispLabel}${locSuffix}`;
+      pill.classList.remove('hidden');
+    }
+
+    async function detectCloudflareTrace() {
+      const urls = [];
+      if (window.location.protocol.startsWith('http') && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        urls.push(`${window.location.origin}/cdn-cgi/trace?t=${Date.now()}`);
+      }
+      urls.push(`https://speed.cloudflare.com/cdn-cgi/trace?t=${Date.now()}`);
+      for (const u of urls) {
+        try {
+          const res = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(1200) });
+          if (res.ok) {
+            const txt = await res.text();
+            const coloM = txt.match(/colo=([A-Z]{3})/);
+            const ipM = txt.match(/ip=([^\s]+)/);
+            const locM = txt.match(/loc=([A-Z]{2})/);
+            if (coloM && !detectedColo) detectedColo = coloM[1];
+            if (ipM && ipM[1]) detectedIpVersion = ipM[1].includes(':') ? 'IPv6' : 'IPv4';
+            if (locM && !detectedLocation) detectedLocation = locM[1];
+            if (detectedColo) return;
+          }
+        } catch { /* continue */ }
+      }
+    }
+
+    async function discoverEnvironment() {
+      localUdpNode = null;
+      const localCandidates = [];
+      if (config.customUdpUrl) localCandidates.push(config.customUdpUrl);
+      if (window.location.protocol.startsWith('http') && window.location.port === '8787') {
+        localCandidates.push(window.location.origin);
+      }
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:') {
+        localCandidates.push('http://localhost:8787');
+      }
+
+      for (const c of [...new Set(localCandidates)]) {
+        const res = await probeUdpNodeUrl(c, 1100);
+        if (res) {
+          localUdpNode = res;
+          if (res.info && res.info.clientIpVersion) detectedIpVersion = res.info.clientIpVersion;
+          break;
+        }
+      }
+
+      const shouldProbeRemoteRegional = !localUdpNode || (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1');
+      const probePromises = [];
+
+      FACEIT_HUBS.forEach((h) => {
+        if (shouldProbeRemoteRegional && h.url) {
+          probePromises.push(
+            probeUdpNodeUrl(h.url, 1250).then((res) => {
+              if (res) {
+                hubStatusMap[h.id] = { online: true, pingMs: res.pingMs, udpUrl: res.url };
+              } else if (localUdpNode && localUdpNode.info?.region?.id === h.id) {
+                hubStatusMap[h.id] = { online: true, pingMs: localUdpNode.pingMs, udpUrl: localUdpNode.url };
+              } else {
+                hubStatusMap[h.id] = { online: false, pingMs: null, udpUrl: null };
+              }
+            })
+          );
+        } else {
+          if (localUdpNode && localUdpNode.info?.region?.id === h.id) {
+            hubStatusMap[h.id] = { online: true, pingMs: localUdpNode.pingMs, udpUrl: localUdpNode.url };
+          } else {
+            hubStatusMap[h.id] = { online: false, pingMs: null, udpUrl: null };
+          }
+        }
+      });
+
+      await Promise.allSettled([
+        ...probePromises,
+        detectCloudflareTrace(),
+        resolveBulkLoadBackend(localUdpNode ? localUdpNode.url : null),
+      ]);
+
+      const anyRegionalOnline = Object.values(hubStatusMap).some((s) => s && s.online);
+      const hasAnyUdp = Boolean(localUdpNode) || anyRegionalOnline;
+
+      const badge = document.getElementById('engine-badge');
+      const tPill = document.getElementById('transport-pill');
+      const loadHost = resolvedLoadBaseUrl.replace(/^https?:\/\//, '');
+
+      if (hasAnyUdp) {
+        const nodeDesc = localUdpNode
+          ? `${localUdpNode.info?.region?.city || 'Test Server'} (${localUdpNode.pingMs.toFixed(0)} ms)`
+          : 'Chicago Live Server Online';
+        if (badge) badge.textContent = `Ready — ${nodeDesc}${detectedColo ? ' · Nearest Edge: ' + detectedColo : ''}`;
+        if (tPill) {
+          tPill.textContent = 'LIVE CS2 TEST READY';
+          tPill.className = 'v-pill v-pill-cyan';
+        }
+      } else {
+        if (badge) badge.textContent = `Basic browser mode (${loadHost}${detectedColo ? ' · ' + detectedColo : ''}) — packet loss check unavailable`;
+        if (tPill) {
+          tPill.textContent = 'BASIC BROWSER MODE';
+          tPill.className = 'v-pill v-pill-neutral';
+        }
+      }
+
+      renderHubCards();
+      syncRouteHelperUi();
+    }
+
+    function renderHubCards() {
+      const grid = document.getElementById('hubs-grid');
+      if (!grid) return;
+      const selVal = document.getElementById('hub-select').value;
+      const activeHub = getCurrentlySelectedHubObj();
+
+      let bestPing = Infinity;
+      FACEIT_HUBS.forEach((h) => {
+        const st = hubStatusMap[h.id];
+        if (st && st.online && Number.isFinite(st.pingMs) && st.pingMs < bestPing) {
+          bestPing = st.pingMs;
+        }
+      });
+
+      grid.innerHTML = FACEIT_HUBS.map((h) => {
+        const st = hubStatusMap[h.id];
+        const isSelected = (selVal === h.id) || (selVal === 'auto' && activeHub && activeHub.id === h.id);
+        const newBadge = h.isNew ? '<span class="hub-new-pill font-mono">NEW</span>' : '';
+
+        let pingHtml = `<span style="font-size:11px;color:var(--muted)">AS60068</span>`;
+        let tagHtml = `<span class="hub-tag font-mono">${h.lgIp}</span>`;
+        let subText = h.sub;
+
+        if (st && st.online && Number.isFinite(st.pingMs)) {
+          pingHtml = `${Math.round(st.pingMs)} <span style="font-size:11px;font-weight:500;color:var(--muted)">ms</span>`;
+          tagHtml = `<span class="hub-tag udp-live font-mono">${st.simulated ? 'DEMO' : 'LIVE UDP'}</span>`;
+          if (Number.isFinite(bestPing) && st.pingMs > bestPing + 40 && st.pingMs >= 75) {
+            subText = `<span class="text-amber">Elevated (+${Math.round(st.pingMs - bestPing)}ms vs best)</span>`;
+          }
+        } else if (localUdpNode && isSelected) {
+          pingHtml = `${localUdpNode.pingMs < 1.5 ? '<1' : Math.round(localUdpNode.pingMs)} <span style="font-size:11px;font-weight:500;color:var(--muted)">ms</span>`;
+          tagHtml = `<span class="hub-tag udp-live font-mono">LIVE UDP</span>`;
+        }
+
+        return `
+          <button type="button" class="hub-card ${isSelected ? 'selected' : ''}" onclick="clickHubCard('${h.id}')">
+            <div style="min-width:0">
+              <div class="hub-city-row">
+                <span class="hub-city font-display">${h.city}</span>
+                ${newBadge}
+              </div>
+              <div class="hub-sub font-mono">${subText}</div>
+            </div>
+            <div class="hub-right">
+              <div class="hub-ping font-display tabular">${pingHtml}</div>
+              ${tagHtml}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ------------------------------------------------------------
+    // 5. WebRTC 64-Tick Asymmetric UDP Engine (64B ↑ / 512B ↓)
+    // ------------------------------------------------------------
+    function sleep(ms, signal) {
+      return new Promise((resolve) => {
+        if (signal && signal.aborted) return resolve();
+        const timer = setTimeout(resolve, ms);
+        if (signal) {
+          signal.addEventListener('abort', () => {
+            clearTimeout(timer);
+            resolve();
+          }, { once: true });
+        }
+      });
+    }
+
+    function pickActiveTargetHub() {
+      const hub = getCurrentlySelectedHubObj();
+      const st = hubStatusMap[hub.id];
+      if (st && st.online && st.udpUrl) {
+        return { ...hub, udpUrl: st.udpUrl, isDirectHubTest: true, measuredLabel: hub.city };
+      }
+      let bestOnline = null;
+      let bestPing = Infinity;
+      FACEIT_HUBS.forEach((h) => {
+        const hSt = hubStatusMap[h.id];
+        if (hSt && hSt.online && hSt.udpUrl && Number.isFinite(hSt.pingMs) && hSt.pingMs < bestPing) {
+          bestPing = hSt.pingMs;
+          bestOnline = { hub: h, st: hSt };
+        }
+      });
+      if (bestOnline) {
+        return {
+          ...hub,
+          udpUrl: bestOnline.st.udpUrl,
+          isDirectHubTest: false,
+          measuredLabel: `${bestOnline.hub.city} (Live Server)`,
+        };
+      }
+      if (localUdpNode) {
+        const localCity = localUdpNode.info?.region?.city || 'Local Server';
+        const exact = localUdpNode.info?.region?.id === hub.id;
+        return {
+          ...hub,
+          udpUrl: localUdpNode.url,
+          isDirectHubTest: exact,
+          measuredLabel: exact ? hub.city : `${localCity} (Local/Custom)`,
+        };
+      }
+      return {
+        ...hub,
+        udpUrl: null,
+        isDirectHubTest: false,
+        measuredLabel: `Cloudflare Edge${detectedColo ? ' (' + detectedColo + ')' : ' (1.1.1.1)'}`,
+      };
+    }
+
+    async function connectWebRtcSession(udpBaseUrl, signal) {
+      const isLocal = udpBaseUrl.includes('localhost') || udpBaseUrl.includes('127.0.0.1');
+      const pc = new RTCPeerConnection({
+        iceServers: isLocal
+          ? []
+          : [
+              { urls: 'stun:stun.cloudflare.com:3478' },
+              { urls: 'stun:stun.l.google.com:19302' },
+            ],
+      });
+
+      const udpDc = pc.createDataChannel('udp-ticks', {
+        ordered: false,
+        maxRetransmits: 0,
+      });
+      udpDc.binaryType = 'arraybuffer';
+
+      const ctrlDc = pc.createDataChannel('control', {
+        ordered: true,
+      });
+
+      const ctrlWaiters = new Map();
+      ctrlDc.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg && msg.type === 'phase_stats' && ctrlWaiters.has(msg.phaseId)) {
+            const resolve = ctrlWaiters.get(msg.phaseId);
+            ctrlWaiters.delete(msg.phaseId);
+            resolve(msg);
+          }
+        } catch { /* ignore */ }
+      };
+
+      const gatherDone = new Promise((resolve) => {
+        let settled = false;
+        let fastTimer = null;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(fastTimer);
+          clearTimeout(hardTimer);
+          signal.removeEventListener('abort', finish);
+          resolve();
+        };
+        const hardTimer = setTimeout(finish, isLocal ? 600 : 1800);
+        signal.addEventListener('abort', finish, { once: true });
+
+        pc.onicecandidate = (ev) => {
+          if (!ev.candidate) { finish(); return; }
+          const cand = ev.candidate.candidate || '';
+          if (isLocal && cand.includes('typ host')) {
+            if (!fastTimer) fastTimer = setTimeout(finish, 110);
+          } else if (cand.includes('typ srflx')) {
+            if (!fastTimer) fastTimer = setTimeout(finish, 300);
+          }
+        };
+        pc.onicegatheringstatechange = () => {
+          if (pc.iceGatheringState === 'complete') finish();
+        };
+      });
+
+      try {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await gatherDone;
+        if (signal.aborted) throw new Error('Aborted');
+
+        const sigRes = await fetch(`${udpBaseUrl}/signal`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'offer',
+            sdp: pc.localDescription ? pc.localDescription.sdp : offer.sdp,
+          }),
+          signal,
+        });
+        if (!sigRes.ok) throw new Error(`UDP signaling HTTP ${sigRes.status}`);
+        const ans = await sigRes.json();
+        if (!ans || !ans.ok || !ans.sdp) throw new Error(ans?.error || 'Signaling error');
+
+        await pc.setRemoteDescription({ type: 'answer', sdp: ans.sdp });
+
+        await new Promise((resolve, reject) => {
+          const cleanupOpen = () => {
+            clearTimeout(timer);
+            signal.removeEventListener('abort', onAbort);
+          };
+          const onAbort = () => {
+            cleanupOpen();
+            reject(new Error('Aborted'));
+          };
+          const timer = setTimeout(() => {
+            cleanupOpen();
+            reject(new Error('UDP DataChannel handshake timed out'));
+          }, 3800);
+          signal.addEventListener('abort', onAbort, { once: true });
+
+          const checkOpen = () => {
+            if (udpDc.readyState === 'open' && ctrlDc.readyState === 'open') {
+              cleanupOpen();
+              resolve();
+            }
+          };
+          udpDc.onopen = checkOpen;
+          ctrlDc.onopen = checkOpen;
+          pc.onconnectionstatechange = () => {
+            if (pc.connectionState === 'failed') {
+              cleanupOpen();
+              reject(new Error('WebRTC UDP connection failed'));
+            }
+          };
+          checkOpen();
+        });
+      } catch (err) {
+        try { udpDc.close(); } catch {}
+        try { ctrlDc.close(); } catch {}
+        try { pc.close(); } catch {}
+        throw err;
+      }
+
+      return {
+        pc,
+        udpDc,
+        ctrlDc,
+        requestPhaseStats(phaseId, clientSentCount) {
+          return new Promise((resolve) => {
+            const t = setTimeout(() => { ctrlWaiters.delete(phaseId); resolve(null); }, 2000);
+            ctrlWaiters.set(phaseId, (data) => { clearTimeout(t); resolve(data); });
+            try {
+              if (ctrlDc.readyState === 'open') {
+                ctrlDc.send(JSON.stringify({ type: 'get_phase_stats', phaseId, clientSentCount }));
+              } else {
+                clearTimeout(t);
+                resolve(null);
+              }
+            } catch {
+              clearTimeout(t);
+              resolve(null);
+            }
+          });
+        },
+        close() {
+          try { udpDc.close(); } catch {}
+          try { ctrlDc.close(); } catch {}
+          try { pc.close(); } catch {}
+        },
+      };
+    }
+
+    async function runUdp64TickPhase(rtcSession, phaseKey, phaseId, durationMs, signal, onProgress, getLiveMbps) {
+      const bucket = state.phases[phaseKey];
+      const phaseStart = performance.now();
+      const tStartSec = (phaseStart - state.startTime) / 1000;
+      state.phaseBounds[phaseKey] = { start: tStartSec, end: tStartSec + durationMs / 1000 };
+
+      const sentTimestamps = new Map();
+      let nextSeq = 0;
+      let highestRecvSeq = -1;
+      let prevServerTxMs = null;
+      let prevClientRxMs = null;
+      let latestServerPhaseRx = 0;
+      let lastArrivalMs = performance.now();
+      let recentRtt = 40;
+      let rafScheduled = false;
+      let lastPaintMs = 0;
+
+      const idleBaselineMed = state.phases.idle.rtts.length > 10
+        ? computePercentile([...state.phases.idle.rtts].sort((a, b) => a - b), 0.5)
+        : null;
+      let runningMed = idleBaselineMed;
+
+      const scheduleUiRefresh = (nowMs) => {
+        if (rafScheduled || nowMs - lastPaintMs < 165) return;
+        rafScheduled = true;
+        requestAnimationFrame(() => {
+          rafScheduled = false;
+          lastPaintMs = performance.now();
+          if (idleBaselineMed === null && bucket.rtts.length >= 8) {
+            runningMed = computePercentile([...bucket.rtts].sort((a, b) => a - b), 0.5);
+          }
+          const inFlightGrace = Math.ceil(Math.max(150, recentRtt * 2.5) / TICK_INTERVAL_MS);
+          recomputePhaseLoss(bucket, latestServerPhaseRx, inFlightGrace);
+          updateLiveKpis();
+          renderChart();
+        });
+      };
+
+      const onDataMessage = (ev) => {
+        const clientRxMs = performance.now();
+        const ab = ev.data;
+        if (!(ab instanceof ArrayBuffer) || ab.byteLength < 44) return;
+        const dv = new DataView(ab);
+        if (dv.getUint32(0, false) !== MAGIC_FCIT) return;
+        if (dv.getUint8(16) !== phaseId) return;
+
+        lastArrivalMs = clientRxMs;
+        state.rxSnapshotBytes = ab.byteLength;
+        const clientSendMs = dv.getFloat64(8, false);
+        const phaseSeq = dv.getUint16(18, false);
+        const srvRxCount = dv.getUint32(20, false);
+        const serverRxMs = dv.getFloat64(28, false);
+        const serverTxMs = dv.getFloat64(36, false);
+
+        const srvHold = Math.max(0, serverTxMs - serverRxMs);
+        const rtt = Math.max(0.15, clientRxMs - clientSendMs - (srvHold < 50 ? srvHold : 0));
+        recentRtt = recentRtt * 0.8 + rtt * 0.2;
+
+        if (srvRxCount > latestServerPhaseRx) latestServerPhaseRx = srvRxCount;
+
+        const isNew = !bucket.receivedSeqSet.has(phaseSeq);
+        const isInOrder = phaseSeq > highestRecvSeq;
+        if (isNew) {
+          if (highestRecvSeq >= 0 && phaseSeq < highestRecvSeq) {
+            bucket.outOfOrder++;
+          } else {
+            highestRecvSeq = phaseSeq;
+          }
+          bucket.receivedSeqSet.add(phaseSeq);
+          bucket.recvCount = bucket.receivedSeqSet.size;
+        }
+        bucket.rtts.push(rtt);
+
+        if (isInOrder) {
+          if (prevServerTxMs !== null && prevClientRxMs !== null) {
+            const dDown = Math.abs((clientRxMs - prevClientRxMs) - (serverTxMs - prevServerTxMs));
+            if (Number.isFinite(dDown) && dDown < 5000) {
+              bucket.downJitterSamples.push(dDown);
+            }
+          }
+          prevServerTxMs = serverTxMs;
+          prevClientRxMs = clientRxMs;
+        }
+
+        const isLate = runningMed !== null && rtt > runningMed + CS2_LATE_THRESHOLD_MS;
+        const tSec = (clientRxMs - state.startTime) / 1000;
+
+        const sampleStep = durationMs >= 30000 ? 4 : 2;
+        if (phaseSeq % sampleStep === 0 || isLate) {
+          const mbps = getLiveMbps ? getLiveMbps() : 0;
+          state.timeline.push({ tSec, phase: phaseKey, rtt, mbps, dropped: false, late: isLate });
+        }
+
+        scheduleUiRefresh(clientRxMs);
+      };
+
+      rtcSession.udpDc.addEventListener('message', onDataMessage);
+
+      try {
+        const pktBuf = new ArrayBuffer(64);
+        const dv = new DataView(pktBuf);
+
+        while (!signal.aborted) {
+          const now = performance.now();
+          const elapsed = now - phaseStart;
+          if (elapsed >= durationMs) break;
+
+          if (onProgress) onProgress((elapsed / durationMs) * 100);
+
+          const targetTicks = Math.min(nextSeq + 2, Math.floor(elapsed / TICK_INTERVAL_MS) + 1);
+          while (nextSeq < targetTicks && rtcSession.udpDc.readyState === 'open') {
+            const sendNow = performance.now();
+            dv.setUint32(0, MAGIC_FCIT, false);
+            dv.setUint32(4, nextSeq, false);
+            dv.setFloat64(8, sendNow, false);
+            dv.setUint8(16, phaseId);
+            dv.setUint8(17, CS2_REPLY_BLOCKS_64B);
+            dv.setUint16(18, nextSeq, false);
+
+            try {
+              rtcSession.udpDc.send(pktBuf);
+              sentTimestamps.set(nextSeq, (sendNow - state.startTime) / 1000);
+              nextSeq++;
+              bucket.sentCount = nextSeq;
+            } catch {
+              break;
+            }
+          }
+
+          await sleep(8, signal);
+        }
+
+        const drainDeadline = performance.now() + 1200;
+        while (!signal.aborted && bucket.recvCount < bucket.sentCount) {
+          const now = performance.now();
+          if (now >= drainDeadline) break;
+          if (now - lastArrivalMs >= 250 && now - phaseStart >= durationMs + 200) break;
+          await sleep(30, signal);
+        }
+      } finally {
+        rtcSession.udpDc.removeEventListener('message', onDataMessage);
+      }
+
+      const srvStats = await rtcSession.requestPhaseStats(phaseId, bucket.sentCount);
+      if (srvStats && Number.isFinite(srvStats.rxCount)) {
+        bucket.serverRxCount = Math.min(bucket.sentCount, srvStats.rxCount);
+        bucket.serverUpJitterMs = srvStats.upJitterMs;
+      } else {
+        bucket.serverRxCount = Math.min(bucket.sentCount, Math.max(latestServerPhaseRx, bucket.recvCount));
+      }
+
+      let maxStreak = 0;
+      let curStreak = 0;
+      for (let s = 0; s < bucket.sentCount; s++) {
+        if (!bucket.receivedSeqSet.has(s)) {
+          curStreak++;
+          if (curStreak > maxStreak) maxStreak = curStreak;
+          const dropTSec = sentTimestamps.get(s);
+          if (dropTSec !== undefined) {
+            state.timeline.push({
+              tSec: dropTSec,
+              phase: phaseKey,
+              rtt: null,
+              mbps: 0,
+              dropped: true,
+              late: false,
+            });
+          }
+        } else {
+          curStreak = 0;
+        }
+      }
+      bucket.maxBurstTicks = Math.max(maxStreak, srvStats?.maxBurstLossUp || 0);
+      state.timeline.sort((a, b) => a.tSec - b.tSec);
+
+      recomputePhaseSpikeEvents(bucket, phaseKey, idleBaselineMed);
+      recomputePhaseLoss(bucket, bucket.serverRxCount, 0);
+      state.phaseBounds[phaseKey].end = (performance.now() - state.startTime) / 1000;
+      if (onProgress && !signal.aborted) onProgress(100);
+      updateLiveKpis();
+      renderChart();
+    }
+
+    function recomputePhaseSpikeEvents(bucket, phaseKey, baselineMed) {
+      if (bucket.rtts.length < 8) return;
+      const trueRef = baselineMed !== null
+        ? baselineMed
+        : computePercentile([...bucket.rtts].sort((a, b) => a - b), 0.5);
+      bucket.spikeEventTimesSec = [];
+      let lastEvt = -10;
+      for (const pt of state.timeline) {
+        if (pt.phase === phaseKey && pt.rtt !== null) {
+          pt.late = pt.rtt > trueRef + CS2_LATE_THRESHOLD_MS;
+          if (pt.late && pt.tSec - lastEvt >= 1.5) {
+            bucket.spikeEventTimesSec.push(pt.tSec);
+            lastEvt = pt.tSec;
+          }
+        }
+      }
+    }
+
+    function recomputePhaseLoss(bucket, srvRx, inFlightGrace = 0) {
+      const denom = Math.max(bucket.recvCount, bucket.sentCount - inFlightGrace);
+      if (denom <= 0) return;
+      const effectiveSrvRx = Number.isFinite(srvRx) && srvRx >= bucket.recvCount
+        ? Math.min(denom, srvRx)
+        : Math.min(denom, Math.max(bucket.recvCount, srvRx || 0));
+
+      const upLost = Math.max(0, denom - effectiveSrvRx);
+      const downLost = Math.max(0, effectiveSrvRx - bucket.recvCount);
+      const totalLost = Math.max(0, denom - bucket.recvCount);
+
+      bucket.upLossPct = (upLost / denom) * 100;
+      bucket.downLossPct = effectiveSrvRx > 0 ? (downLost / effectiveSrvRx) * 100 : 0;
+      bucket.totalLossPct = (totalLost / denom) * 100;
+    }
+
+    async function runHttpsFallbackPhase(phaseKey, durationMs, signal, onProgress, getLiveMbps) {
+      const bucket = state.phases[phaseKey];
+      const phaseStart = performance.now();
+      const tStartSec = (phaseStart - state.startTime) / 1000;
+      state.phaseBounds[phaseKey] = { start: tStartSec, end: tStartSec + durationMs / 1000 };
+
+      const idleMed = state.phases.idle.rtts.length
+        ? computePercentile([...state.phases.idle.rtts].sort((a, b) => a - b), 0.5)
+        : null;
+
+      while (!signal.aborted) {
+        const elapsed = performance.now() - phaseStart;
+        if (elapsed >= durationMs) break;
+        if (onProgress) onProgress((elapsed / durationMs) * 100);
+
+        const iterStart = performance.now();
+        const url = `${CF_ISOLATED_PROBE}?r=${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        bucket.sentCount++;
+
+        try {
+          const t0 = performance.now();
+          const res = await fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal });
+          try { await res.text(); } catch {}
+          if (signal.aborted) break;
+
+          const rtt = extractPreciseTtfb(url, performance.now() - t0);
+          bucket.recvCount++;
+          bucket.rtts.push(rtt);
+
+          const refMed = idleMed !== null ? idleMed : rtt;
+          const tSec = (performance.now() - state.startTime) / 1000;
+          state.timeline.push({
+            tSec,
+            phase: phaseKey,
+            rtt,
+            mbps: getLiveMbps ? getLiveMbps() : 0,
+            dropped: false,
+            late: rtt > refMed + CS2_LATE_THRESHOLD_MS,
+          });
+          updateLiveKpis();
+          renderChart();
+        } catch {
+          if (signal.aborted) break;
+        }
+
+        const waitMs = Math.max(35, 140 - (performance.now() - iterStart));
+        await sleep(waitMs, signal);
+      }
+
+      recomputePhaseSpikeEvents(bucket, phaseKey, idleMed);
+      state.phaseBounds[phaseKey].end = (performance.now() - state.startTime) / 1000;
+      if (onProgress && !signal.aborted) onProgress(100);
+      updateLiveKpis();
+      renderChart();
+    }
+
+    // ------------------------------------------------------------
+    // 6. Concurrent Web Worker Load + Main-Thread 64-Tick UDP
+    // ------------------------------------------------------------
+    async function runDownloadLoadWithProbes(rtcSession, durationMs, signal) {
+      let liveMbps = 0;
+      const workerPromise = runSaturationInWorker(
+        'download',
+        resolvedLoadBaseUrl,
+        durationMs,
+        config.streams,
+        signal,
+        (bytes, mbps) => {
+          liveMbps = mbps;
+          state.dlBytes = bytes;
+          state.dlMbps = mbps;
+        }
+      );
+
+      const probePromise = rtcSession
+        ? runUdp64TickPhase(rtcSession, 'download', 2, durationMs, signal, (p) => setStepProgress('download', p, `${Math.round(p)}%`), () => liveMbps)
+        : runHttpsFallbackPhase('download', durationMs, signal, (p) => setStepProgress('download', p, `${Math.round(p)}%`), () => liveMbps);
+
+      const [, workerRes] = await Promise.all([probePromise, workerPromise]);
+      state.dlBytes = workerRes.totalBytes;
+      state.dlMbps = workerRes.avgMbps;
+      state.dlBlocked = workerRes.blocked;
+    }
+
+    async function runUploadLoadWithProbes(rtcSession, durationMs, signal) {
+      let liveMbps = 0;
+      const workerPromise = runSaturationInWorker(
+        'upload',
+        resolvedLoadBaseUrl,
+        durationMs,
+        config.streams,
+        signal,
+        (bytes, mbps) => {
+          liveMbps = mbps;
+          state.ulBytes = bytes;
+          state.ulMbps = mbps;
+        }
+      );
+
+      const probePromise = rtcSession
+        ? runUdp64TickPhase(rtcSession, 'upload', 3, durationMs, signal, (p) => setStepProgress('upload', p, `${Math.round(p)}%`), () => liveMbps)
+        : runHttpsFallbackPhase('upload', durationMs, signal, (p) => setStepProgress('upload', p, `${Math.round(p)}%`), () => liveMbps);
+
+      const [, workerRes] = await Promise.all([probePromise, workerPromise]);
+      state.ulBytes = workerRes.totalBytes;
+      state.ulMbps = workerRes.avgMbps;
+      state.ulBlocked = workerRes.blocked;
+    }
+
+    // ------------------------------------------------------------
+    // 7. Scenario Simulator (All 9 Official FACEIT NA Hubs Populated)
+    // ------------------------------------------------------------
+    async function runScenarioDemo(mode, signal) {
+      state.transportMode = 'demo';
+      state.profile = 'full';
+      resetSteps('full');
+
+      const scenarios = {
+        'demo-clean': {
+          hubId: 'chicago',
+          hubPings: { newyork: 32, chicago: 19, atlanta: 34, virginia: 29, dallas: 38, denver: 44, losangeles: 66, seattle: 69, sanjose: 72 },
+          idle: 19, jitter: 0.9, spikeProb: 0, spikeAmp: 0,
+          idleUpLoss: 0, idleDownLoss: 0, burst: 0,
+          dlDelta: 4, ulDelta: 5, dlLoss: 0, ulLoss: 0, dlMbps: 560, ulMbps: 120,
+        },
+        'demo-wifi': {
+          hubId: 'atlanta',
+          hubPings: { newyork: 36, chicago: 38, atlanta: 21, virginia: 29, dallas: 43, denver: 58, losangeles: 77, seattle: 84, sanjose: 86 },
+          idle: 21, jitter: 6.8, spikeProb: 0.13, spikeAmp: 62,
+          idleUpLoss: 1.3, idleDownLoss: 1.1, burst: 4,
+          dlDelta: 36, ulDelta: 48, dlLoss: 1.8, ulLoss: 2.3, dlMbps: 190, ulMbps: 32,
+        },
+        'demo-bloat': {
+          hubId: 'newyork',
+          hubPings: { newyork: 16, chicago: 33, atlanta: 38, virginia: 22, dallas: 51, denver: 61, losangeles: 78, seattle: 81, sanjose: 84 },
+          idle: 16, jitter: 1.1, spikeProb: 0.01, spikeAmp: 7,
+          idleUpLoss: 0, idleDownLoss: 0, burst: 0,
+          dlDelta: 29, ulDelta: 224, dlLoss: 0.1, ulLoss: 2.7, dlMbps: 440, ulMbps: 22,
+        },
+        'demo-upstream': {
+          hubId: 'virginia',
+          hubPings: { newyork: 21, chicago: 34, atlanta: 33, virginia: 15, dallas: 48, denver: 59, losangeles: 76, seattle: 80, sanjose: 83 },
+          idle: 15, jitter: 2.4, spikeProb: 0.04, spikeAmp: 22,
+          idleUpLoss: 3.9, idleDownLoss: 0.1, burst: 3,
+          dlDelta: 12, ulDelta: 34, dlLoss: 3.5, ulLoss: 5.2, dlMbps: 410, ulMbps: 18,
+        },
+        'demo-routing': {
+          hubId: 'dallas',
+          hubPings: { newyork: 34, chicago: 22, atlanta: 35, virginia: 31, dallas: 96, denver: 43, losangeles: 65, seattle: 68, sanjose: 71 },
+          idle: 96, jitter: 1.2, spikeProb: 0.01, spikeAmp: 5,
+          idleUpLoss: 0, idleDownLoss: 0, burst: 0,
+          dlDelta: 7, ulDelta: 9, dlLoss: 0, ulLoss: 0, dlMbps: 620, ulMbps: 590,
+        },
+      };
+
+      const sc = scenarios[mode] || scenarios['demo-clean'];
+      document.getElementById('hub-select').value = sc.hubId;
+      Object.entries(sc.hubPings).forEach(([id, p]) => {
+        hubStatusMap[id] = { online: true, pingMs: p, udpUrl: 'demo', simulated: true };
+      });
+      renderHubCards();
+      syncRouteHelperUi();
+
+      const chosen = FACEIT_HUBS.find((h) => h.id === sc.hubId) || FACEIT_HUBS[1];
+      state.targetHub = { ...chosen, isDirectHubTest: true, measuredLabel: chosen.city };
+
+      setStatus('Demo 1/4 — Connecting to sample FACEIT NA servers...', 'dot-slate');
+      setStepProgress('sweep', 60, '60%');
+      await sleep(450, signal);
+      setStepProgress('sweep', 100, '✓');
+
+      const simBucket = async (phaseKey, stepKey, ms, label, dot, deltaMs, upLossPct, downLossPct, targetMbps) => {
+        setStatus(label, dot);
+        const b = state.phases[phaseKey];
+        const pStart = performance.now();
+        const t0 = (pStart - state.startTime) / 1000;
+        state.phaseBounds[phaseKey] = { start: t0, end: t0 + ms / 1000 };
+
+        const totalTicks = Math.round((ms / 1000) * 64);
+        let tickIdx = 0;
+        const totalLossRate = (upLossPct + downLossPct) / 100;
+
+        while (!signal.aborted && performance.now() - pStart < ms) {
+          const el = performance.now() - pStart;
+          const frac = Math.min(1, el / ms);
+          setStepProgress(stepKey, frac * 100, `${Math.round(frac * 100)}%`);
+
+          for (let k = 0; k < 6 && tickIdx < totalTicks; k++) {
+            tickIdx++;
+            b.sentCount = tickIdx;
+            const ramp = phaseKey === 'idle' ? 0 : Math.min(1, frac * 3.5);
+            const dropped = Math.random() < totalLossRate;
+            const mbps = targetMbps > 0 ? targetMbps * (0.86 + 0.14 * ramp) + (Math.random() - 0.5) * targetMbps * 0.06 : 0;
+
+            if (phaseKey === 'download') state.dlMbps = mbps;
+            if (phaseKey === 'upload') state.ulMbps = mbps;
+
+            const tSec = (performance.now() - state.startTime) / 1000;
+
+            if (dropped) {
+              state.timeline.push({ tSec, phase: phaseKey, rtt: null, mbps, dropped: true, late: false });
+            } else {
+              b.recvCount++;
+              const spike = Math.random() < sc.spikeProb ? (0.4 + Math.random() * 0.6) * sc.spikeAmp : 0;
+              const loadNoise = deltaMs > 25 ? Math.random() * deltaMs * 0.28 : 0;
+              const rtt = Math.max(3, sc.idle + deltaMs * ramp + loadNoise + spike + (Math.random() - 0.5) * sc.jitter * 2);
+              b.rtts.push(rtt);
+              b.downJitterSamples.push(Math.abs((Math.random() - 0.5) * sc.jitter * 1.6));
+              if (spike > CS2_LATE_THRESHOLD_MS) b.spikeEventTimesSec.push(tSec);
+              if (tickIdx % 2 === 0 || spike > 15) {
+                state.timeline.push({
+                  tSec,
+                  phase: phaseKey,
+                  rtt,
+                  mbps,
+                  dropped: false,
+                  late: rtt > sc.idle + CS2_LATE_THRESHOLD_MS,
+                });
+              }
+            }
+          }
+
+          b.upLossPct = upLossPct;
+          b.downLossPct = downLossPct;
+          b.totalLossPct = Math.min(100, upLossPct + downLossPct);
+          b.maxBurstTicks = phaseKey === 'idle' ? sc.burst : (upLossPct + downLossPct > 1.5 ? Math.max(3, sc.burst) : sc.burst);
+          updateLiveKpis();
+          renderChart();
+          await sleep(80, signal);
+        }
+
+        state.phaseBounds[phaseKey].end = (performance.now() - state.startTime) / 1000;
+        if (!signal.aborted) setStepProgress(stepKey, 100, '✓');
+      };
+
+      await simBucket('idle', 'idle', 2000, `Demo 2/4 — Checking on Quiet Internet (${chosen.city})...`, 'dot-emerald', 0, sc.idleUpLoss, sc.idleDownLoss, 0);
+      await simBucket('download', 'download', 2200, 'Demo 3/4 — Checking While Downloading...', 'dot-cyan', sc.dlDelta, sc.dlLoss * 0.3, sc.dlLoss * 0.7, sc.dlMbps);
+      await simBucket('upload', 'upload', 2200, 'Demo 4/4 — Checking While Uploading...', 'dot-vermilion', sc.ulDelta, sc.ulLoss * 0.85, sc.ulLoss * 0.15, sc.ulMbps);
+    }
+
+    // ------------------------------------------------------------
+    // 8. Statistics, Verdict Engine & Admin Ticket Format
+    // ------------------------------------------------------------
+    function computePercentile(sorted, p) {
+      if (!sorted.length) return 0;
+      const idx = (sorted.length - 1) * p;
+      const lo = Math.floor(idx);
+      const hi = Math.ceil(idx);
+      return lo === hi ? sorted[lo] : sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+    }
+
+    function summarizePhaseBucket(bucket, baselineMedian) {
+      if (!bucket.rtts.length) return null;
+      const sorted = [...bucket.rtts].sort((a, b) => a - b);
+      const median = computePercentile(sorted, 0.5);
+      const p95 = computePercentile(sorted, 0.95);
+      const p99 = computePercentile(sorted, 0.99);
+      const max = sorted[sorted.length - 1];
+
+      let rttJitter = 0;
+      for (let i = 1; i < bucket.rtts.length; i++) {
+        rttJitter += Math.abs(bucket.rtts[i] - bucket.rtts[i - 1]);
+      }
+      rttJitter = bucket.rtts.length > 1 ? rttJitter / (bucket.rtts.length - 1) : 0;
+
+      const downJitter = bucket.downJitterSamples.length
+        ? bucket.downJitterSamples.reduce((a, b) => a + b, 0) / bucket.downJitterSamples.length
+        : rttJitter;
+      const jitter = bucket.serverUpJitterMs !== null
+        ? Math.max(downJitter, bucket.serverUpJitterMs)
+        : downJitter;
+
+      const ref = Number.isFinite(baselineMedian) ? baselineMedian : median;
+      const lateCount = bucket.rtts.filter((v) => v > ref + CS2_LATE_THRESHOLD_MS).length;
+      const latePct = (lateCount / bucket.rtts.length) * 100;
+
+      return {
+        sent: bucket.sentCount,
+        recv: bucket.recvCount,
+        median,
+        p95,
+        p99,
+        max,
+        jitter,
+        upLossPct: bucket.upLossPct,
+        downLossPct: bucket.downLossPct,
+        totalLossPct: bucket.totalLossPct,
+        latePct,
+        spikeEvents: bucket.spikeEventTimesSec.length,
+        maxBurstTicks: bucket.maxBurstTicks,
+      };
+    }
+
+    function fmtMbps(v) {
+      if (!Number.isFinite(v) || v <= 0) return '—';
+      return v >= 100 ? v.toFixed(0) : v.toFixed(1);
+    }
+
+    function updateLiveKpis() {
+      const idleS = summarizePhaseBucket(state.phases.idle, null);
+      const dlS = summarizePhaseBucket(state.phases.download, idleS ? idleS.median : null);
+      const ulS = summarizePhaseBucket(state.phases.upload, idleS ? idleS.median : null);
+      const hasUdpLoss = state.transportMode !== 'https-fallback';
+      const isPure60 = state.profile === 'stability60';
+
+      if (idleS) {
+        document.getElementById('kpi-ping').textContent = idleS.median.toFixed(0);
+        document.getElementById('kpi-ping-sub').textContent = `p95 ${idleS.p95.toFixed(0)} · p99 ${idleS.p99.toFixed(0)} ms`;
+
+        if (hasUdpLoss) {
+          document.getElementById('kpi-loss').textContent = idleS.totalLossPct.toFixed(1);
+          document.getElementById('kpi-loss-sub').textContent = `↑ ${idleS.upLossPct.toFixed(1)}% · ↓ ${idleS.downLossPct.toFixed(1)}%`;
+          document.getElementById('kpi-burst').textContent = String(idleS.maxBurstTicks);
+          document.getElementById('kpi-burst-sub').textContent = idleS.maxBurstTicks > 0
+            ? `~${Math.round(idleS.maxBurstTicks * TICK_INTERVAL_MS)} ms freeze`
+            : 'No consecutive drops';
+        } else {
+          document.getElementById('kpi-loss').textContent = 'N/A';
+          document.getElementById('kpi-loss-sub').textContent = 'Basic browser mode';
+          document.getElementById('kpi-burst').textContent = 'N/A';
+          document.getElementById('kpi-burst-sub').textContent = 'Basic browser mode';
+        }
+
+        document.getElementById('kpi-jitter').textContent = idleS.jitter.toFixed(1);
+        document.getElementById('kpi-jitter-sub').textContent = `Late (>+20ms): ${idleS.latePct.toFixed(1)}%`;
+      }
+
+      if (isPure60) {
+        document.getElementById('kpi-dl-bloat').textContent = 'Safe';
+        document.getElementById('kpi-dl-sub').textContent = 'Skipped (60s Check)';
+        document.getElementById('kpi-ul-bloat').textContent = 'Safe';
+        document.getElementById('kpi-ul-sub').textContent = 'Skipped (60s Check)';
+      } else {
+        if (idleS && dlS) {
+          const dDelta = Math.max(0, dlS.median - idleS.median);
+          document.getElementById('kpi-dl-bloat').textContent = state.dlBlocked ? 'Blocked' : `+${dDelta.toFixed(0)}`;
+          const lossStr = hasUdpLoss ? `Loss ${dlS.totalLossPct.toFixed(1)}% · ` : '';
+          document.getElementById('kpi-dl-sub').textContent = `${lossStr}${fmtMbps(state.dlMbps)} Mbps`;
+        }
+        if (idleS && ulS) {
+          const uDelta = Math.max(0, ulS.median - idleS.median);
+          document.getElementById('kpi-ul-bloat').textContent = state.ulBlocked ? 'Blocked' : `+${uDelta.toFixed(0)}`;
+          const lossStr = hasUdpLoss ? `Loss ${ulS.totalLossPct.toFixed(1)}% · ` : '';
+          document.getElementById('kpi-ul-sub').textContent = `${lossStr}${fmtMbps(state.ulMbps)} Mbps`;
+        }
+      }
+
+      if (idleS) {
+        const scLoss = document.getElementById('sc-loss');
+        const scJitter = document.getElementById('sc-jitter');
+        const scBloat = document.getElementById('sc-bloat');
+        const scPing = document.getElementById('sc-ping');
+
+        if (scLoss) {
+          if (hasUdpLoss) {
+            const badLoss = idleS.totalLossPct >= 0.5;
+            scLoss.textContent = `↑${idleS.upLossPct.toFixed(1)}% / ↓${idleS.downLossPct.toFixed(1)}%`;
+            scLoss.className = `check-val font-mono tabular ${badLoss ? 'text-rose' : 'text-emerald'}`;
+          } else {
+            scLoss.textContent = 'N/A (Basic Mode)';
+            scLoss.className = 'check-val font-mono tabular text-muted';
+          }
+        }
+
+        if (scJitter) {
+          const jitterWarn = idleS.latePct >= 1.8 || idleS.jitter >= 4.2;
+          scJitter.textContent = `${idleS.jitter.toFixed(1)}ms jitter · ${idleS.latePct.toFixed(1)}% late`;
+          scJitter.className = `check-val font-mono tabular ${jitterWarn ? 'text-amber' : 'text-emerald'}`;
+        }
+
+        if (scBloat) {
+          if (isPure60) {
+            scBloat.textContent = 'Skipped (60s Check)';
+            scBloat.className = 'check-val font-mono tabular text-muted';
+          } else if (dlS || ulS) {
+            const dVal = dlS ? Math.max(0, dlS.median - idleS.median) : null;
+            const uVal = ulS ? Math.max(0, ulS.median - idleS.median) : null;
+            const dlTxt = state.dlBlocked ? 'Blocked' : (dVal !== null ? `+${dVal.toFixed(0)}ms` : '…');
+            const ulTxt = state.ulBlocked ? 'Blocked' : (uVal !== null ? `+${uVal.toFixed(0)}ms` : '…');
+            const liveWorst = Math.max(dVal || 0, uVal || 0);
+            const bloatCls = liveWorst < 30 ? 'text-emerald' : liveWorst < 80 ? 'text-amber' : 'text-rose';
+            scBloat.textContent = `DL ${dlTxt} · UL ${ulTxt}`;
+            scBloat.className = `check-val font-mono tabular ${bloatCls}`;
+          }
+        }
+
+        if (scPing) {
+          const pingCls = idleS.median < 55 ? 'text-emerald' : idleS.median < 80 ? 'text-amber' : 'text-rose';
+          const ep = state.targetHub ? (state.targetHub.isDirectHubTest ? state.targetHub.city : state.targetHub.measuredLabel) : 'Chicago';
+          scPing.textContent = `${idleS.median.toFixed(0)} ms (${ep})`;
+          scPing.className = `check-val font-mono tabular ${pingCls}`;
+        }
+      }
+
+      renderPhaseTable(idleS, dlS, ulS, hasUdpLoss, isPure60);
+    }
+
+    function renderPhaseTable(idleS, dlS, ulS, hasUdpLoss, isPure60) {
+      const row = (name, cls, s, skipped) => {
+        if (skipped) {
+          return `<tr><td class="${cls}">${name}</td><td colspan="7" class="text-right text-muted">Skipped in 60s Safe Mid-Match Check</td></tr>`;
+        }
+        if (!s) {
+          return `<tr><td class="${cls}">${name}</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td></tr>`;
+        }
+        return `
+          <tr>
+            <td class="${cls}">${name}</td>
+            <td class="text-right text-white" style="font-weight:600">${s.median.toFixed(1)} ms</td>
+            <td class="text-right">${s.p99.toFixed(1)} ms</td>
+            <td class="text-right">${s.jitter.toFixed(1)} ms</td>
+            <td class="text-right ${s.upLossPct >= 0.5 ? 'text-rose' : ''}">${hasUdpLoss ? s.upLossPct.toFixed(1) + '%' : 'N/A'}</td>
+            <td class="text-right ${s.downLossPct >= 0.5 ? 'text-rose' : ''}">${hasUdpLoss ? s.downLossPct.toFixed(1) + '%' : 'N/A'}</td>
+            <td class="text-right ${s.latePct >= 1.5 ? 'text-amber' : ''}">${s.latePct.toFixed(1)}%</td>
+            <td class="text-right">${hasUdpLoss ? s.maxBurstTicks + 't' : 'N/A'}</td>
+          </tr>
+        `;
+      };
+
+      const idleLabel = isPure60 ? '60s Wi-Fi Spike Check' : 'Quiet Internet';
+      document.getElementById('phase-tbody').innerHTML =
+        row(idleLabel, 'text-emerald', idleS, false) +
+        row('While Downloading', 'text-cyan', dlS, isPure60) +
+        row('While Uploading', 'text-vermilion', ulS, isPure60);
+    }
+
+    function computeConnectionGrade(summary, diag) {
+      const { idle, dl, ul, worstDelta, hasUdpLoss, profile } = summary;
+      const isPure60 = profile === 'stability60';
+      const loadedMaxLoss = isPure60 ? 0 : Math.max(dl ? dl.totalLossPct : 0, ul ? ul.totalLossPct : 0);
+      const peakLoss = hasUdpLoss ? Math.max(idle.totalLossPct, loadedMaxLoss) : 0;
+
+      if (diag.tone === 'bad') {
+        if (peakLoss >= 3.0 || idle.maxBurstTicks >= 5 || worstDelta >= 400) {
+          return { letter: 'F', cls: 'grade-f', fg: '#FB7185', bg: 'rgba(244,63,94,0.16)', border: 'rgba(251,113,133,0.55)' };
+        }
+        return { letter: 'D', cls: 'grade-d', fg: '#FB923C', bg: 'rgba(249,115,22,0.16)', border: 'rgba(251,146,60,0.55)' };
+      }
+
+      if (diag.tone === 'warn') {
+        if (worstDelta >= 200) {
+          return { letter: 'D', cls: 'grade-d', fg: '#FB923C', bg: 'rgba(249,115,22,0.16)', border: 'rgba(251,146,60,0.55)' };
+        }
+        if (worstDelta >= 60 || idle.median >= 75 || idle.latePct >= 4.0) {
+          return { letter: 'C', cls: 'grade-c', fg: '#FBBF24', bg: 'rgba(245,158,11,0.16)', border: 'rgba(251,191,36,0.55)' };
+        }
+        return { letter: 'B', cls: 'grade-b', fg: '#BEF264', bg: 'rgba(132,204,22,0.16)', border: 'rgba(163,230,53,0.55)' };
+      }
+
+      if ((isPure60 || worstDelta < 5) && idle.jitter < 2.0 && (!hasUdpLoss || peakLoss === 0)) {
+        return { letter: 'A+', cls: 'grade-aplus', fg: '#34D399', bg: 'rgba(16,185,129,0.16)', border: 'rgba(52,211,153,0.55)' };
+      }
+      if (isPure60 || worstDelta < 30) {
+        return { letter: 'A', cls: 'grade-a', fg: '#4ADE80', bg: 'rgba(34,197,94,0.16)', border: 'rgba(74,222,128,0.55)' };
+      }
+      return { letter: 'B', cls: 'grade-b', fg: '#BEF264', bg: 'rgba(132,204,22,0.16)', border: 'rgba(163,230,53,0.55)' };
+    }
+
+    function evaluateSinglePlayerDiagnosis(summary) {
+      const { idle, dl, ul, dlDelta, ulDelta, worstDelta, dlMbps, ulMbps, dlBlocked, ulBlocked, hubName, measuredLabel, isDirectHubTest, hubLgIp, bestOtherHub, hasUdpLoss, udpBlocked, profile } = summary;
+      const targetName = isDirectHubTest ? hubName : (measuredLabel || hubName);
+      const capDl = Math.max(10, Math.round(dlMbps * 0.9));
+      const capUl = Math.max(5, Math.round(ulMbps * 0.9));
+      const isPure60 = profile === 'stability60';
+
+      if (hasUdpLoss && idle.upLossPct >= 0.6 && idle.upLossPct >= idle.downLossPct * 1.5) {
+        return {
+          tone: 'bad',
+          shortLabel: 'UPLOAD PACKET LOSS',
+          statusPill: 'LAG CAUSE FOUND',
+          culpritLayer: 'HOME MODEM / ISP UPLOAD LINE',
+          headline: `Upload Packet Loss (${idle.upLossPct.toFixed(1)}% Up)`,
+          prose: `<strong>${idle.upLossPct.toFixed(1)}% of your outgoing CS2 packets dropped</strong> on quiet internet (vs. ${idle.downLossPct.toFixed(1)}% down), causing unregistered shots and snap-backs.`,
+          fixes: [
+            `<strong>Action:</strong> Test wired Ethernet first—if upload loss stays, check modem coax splitters (<code class="font-mono text-white">192.168.100.1</code>) or report <strong>${idle.upLossPct.toFixed(1)}% upload packet loss</strong> to your ISP.`,
+          ],
+        };
+      }
+
+      if (idle.lossPct < 0.5 && idle.jitter < 3.5 && idle.spikeEvents >= 1 && idle.max >= idle.median + 45 && (isPure60 || idle.p99 >= idle.median + 28)) {
+        return {
+          tone: 'warn',
+          shortLabel: 'PERIODIC WI-FI SPIKE',
+          statusPill: 'LAG SPIKES FOUND',
+          culpritLayer: 'WI-FI BACKGROUND SCAN',
+          headline: `Wi-Fi Ping Spikes (${idle.max.toFixed(0)} ms vs. ${idle.median.toFixed(0)} ms)`,
+          prose: `Ping stayed flat at ${idle.median.toFixed(0)} ms except for <strong>${idle.spikeEvents} sudden spike${idle.spikeEvents > 1 ? 's' : ''} up to ${idle.max.toFixed(0)} ms</strong>—the classic Windows Wi-Fi background scan signature.`,
+          fixes: [
+            `<strong>Action:</strong> Plug in Ethernet to confirm, or set Device Manager → Wi-Fi Adapter → <em>Roaming Aggressiveness</em> to <em>Lowest</em> on a 5/6 GHz band.`,
+          ],
+        };
+      }
+
+      if ((hasUdpLoss && (idle.totalLossPct >= 0.5 || idle.maxBurstTicks >= 3) && (idle.jitter >= 3.2 || idle.latePct >= 1.8)) ||
+          (!hasUdpLoss && (idle.jitter >= 7.0 || idle.latePct >= 5.0))) {
+        const lossDetail = hasUdpLoss
+          ? `dropped <strong>${idle.totalLossPct.toFixed(1)}%</strong> of packets (up to <strong>${idle.maxBurstTicks} in a row</strong>) and `
+          : '';
+        return {
+          tone: 'bad',
+          shortLabel: 'UNSTABLE HOME CONNECTION',
+          statusPill: 'LAG CAUSE FOUND',
+          culpritLayer: 'HOME WI-FI / LOCAL NETWORK',
+          headline: `Unstable Home Connection`,
+          prose: `Even on quiet internet, your line ${lossDetail}delivered <strong>${idle.latePct.toFixed(1)}% of ticks late</strong> (${idle.jitter.toFixed(1)} ms jitter)—usually Wi-Fi interference or motherboard network-booster software.`,
+          fixes: [
+            `<strong>Action:</strong> Switch to wired Ethernet and uninstall gaming network boosters (<em>Killer Control Center, ASUS GameFirst, MSI LAN Manager</em>), then re-test.`,
+          ],
+        };
+      }
+
+      if (hasUdpLoss && idle.totalLossPct >= 0.5) {
+        return {
+          tone: 'bad',
+          shortLabel: 'ROUTE PACKET LOSS',
+          statusPill: 'LAG CAUSE FOUND',
+          culpritLayer: 'ISP LINE OR REGIONAL ROUTE',
+          headline: `Route Packet Loss to ${targetName} (${idle.totalLossPct.toFixed(1)}%)`,
+          prose: `Timing is steady (${idle.jitter.toFixed(1)} ms jitter), but <strong>${idle.totalLossPct.toFixed(1)}% of packets still dropped</strong> (↑ ${idle.upLossPct.toFixed(1)}% / ↓ ${idle.downLossPct.toFixed(1)}%), causing teleporting models.`,
+          fixes: [
+            `<strong>Action:</strong> Open <button type="button" class="inline-link-btn" onclick="openTechDetails('tech-route-section')">Technical Details</button>, run the <em>~25s Windows Trace</em> for ${hubName}, and attach it with <em>Copy for FACEIT Support</em>.`,
+          ],
+        };
+      }
+
+      if (idle.latePct >= 2.0 || idle.jitter >= 4.5 || (idle.p99 - idle.median >= 26)) {
+        return {
+          tone: 'warn',
+          shortLabel: 'PING JITTER / STUTTER',
+          statusPill: 'JITTER DETECTED',
+          culpritLayer: 'WI-FI OR LOCAL LINE SPIKES',
+          headline: `Ping Jitter (${idle.latePct.toFixed(1)}% Late Ticks)`,
+          prose: `Packet loss is ~0%, but ping jumps from <strong>${idle.median.toFixed(0)} ms to ${idle.p99.toFixed(0)} ms p99</strong>, starving CS2's tick buffer and triggering rubberbanding.`,
+          fixes: [
+            `<strong>Action:</strong> Switch to wired Ethernet; if already wired, test off-peak vs. 8–10 PM and temporarily set CS2 <em>Buffering to smooth over packet loss</em> to <em>1 tick</em>.`,
+          ],
+        };
+      }
+
+      if (!isPure60) {
+        const loadedMaxLoss = Math.max(dl ? dl.totalLossPct : 0, ul ? ul.totalLossPct : 0);
+        if (worstDelta >= 45 || (hasUdpLoss && loadedMaxLoss >= 1.2)) {
+          const isUploadWorse = ulDelta >= dlDelta;
+          const dirLabel = ulDelta >= 45 && dlDelta >= 45 ? 'Downloading & Uploading' : (isUploadWorse ? 'Uploading' : 'Downloading');
+          const lossOnlyTrigger = worstDelta < 45 && hasUdpLoss && loadedMaxLoss >= 1.2;
+          const lossClause = hasUdpLoss && loadedMaxLoss >= 0.5
+            ? ` and drops <strong>${loadedMaxLoss.toFixed(1)}%</strong> of packets`
+            : '';
+          return {
+            tone: worstDelta >= 120 || loadedMaxLoss >= 2.0 ? 'bad' : 'warn',
+            shortLabel: lossOnlyTrigger ? `PACKET LOSS WHILE ${dirLabel.toUpperCase()}` : `ROUTER BUFFERBLOAT`,
+            statusPill: lossOnlyTrigger ? 'DROPS UNDER TRAFFIC' : 'HOME ROUTER LAG',
+            culpritLayer: 'HOME ROUTER / HOUSEHOLD TRAFFIC',
+            headline: lossOnlyTrigger
+              ? `Packet Loss While ${dirLabel} (${loadedMaxLoss.toFixed(1)}%)`
+              : `Router Bufferbloat (+${worstDelta.toFixed(0)} ms While ${dirLabel})`,
+            prose: `Quiet ping is clean (<strong>${idle.median.toFixed(0)} ms</strong>), but ${dirLabel.toLowerCase()} spikes ping by <strong>+${worstDelta.toFixed(0)} ms</strong>${lossClause}—Discord streams, backups, or downloads will immediately lag CS2.`,
+            fixes: [
+              `<strong>Action:</strong> Enable router QoS / SQM capped at <strong>${capDl} Mbps down / ${capUl} Mbps up</strong> (~90% of ${fmtMbps(dlMbps)}/${fmtMbps(ulMbps)} Mbps) and pause background uploads while playing.`,
+            ],
+          };
+        }
+      }
+
+      if (idle.median >= 75 || (isDirectHubTest && bestOtherHub && idle.median >= bestOtherHub.pingMs + 38)) {
+        const betterNote = isDirectHubTest && bestOtherHub
+          ? ` (vs. <strong>${Math.round(bestOtherHub.pingMs)} ms</strong> to ${bestOtherHub.city})`
+          : '';
+        return {
+          tone: 'warn',
+          shortLabel: isDirectHubTest ? `HIGH PING TO ${hubName.toUpperCase()}` : 'HIGH BASELINE PING',
+          statusPill: isDirectHubTest ? 'ISP ROUTING DETOUR' : 'HIGH BASELINE PING',
+          culpritLayer: isDirectHubTest ? `ISP ROUTE TO ${hubName.toUpperCase()}` : `ISP ROUTE / DISTANCE TO ${targetName.toUpperCase()}`,
+          headline: `ISP Routing Detour (${idle.median.toFixed(0)} ms to ${targetName})`,
+          prose: `Your home network is clean (0% loss, ${idle.jitter.toFixed(1)} ms jitter), but ping to ${targetName} sits high at <strong>${idle.median.toFixed(0)} ms</strong>${betterNote}.`,
+          fixes: [
+            `<strong>Action:</strong> Open <button type="button" class="inline-link-btn" onclick="openTechDetails('tech-route-section')">Technical Details</button>, copy the <em>~25s Windows Trace</em> for ${hubName}, and attach it to a FACEIT Support ticket.`,
+          ],
+        };
+      }
+
+      let actionHtml = `<strong>Action:</strong> If lag only hits on one server city, open <button type="button" class="inline-link-btn" onclick="openTechDetails('tech-route-section')">Technical Details</button> for the <em>~25s Windows Trace</em>; otherwise enable CS2 <em>Telemetry</em> to rule out PC frame stutters.`;
+      if (selectedSymptom === 'rubberband' || selectedSymptom === 'hitreg') {
+        actionHtml = `<strong>Action:</strong> Network tested clean—turn on CS2 <em>Settings → Game → Telemetry</em> to check for PC <strong>Frame Time ms</strong> spikes, or run the <em>60s Wi-Fi Spike Check</em> under <em>Test Options ▾</em>.`;
+      } else if (selectedSymptom === 'highping') {
+        actionHtml = `<strong>Action:</strong> Home connection is clean—open <button type="button" class="inline-link-btn" onclick="openTechDetails('tech-route-section')">Technical Details</button>, pick your match city, and copy the <em>~25s Windows Trace</em>.`;
+      }
+
+      const udpNote = udpBlocked ? ` <em>(Basic browser mode used because UDP was blocked.)</em>` : '';
+      const dlSummaryTxt = dlBlocked ? 'Blocked' : `+${dlDelta.toFixed(0)} ms`;
+      const ulSummaryTxt = ulBlocked ? 'Blocked' : `+${ulDelta.toFixed(0)} ms`;
+      const lossPrefix = hasUdpLoss ? '0% packet loss,' : '';
+
+      return {
+        tone: 'good',
+        shortLabel: 'READY FOR FACEIT',
+        statusPill: 'PASSED',
+        culpritLayer: 'NO ACTIVE NETWORK PROBLEM',
+        headline: `Ready for FACEIT (${idle.median.toFixed(0)} ms to ${targetName})`,
+        prose: `${lossPrefix} <strong>${idle.jitter.toFixed(1)} ms</strong> jitter${isPure60 ? ' across a full 60s check' : `, and low load delta (DL ${dlSummaryTxt} / UL ${ulSummaryTxt})`}.${udpNote}`,
+        fixes: [actionHtml],
+      };
+    }
+
+    function finalizeDiagnostic(mode) {
+      const idle = summarizePhaseBucket(state.phases.idle, null);
+      if (!idle) {
+        setStatus('Could not collect network samples — check your internet connection.', 'dot-rose');
+        return;
+      }
+      const isPure60 = state.profile === 'stability60';
+      const dl = isPure60 ? null : summarizePhaseBucket(state.phases.download, idle.median);
+      const ul = isPure60 ? null : summarizePhaseBucket(state.phases.upload, idle.median);
+
+      const dlDelta = (!isPure60 && !state.dlBlocked && dl) ? Math.max(0, dl.median - idle.median) : 0;
+      const ulDelta = (!isPure60 && !state.ulBlocked && ul) ? Math.max(0, ul.median - idle.median) : 0;
+      const worstDelta = Math.max(dlDelta, ulDelta);
+      const hasUdpLoss = state.transportMode !== 'https-fallback';
+
+      const hubObj = state.targetHub || getCurrentlySelectedHubObj();
+      const hubName = hubObj.city;
+
+      let bestOtherHub = null;
+      FACEIT_HUBS.forEach((h) => {
+        const st = hubStatusMap[h.id];
+        if (st && st.online && Number.isFinite(st.pingMs) && h.id !== hubObj.id) {
+          if (!bestOtherHub || st.pingMs < bestOtherHub.pingMs) {
+            bestOtherHub = { city: h.city, short: h.short, pingMs: st.pingMs };
+          }
+        }
+      });
+
+      const summary = {
+        ts: Date.now(),
+        mode,
+        profile: state.profile,
+        transportMode: state.transportMode,
+        rxSnapshotBytes: state.rxSnapshotBytes,
+        udpBlocked: state.udpHandshakeFailed || false,
+        hasUdpLoss,
+        hubName,
+        measuredLabel: hubObj.measuredLabel || hubName,
+        isDirectHubTest: Boolean(hubObj.isDirectHubTest),
+        hubLgIp: hubObj.lgIp || '185.93.1.65',
+        idle: { ...idle, lossPct: idle.totalLossPct },
+        dl,
+        ul,
+        dlDelta,
+        ulDelta,
+        worstDelta,
+        dlMbps: state.dlMbps,
+        ulMbps: state.ulMbps,
+        dlBlocked: state.dlBlocked,
+        ulBlocked: state.ulBlocked,
+        bestOtherHub,
+      };
+
+      lastCompletedSummary = summary;
+      updateLiveKpis();
+      renderVerdictAndTicket(summary);
+      renderChart();
+
+      saveDiagHistory({
+        ts: summary.ts,
+        mode,
+        verdict: lastCompletedSummary.lastVerdictLabel || 'TESTED',
+        tone: lastCompletedSummary.lastVerdictTone || 'good',
+        ping: Number(idle.median.toFixed(1)),
+        loss: hasUdpLoss ? Number(idle.totalLossPct.toFixed(1)) : null,
+        bloat: isPure60 ? null : Number(worstDelta.toFixed(0)),
+      });
+    }
+
+    function renderVerdictAndTicket(summary) {
+      const diag = evaluateSinglePlayerDiagnosis(summary);
+      const grade = computeConnectionGrade(summary, diag);
+      summary.lastVerdictLabel = `${grade.letter} · ${diag.shortLabel}`;
+      summary.lastVerdictTone = diag.tone;
+      const isPure60 = summary.profile === 'stability60';
+
+      const gradeBadge = document.getElementById('grade-badge');
+      const gradeLetter = document.getElementById('grade-letter');
+      if (gradeBadge) gradeBadge.className = `grade-badge ${grade.cls}`;
+      if (gradeLetter) gradeLetter.textContent = grade.letter;
+
+      const panel = document.getElementById('verdict-panel');
+      panel.classList.remove('hidden', 'tone-good', 'tone-warn', 'tone-bad');
+      panel.classList.add(`tone-${diag.tone}`);
+
+      const glow = document.getElementById('hero-glow');
+      if (glow) {
+        glow.style.background = diag.tone === 'good'
+          ? 'rgba(52, 211, 153, 0.16)'
+          : diag.tone === 'warn'
+            ? 'rgba(251, 191, 36, 0.16)'
+            : 'rgba(255, 85, 0, 0.20)';
+      }
+
+      const pillCls = diag.tone === 'good' ? 'v-pill-good' : diag.tone === 'warn' ? 'v-pill-warn' : 'v-pill-bad';
+      const uiTransportLabel = summary.transportMode === 'udp'
+        ? 'LIVE CS2 TEST'
+        : summary.transportMode === 'demo'
+          ? 'DEMO PREVIEW'
+          : 'BASIC BROWSER MODE';
+      const ticketTransportLabel = summary.transportMode === 'udp'
+        ? `64-TICK UDP (64B↑/${summary.rxSnapshotBytes}B↓)`
+        : summary.transportMode === 'demo'
+          ? 'SCENARIO DEMO (64B↑/512B↓)'
+          : 'HTTPS EDGE FALLBACK';
+
+      document.getElementById('verdict-badges').innerHTML = `
+        <span class="v-pill ${pillCls}">${diag.statusPill}</span>
+        <span class="v-pill v-pill-neutral">LIKELY CAUSE: ${diag.culpritLayer}</span>
+        <span id="transport-pill" class="v-pill v-pill-cyan">${uiTransportLabel}</span>
+      `;
+
+      document.getElementById('verdict-headline').innerHTML = diag.headline;
+      document.getElementById('verdict-prose').innerHTML = diag.prose;
+
+      document.getElementById('fix-list').innerHTML = diag.fixes.map((f) => `
+        <div class="fix-item">
+          <span class="fix-num font-mono">→</span>
+          <div>${f}</div>
+        </div>
+      `).join('');
+
+      const scLoss = document.getElementById('sc-loss');
+      if (summary.hasUdpLoss) {
+        const badLoss = summary.idle.totalLossPct >= 0.5;
+        scLoss.textContent = `↑${summary.idle.upLossPct.toFixed(1)}% / ↓${summary.idle.downLossPct.toFixed(1)}%`;
+        scLoss.className = `check-val font-mono tabular ${badLoss ? 'text-rose' : 'text-emerald'}`;
+      } else {
+        scLoss.textContent = 'N/A (Basic Mode)';
+        scLoss.className = 'check-val font-mono tabular text-muted';
+      }
+
+      const scJitter = document.getElementById('sc-jitter');
+      const jitterWarn = summary.idle.latePct >= 1.8 || summary.idle.jitter >= 4.2 || summary.idle.spikeEvents >= 2;
+      scJitter.textContent = `${summary.idle.jitter.toFixed(1)}ms jitter · ${summary.idle.latePct.toFixed(1)}% late`;
+      scJitter.className = `check-val font-mono tabular ${jitterWarn ? 'text-amber' : 'text-emerald'}`;
+
+      const scBloat = document.getElementById('sc-bloat');
+      if (isPure60) {
+        scBloat.textContent = 'Skipped (60s Check)';
+        scBloat.className = 'check-val font-mono tabular text-muted';
+      } else {
+        const dlTxt = summary.dlBlocked ? 'Blocked' : `+${summary.dlDelta.toFixed(0)}ms`;
+        const ulTxt = summary.ulBlocked ? 'Blocked' : `+${summary.ulDelta.toFixed(0)}ms`;
+        const bloatCls = (summary.dlBlocked && summary.ulBlocked) ? 'text-muted' : (summary.worstDelta < 30 ? 'text-emerald' : summary.worstDelta < 80 ? 'text-amber' : 'text-rose');
+        scBloat.textContent = `DL ${dlTxt} · UL ${ulTxt}`;
+        scBloat.className = `check-val font-mono tabular ${bloatCls}`;
+      }
+
+      const scPing = document.getElementById('sc-ping');
+      const pingCls = summary.idle.median < 55 ? 'text-emerald' : summary.idle.median < 80 ? 'text-amber' : 'text-rose';
+      const pingEndpointLabel = summary.isDirectHubTest ? summary.hubName : summary.measuredLabel;
+      scPing.textContent = `${summary.idle.median.toFixed(0)} ms (${pingEndpointLabel})`;
+      scPing.className = `check-val font-mono tabular ${pingCls}`;
+
+      const symptomNames = {
+        testing: 'General Check',
+        rubberband: 'Rubberbanding / Stuttering',
+        highping: 'High Steady Ping',
+        hitreg: 'Delayed Shots / Hitreg',
+      };
+
+      const hubSweepParts = FACEIT_HUBS
+        .filter((h) => hubStatusMap[h.id] && hubStatusMap[h.id].online && Number.isFinite(hubStatusMap[h.id].pingMs))
+        .map((h) => `${h.short} ${Math.round(hubStatusMap[h.id].pingMs)}ms`);
+
+      const idleLossTxt = summary.hasUdpLoss
+        ? `Loss: ${summary.idle.upLossPct.toFixed(1)}% Up / ${summary.idle.downLossPct.toFixed(1)}% Down (Max Burst: ${summary.idle.maxBurstTicks} ticks)`
+        : 'Loss: N/A (HTTPS Fallback)';
+      const dlBloatStr = summary.dlBlocked ? 'Blocked' : `+${summary.dlDelta.toFixed(1)} ms bloat`;
+      const ulBloatStr = summary.ulBlocked ? 'Blocked' : `+${summary.ulDelta.toFixed(1)} ms bloat`;
+      const dlLine = isPure60
+        ? `Bandwidth Stress: Skipped (60s Pure Stability Mode · ${summary.idle.sent} samples)`
+        : `Download Stress (${fmtMbps(summary.dlMbps)} Mbps): ${dlBloatStr}${summary.hasUdpLoss && summary.dl ? ' | Loaded Loss: ' + summary.dl.totalLossPct.toFixed(1) + '%' : ''}\nUpload Stress (${fmtMbps(summary.ulMbps)} Mbps): ${ulBloatStr}${summary.hasUdpLoss && summary.ul ? ' | Loaded Loss: ' + summary.ul.totalLossPct.toFixed(1) + '%' : ''}`;
+      const endpointLine = summary.isDirectHubTest
+        ? `Target Hub: ${summary.hubName} (AS60068 Ref ${summary.hubLgIp}) · ${ticketTransportLabel}`
+        : `Reported Match Hub: ${summary.hubName} (AS60068 Ref ${summary.hubLgIp})\nMeasured Endpoint: ${summary.measuredLabel} · ${ticketTransportLabel}`;
+      const idleLabel = summary.hasUdpLoss ? 'Unloaded 64-Tick' : 'Unloaded HTTPS Edge (~7Hz)';
+      const plainHeadline = diag.headline.replace(/&amp;/g, '&');
+
+      const ispLine = formatIspLabel();
+      lastTicketReport = [
+        `=== FACEIT NA SINGLE-PLAYER CONNECTION DIAGNOSTIC ===`,
+        `Verdict: Grade ${grade.letter} · ${diag.shortLabel} — ${plainHeadline}`,
+        `Culprit Layer: ${diag.culpritLayer}`,
+        ispLine ? `Player ISP / ASN: ${ispLine}${detectedLocation ? ' · ' + detectedLocation : ''}` : null,
+        `Player Symptom: ${symptomNames[selectedSymptom] || 'General Check'}`,
+        endpointLine,
+        `${idleLabel}: ${summary.idle.median.toFixed(1)} ms med | ${summary.idle.p99.toFixed(1)} ms p99 | ${summary.idle.max.toFixed(1)} ms max | ${summary.idle.jitter.toFixed(1)} ms jitter | Late(>20ms): ${summary.idle.latePct.toFixed(1)}% | ${idleLossTxt}`,
+        dlLine,
+        hubSweepParts.length ? `NA Hub Sweep: ${hubSweepParts.join(' | ')}` : null,
+        `Client Meta: ${detectedIpVersion}${detectedColo ? ' · Edge PoP ' + detectedColo : ''} · ${new Date(summary.ts).toISOString()}`,
+      ].filter(Boolean).join('\n');
+
+      document.getElementById('ticket-pre').textContent = lastTicketReport;
+      document.getElementById('verdict-actions').classList.remove('hidden');
+
+      setStatus(`Check Complete — Grade ${grade.letter} · ${diag.shortLabel} (${pingEndpointLabel} ${summary.idle.median.toFixed(0)} ms)`, diag.tone === 'good' ? 'dot-emerald' : diag.tone === 'warn' ? 'dot-amber' : 'dot-vermilion');
+    }
+
+    // ------------------------------------------------------------
+    // 9. Shareable PNG Card Renderer
+    // ------------------------------------------------------------
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function copyCardPng() {
+      if (!lastCompletedSummary) return;
+      const s = lastCompletedSummary;
+      const diag = evaluateSinglePlayerDiagnosis(s);
+      const grade = computeConnectionGrade(s, diag);
+      const isPure60 = s.profile === 'stability60';
+      const plainHeadline = diag.headline.replace(/&amp;/g, '&');
+
+      const W = 1200, H = 675;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const accent = diag.tone === 'good' ? '#34D399' : diag.tone === 'warn' ? '#FBBF24' : '#FF5500';
+
+      ctx.fillStyle = '#0C0C10';
+      ctx.fillRect(0, 0, W, H);
+
+      const glow = ctx.createRadialGradient(W * 0.5, 40, 20, W * 0.5, 40, 480);
+      glow.addColorStop(0, diag.tone === 'good' ? 'rgba(52,211,153,0.20)' : diag.tone === 'warn' ? 'rgba(251,191,36,0.20)' : 'rgba(255,85,0,0.24)');
+      glow.addColorStop(1, 'rgba(12,12,16,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      drawRoundRect(ctx, 28, 28, W - 56, H - 56, 26);
+      ctx.fillStyle = 'rgba(21, 22, 29, 0.95)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const padX = 62;
+      ctx.fillStyle = '#FF5500';
+      ctx.beginPath();
+      ctx.arc(padX + 6, 74, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '700 15px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#94A3B8';
+      ctx.textAlign = 'left';
+      ctx.fillText('FACEIT NA CONNECTION DOCTOR  ·  CS2 CONNECTION CHECK', padX + 20, 79);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#CBD5E1';
+      const pngTarget = s.isDirectHubTest ? s.hubName : s.measuredLabel;
+      const asnPrefix = detectedAsn ? `AS${detectedAsn}  ·  ` : '';
+      ctx.fillText(`${asnPrefix}${pngTarget}  ·  jonnyhwang.com/faceit`, W - padX, 79);
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 14px "JetBrains Mono", monospace';
+      ctx.fillStyle = accent;
+      ctx.fillText(`${diag.statusPill}  ·  LIKELY CAUSE: ${diag.culpritLayer}`, padX, 122);
+
+      ctx.font = '700 31px "Space Grotesk", Inter, sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(plainHeadline, padX, 164, W - padX * 2 - 125);
+
+      const gx = W - padX - 96;
+      const gy = 102;
+      drawRoundRect(ctx, gx, gy, 96, 84, 18);
+      ctx.fillStyle = grade.bg;
+      ctx.fill();
+      ctx.strokeStyle = grade.border;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.font = '800 38px "Space Grotesk", Inter, sans-serif';
+      ctx.fillStyle = grade.fg;
+      ctx.fillText(grade.letter, gx + 48, gy + 46);
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillText('GRADE', gx + 48, gy + 71);
+      ctx.textAlign = 'left';
+
+      const cards = [
+        { k: 'QUIET PING', v: `${s.idle.median.toFixed(0)} ms`, sub: `p99 ${s.idle.p99.toFixed(0)} ms`, c: '#FFFFFF' },
+        { k: 'PACKET LOSS', v: s.hasUdpLoss ? `${s.idle.totalLossPct.toFixed(1)}%` : 'N/A', sub: s.hasUdpLoss ? `↑${s.idle.upLossPct.toFixed(1)}% · ↓${s.idle.downLossPct.toFixed(1)}%` : 'Basic Mode', c: s.idle.totalLossPct >= 0.5 ? '#FB7185' : '#34D399' },
+        { k: 'JITTER', v: `${s.idle.jitter.toFixed(1)} ms`, sub: `${s.idle.latePct.toFixed(1)}% late ticks`, c: '#F8FAFC' },
+        { k: 'DOWNLOADING', v: isPure60 ? 'Safe' : (s.dlBlocked ? 'Blocked' : `+${s.dlDelta.toFixed(0)} ms`), sub: isPure60 ? '60s Check' : `${fmtMbps(s.dlMbps)} Mbps`, c: '#67E8F9' },
+        { k: 'UPLOADING', v: isPure60 ? 'Safe' : (s.ulBlocked ? 'Blocked' : `+${s.ulDelta.toFixed(0)} ms`), sub: isPure60 ? '60s Check' : `${fmtMbps(s.ulMbps)} Mbps`, c: '#FF884D' },
+      ];
+
+      const ky = 205, kh = 110, gap = 14;
+      const kw = (W - padX * 2 - gap * 4) / 5;
+      cards.forEach((c, i) => {
+        const x = padX + i * (kw + gap);
+        drawRoundRect(ctx, x, ky, kw, kh, 16);
+        ctx.fillStyle = 'rgba(255,255,255,0.035)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+        ctx.stroke();
+
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(c.k, x + 16, ky + 28);
+
+        ctx.font = '700 28px "Space Grotesk", Inter, sans-serif';
+        ctx.fillStyle = c.c;
+        ctx.fillText(c.v, x + 16, ky + 64, kw - 32);
+
+        ctx.font = '500 12px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(c.sub, x + 16, ky + 90, kw - 32);
+      });
+
+      const cx = padX, cy = 336, cw = W - padX * 2, ch = 275;
+      drawRoundRect(ctx, cx, cy, cw, ch, 16);
+      ctx.fillStyle = '#07080C';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.stroke();
+
+      // Always render the timeline onto a dedicated offscreen canvas so Copy PNG works
+      // even when the Technical Details accordion is collapsed.
+      const offscreen = document.createElement('canvas');
+      drawChartOnCanvas(offscreen, cw - 16, ch - 16, 2, -1);
+      ctx.drawImage(offscreen, cx + 8, cy + 8, cw - 16, ch - 16);
+
+      const blobPromise = new Promise((res, rej) => {
+        canvas.toBlob((b) => (b ? res(b) : rej(new Error('PNG encode error'))), 'image/png');
+      });
+
+      if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]).then(
+          () => showToast('Diagnostic PNG copied — paste into ticket or Discord (Ctrl+V)'),
+          () => blobPromise.then((b) => downloadBlob(b, 'faceit-na-connection-report.png'))
+        );
+      } else {
+        blobPromise.then((b) => downloadBlob(b, 'faceit-na-connection-report.png'));
+      }
+    }
+
+    function downloadBlob(blob, name) {
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(u), 1000);
+      showToast('Saved diagnostic PNG');
+    }
+
+    // ------------------------------------------------------------
+    // 10. Real-Time Canvas Timeline
+    // ------------------------------------------------------------
+    function drawChartOnCanvas(canvas, w, h, dpr, activeHoverIdx) {
+      if (!canvas || w <= 0 || h <= 0) return;
+
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { top: 22, right: 48, bottom: 26, left: 46 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      const pts = state.timeline;
+      if (!pts.length) {
+        ctx.fillStyle = 'rgba(148,163,184,0.5)';
+        ctx.font = '12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Run a connection check above to view your live ping & packet-loss timeline', w / 2, h / 2);
+        return;
+      }
+
+      const minT = pts[0].tSec;
+      const maxT = Math.max(minT + 4, pts[pts.length - 1].tSec);
+      let peakRtt = 45;
+      let peakMbps = 50;
+      for (let i = 0; i < pts.length; i++) {
+        if (pts[i].rtt !== null && pts[i].rtt > peakRtt) peakRtt = pts[i].rtt;
+        if (pts[i].mbps > peakMbps) peakMbps = pts[i].mbps;
+      }
+      const maxRtt = peakRtt * 1.16;
+      const maxMbps = peakMbps * 1.16;
+
+      const xOf = (t) => pad.left + ((t - minT) / (maxT - minT)) * plotW;
+      const yRtt = (v) => pad.top + plotH - (v / maxRtt) * plotH;
+      const yMbps = (v) => pad.top + plotH - (v / maxMbps) * plotH;
+
+      const bands = [
+        { key: 'idle', label: state.profile === 'stability60' ? '60S WI-FI CHECK' : 'QUIET INTERNET', fill: 'rgba(52,211,153,0.045)' },
+        { key: 'download', label: 'WHILE DOWNLOADING', fill: 'rgba(34,211,238,0.055)' },
+        { key: 'upload', label: 'WHILE UPLOADING', fill: 'rgba(255,85,0,0.06)' },
+      ];
+      ctx.font = '600 9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      bands.forEach((b) => {
+        const bd = state.phaseBounds[b.key];
+        if (!bd) return;
+        const x1 = Math.max(pad.left, xOf(bd.start));
+        const x2 = Math.min(pad.left + plotW, xOf(bd.end));
+        if (x2 > x1) {
+          ctx.fillStyle = b.fill;
+          ctx.fillRect(x1, pad.top, x2 - x1, plotH);
+          ctx.fillStyle = 'rgba(148,163,184,0.48)';
+          if (x2 - x1 > 48) ctx.fillText(b.label, x1 + 6, pad.top + 12);
+        }
+      });
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      ctx.font = '10px "JetBrains Mono", monospace';
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(148,163,184,0.65)';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${Math.round(maxRtt * (1 - i / 4))}ms`, pad.left - 6, y + 3);
+
+        ctx.fillStyle = 'rgba(148,163,184,0.42)';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${Math.round(maxMbps * (1 - i / 4))}M`, pad.left + plotW + 6, y + 3);
+      }
+
+      ctx.fillStyle = 'rgba(148,163,184,0.55)';
+      ctx.textAlign = 'center';
+      for (let i = 0; i <= 5; i++) {
+        const tv = minT + ((maxT - minT) * i) / 5;
+        ctx.fillText(`${Math.round(tv - minT)}s`, xOf(tv), h - 8);
+      }
+
+      const drawArea = (ph, fill) => {
+        const sub = pts.filter((p) => p.phase === ph && p.mbps > 0);
+        if (sub.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(xOf(sub[0].tSec), pad.top + plotH);
+        sub.forEach((p) => ctx.lineTo(xOf(p.tSec), yMbps(p.mbps)));
+        ctx.lineTo(xOf(sub[sub.length - 1].tSec), pad.top + plotH);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      };
+      drawArea('download', 'rgba(34,211,238,0.13)');
+      drawArea('upload', 'rgba(255,85,0,0.14)');
+
+      if (state.phases.idle.rtts.length > 3) {
+        const idleMed = computePercentile([...state.phases.idle.rtts].sort((a, b) => a - b), 0.5);
+        const threshY = yRtt(idleMed + CS2_LATE_THRESHOLD_MS);
+        if (threshY > pad.top + 8) {
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(251,191,36,0.36)';
+          ctx.beginPath();
+          ctx.moveTo(pad.left, threshY);
+          ctx.lineTo(pad.left + plotW, threshY);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      ctx.strokeStyle = 'rgba(251,113,133,0.85)';
+      ctx.lineWidth = 1.6;
+      pts.forEach((p) => {
+        if (!p.dropped) return;
+        const px = xOf(p.tSec);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top + 4);
+        ctx.lineTo(px, pad.top + plotH);
+        ctx.stroke();
+      });
+
+      const colors = { idle: '#34D399', download: '#22D3EE', upload: '#FF5500' };
+      const rttPts = pts.filter((p) => p.rtt !== null);
+      ctx.lineWidth = 1.9;
+      ctx.lineJoin = 'round';
+      for (let i = 1; i < rttPts.length; i++) {
+        const a = rttPts[i - 1];
+        const b = rttPts[i];
+        ctx.strokeStyle = colors[b.phase] || '#94A3B8';
+        ctx.beginPath();
+        ctx.moveTo(xOf(a.tSec), yRtt(a.rtt));
+        ctx.lineTo(xOf(b.tSec), yRtt(b.rtt));
+        ctx.stroke();
+      }
+
+      if (activeHoverIdx >= 0 && activeHoverIdx < pts.length) {
+        const hp = pts[activeHoverIdx];
+        const px = xOf(hp.tSec);
+        ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, pad.top + plotH);
+        ctx.stroke();
+
+        if (hp.rtt !== null) {
+          const py = yRtt(hp.rtt);
+          ctx.fillStyle = hp.late ? '#FBBF24' : (colors[hp.phase] || '#FFFFFF');
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById('telemetry-canvas');
+      const wrap = document.getElementById('chart-wrapper');
+      if (!canvas || !wrap) return;
+
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      if (w <= 0 || h <= 0) return;
+
+      drawChartOnCanvas(canvas, w, h, window.devicePixelRatio || 1, hoverIdx);
+    }
+
+    function bindChartHover() {
+      const wrap = document.getElementById('chart-wrapper');
+      const tip = document.getElementById('chart-tooltip');
+      if (!wrap || !tip) return;
+
+      const phaseLabels = {
+        idle: 'QUIET INTERNET',
+        download: 'WHILE DOWNLOADING',
+        upload: 'WHILE UPLOADING',
+      };
+
+      wrap.addEventListener('mousemove', (e) => {
+        const pts = state.timeline;
+        if (!pts.length) return;
+        const rect = wrap.getBoundingClientRect();
+        const plotW = rect.width - 94;
+        if (plotW <= 0) return;
+        const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - 46) / plotW));
+        const minT = pts[0].tSec;
+        const maxT = Math.max(minT + 4, pts[pts.length - 1].tSec);
+        const targetT = minT + frac * (maxT - minT);
+
+        let best = 0, bestDiff = Infinity;
+        for (let i = 0; i < pts.length; i++) {
+          const d = Math.abs(pts[i].tSec - targetT);
+          if (d < bestDiff) { bestDiff = d; best = i; }
+        }
+        hoverIdx = best;
+        const p = pts[best];
+        const phaseName = phaseLabels[p.phase] || p.phase.toUpperCase();
+        tip.innerHTML = `
+          <div style="color:#94A3B8">${phaseName} · ${(p.tSec - minT).toFixed(2)}s</div>
+          ${p.dropped
+            ? `<div style="color:#FDA4AF;font-weight:700">DROPPED PACKET</div>`
+            : `<div style="color:#FFFFFF;font-weight:700">Ping: ${p.rtt.toFixed(1)} ms ${p.late ? '<span style="color:#FCD34D">(LATE >+20ms)</span>' : ''}</div>`
+          }
+          ${p.mbps > 0 ? `<div style="color:#67E8F9">Traffic: ${fmtMbps(p.mbps)} Mbps</div>` : ''}
+        `;
+        tip.classList.remove('hidden');
+        renderChart();
+      });
+
+      wrap.addEventListener('mouseleave', () => {
+        hoverIdx = -1;
+        tip.classList.add('hidden');
+        renderChart();
+      });
+    }
+
+    // ------------------------------------------------------------
+    // 11. Diagnostic Orchestrator & Local History
+    // ------------------------------------------------------------
+    function resetUiForNewRun(profile) {
+      try {
+        if (performance && typeof performance.clearResourceTimings === 'function') {
+          performance.clearResourceTimings();
+        }
+      } catch { /* ignore */ }
+
+      state = createEmptyRunState();
+      state.profile = profile;
+      state.startTime = performance.now();
+      hoverIdx = -1;
+      resetSteps(profile);
+
+      ['kpi-ping', 'kpi-loss', 'kpi-jitter', 'kpi-burst', 'kpi-dl-bloat', 'kpi-ul-bloat'].forEach((id) => {
+        document.getElementById(id).textContent = '—';
+      });
+      document.getElementById('kpi-ping-sub').textContent = 'p99: — ms';
+      document.getElementById('kpi-loss-sub').textContent = '↑ Up: — · ↓ Down: —';
+      document.getElementById('kpi-jitter-sub').textContent = 'Late (>+20ms): —';
+      document.getElementById('kpi-burst-sub').textContent = 'Measuring...';
+      document.getElementById('kpi-dl-sub').textContent = profile === 'stability60' ? 'Skipped (60s Check)' : 'Waiting...';
+      document.getElementById('kpi-ul-sub').textContent = profile === 'stability60' ? 'Skipped (60s Check)' : 'Waiting...';
+
+      ['sc-loss', 'sc-jitter', 'sc-bloat', 'sc-ping'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.textContent = 'Checking...';
+        el.className = 'check-val font-mono text-muted tabular';
+      });
+
+      const gradeBadge = document.getElementById('grade-badge');
+      const gradeLetter = document.getElementById('grade-letter');
+      if (gradeBadge) gradeBadge.className = 'grade-badge grade-busy';
+      if (gradeLetter) gradeLetter.textContent = '…';
+
+      const panel = document.getElementById('verdict-panel');
+      panel.classList.remove('hidden', 'tone-good', 'tone-warn', 'tone-bad');
+      document.getElementById('verdict-badges').innerHTML = `
+        <span class="v-pill v-pill-neutral">CHECK IN PROGRESS</span>
+        <span id="transport-pill" class="v-pill v-pill-cyan">RUNNING CHECK...</span>
+      `;
+      document.getElementById('verdict-actions').classList.add('hidden');
+      document.getElementById('ticket-preview-wrap').classList.add('hidden');
+      document.getElementById('ticket-toggle-label').textContent = 'View Report';
+      document.getElementById('verdict-headline').textContent = profile === 'stability60'
+        ? 'Watching for Wi-Fi lag spikes for 60 seconds (no downloads)...'
+        : 'Testing your connection on Quiet Internet, While Downloading, and While Uploading...';
+      document.getElementById('verdict-prose').innerHTML = 'Keep this tab open—your plain-English result and fix steps will appear right here when the check finishes.';
+      document.getElementById('fix-list').innerHTML = '';
+
+      renderPhaseTable(null, null, null, true, profile === 'stability60');
+      renderChart();
+    }
+
+    function setRunButtonState(running) {
+      const btn = document.getElementById('start-btn');
+      const lbl = document.getElementById('start-btn-label');
+      const icon = document.getElementById('start-icon');
+      if (running) {
+        btn.classList.add('is-stop');
+        lbl.textContent = 'Stop Check';
+        icon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
+      } else {
+        btn.classList.remove('is-stop');
+        lbl.textContent = lastCompletedSummary ? 'Run Check Again' : 'Start Connection Check';
+        icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      }
+    }
+
+    async function toggleDiagnostic() {
+      if (isRunning) {
+        if (abortController) abortController.abort();
+        return;
+      }
+
+      isRunning = true;
+      abortController = new AbortController();
+      const signal = abortController.signal;
+      const mode = document.getElementById('run-mode').value;
+      const profile = mode === 'live' ? document.getElementById('test-profile').value : 'full';
+
+      resetUiForNewRun(profile);
+      setRunButtonState(true);
+
+      try {
+        if (mode === 'live') {
+          await runLiveDiagnostic(profile, signal);
+        } else {
+          await runScenarioDemo(mode, signal);
+        }
+        if (!signal.aborted) {
+          finalizeDiagnostic(mode);
+        } else {
+          setStatus('Check stopped by user', 'dot-slate');
+        }
+      } catch (err) {
+        if (!signal.aborted) {
+          setStatus(`Error: ${err?.message || 'Check interrupted'}`, 'dot-rose');
+        }
+      } finally {
+        isRunning = false;
+        setRunButtonState(false);
+      }
+    }
+
+    async function runLiveDiagnostic(profile, signal) {
+      const isPure60 = profile === 'stability60';
+      const phaseMs = config.durationSec * 1000;
+
+      setStatus('Step 1/4 — Connecting to the CS2 test server...', 'dot-slate');
+      setStepProgress('sweep', 25, '25%');
+      await discoverEnvironment();
+      if (signal.aborted) return;
+
+      const targetHub = pickActiveTargetHub();
+      state.targetHub = targetHub;
+      setStepProgress('sweep', 65, '65%');
+
+      let rtcSession = null;
+      if (targetHub.udpUrl) {
+        try {
+          rtcSession = await connectWebRtcSession(targetHub.udpUrl, signal);
+          state.transportMode = 'udp';
+        } catch {
+          state.transportMode = 'https-fallback';
+          state.udpHandshakeFailed = true;
+        }
+      } else {
+        state.transportMode = 'https-fallback';
+      }
+      if (signal.aborted) {
+        if (rtcSession) rtcSession.close();
+        return;
+      }
+      setStepProgress('sweep', 100, '✓');
+
+      try {
+        if (isPure60) {
+          setStatus(`60s Wi-Fi Check — Watching for periodic spikes to ${targetHub.city} (no downloads)...`, 'dot-emerald');
+          if (rtcSession) {
+            await runUdp64TickPhase(rtcSession, 'idle', 1, 60000, signal, (p) => setStepProgress('idle', p, `${Math.round(p)}%`), null);
+          } else {
+            await runHttpsFallbackPhase('idle', 60000, signal, (p) => setStepProgress('idle', p, `${Math.round(p)}%`), null);
+          }
+          if (!signal.aborted) setStepProgress('idle', 100, '✓');
+          return;
+        }
+
+        // Standard Full Check: Quiet Internet -> While Downloading -> While Uploading
+        setStatus(`Step 2/4 — Checking on Quiet Internet (${targetHub.city})...`, 'dot-emerald');
+        if (rtcSession) {
+          await runUdp64TickPhase(rtcSession, 'idle', 1, phaseMs, signal, (p) => setStepProgress('idle', p, `${Math.round(p)}%`), null);
+        } else {
+          await runHttpsFallbackPhase('idle', Math.min(5500, phaseMs), signal, (p) => setStepProgress('idle', p, `${Math.round(p)}%`), null);
+        }
+        if (signal.aborted) return;
+        setStepProgress('idle', 100, '✓');
+
+        setStatus('Step 3/4 — Checking While Downloading...', 'dot-cyan');
+        await runDownloadLoadWithProbes(rtcSession, phaseMs, signal);
+        if (signal.aborted) return;
+        setStepProgress('download', 100, '✓');
+
+        await sleep(1100, signal);
+        if (signal.aborted) return;
+
+        setStatus('Step 4/4 — Checking While Uploading...', 'dot-vermilion');
+        await runUploadLoadWithProbes(rtcSession, phaseMs, signal);
+        if (signal.aborted) return;
+        setStepProgress('upload', 100, '✓');
+      } finally {
+        if (rtcSession) rtcSession.close();
+      }
+    }
+
+    function getDiagHistory() {
+      try {
+        const arr = JSON.parse(localStorage.getItem('fc_diag_history_v1') || '[]');
+        return Array.isArray(arr) ? arr.filter((x) => x && Number.isFinite(x.ts)) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveDiagHistory(item) {
+      const list = getDiagHistory();
+      list.unshift(item);
+      try {
+        localStorage.setItem('fc_diag_history_v1', JSON.stringify(list.slice(0, 10)));
+      } catch { /* ignore */ }
+      renderDiagHistory();
+    }
+
+    function clearDiagHistory() {
+      try { localStorage.removeItem('fc_diag_history_v1'); } catch { /* ignore */ }
+      renderDiagHistory();
+      showToast('History cleared');
+    }
+
+    function renderDiagHistory() {
+      const tbody = document.getElementById('history-tbody');
+      if (!tbody) return;
+      const list = getDiagHistory();
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:1.4rem 0;color:var(--dim)">No checks saved yet.</td></tr>';
+        return;
+      }
+      const toneCls = { good: 'text-emerald', warn: 'text-amber', bad: 'text-vermilion' };
+      tbody.innerHTML = list.map((h) => {
+        const t = new Date(h.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const demoTag = h.mode && h.mode !== 'live' ? ' (demo)' : '';
+        const bloatTxt = h.bloat === null || h.bloat === undefined ? '60s' : `+${h.bloat} ms`;
+        return `
+          <tr>
+            <td class="text-muted">${t}${demoTag}</td>
+            <td class="${toneCls[h.tone] || 'text-white'}" style="font-weight:600">${h.verdict}</td>
+            <td class="text-right">${h.ping.toFixed(0)} ms</td>
+            <td class="text-right">${h.loss !== null ? h.loss.toFixed(1) + '%' : 'N/A'}</td>
+            <td class="text-right">${bloatTxt}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ------------------------------------------------------------
+    // 12. Boot
+    // ------------------------------------------------------------
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal('settings-modal');
+        closeModal('server-modal');
+      }
+    });
+
+    window.addEventListener('resize', renderChart);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const acc = document.getElementById('tech-accordion');
+      if (acc) {
+        acc.addEventListener('toggle', () => {
+          if (acc.open) {
+            requestAnimationFrame(renderChart);
+          }
+        });
+      }
+
+      renderHubCards();
+      syncRouteHelperUi();
+      renderDiagHistory();
+      bindChartHover();
+      renderChart();
+      discoverEnvironment();
+    });
+  </script>
+</body>
+</html>

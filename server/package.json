@@ -1,0 +1,14 @@
+{
+  "name": "faceit-udp-diag-server",
+  "version": "1.0.0",
+  "description": "Lightweight 64-tick WebRTC UDP echo & diagnostics server for FACEIT connection troubleshooting",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-webrtc.js"
+  },
+  "dependencies": {
+    "node-datachannel": "^0.33.7"
+  }
+}
