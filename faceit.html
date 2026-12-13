@@ -1678,16 +1678,16 @@
     <div class="swiss-panel modal-card wide">
       <div class="modal-head">
         <div>
-          <h3 class="font-display" style="font-weight:700;font-size:1.05rem">Why This Solves Single-Player Lag Tickets</h3>
-          <p style="font-size:12px;color:var(--muted);margin-top:2px">Step 1 self-triage between <code class="font-mono">speedtest.net</code> and Hiperz's 20-minute <code class="font-mono">.bat</code> script — catches home Wi-Fi &amp; bufferbloat in ~30 seconds.</p>
+          <h3 class="font-display" style="font-weight:700;font-size:1.05rem">Why This Complements FACEIT's Server Map &amp; Support Guides</h3>
+          <p style="font-size:12px;color:var(--muted);margin-top:2px">Bridges the gap between FACEIT's idle Season 10 Server Map and manual lag-reporting tickets (KB <code class="font-mono">9935324381084</code> / <code class="font-mono">15644877597596</code>).</p>
         </div>
         <button type="button" class="font-mono text-muted" style="font-size:12px" onclick="closeModal('server-modal')">ESC ✕</button>
       </div>
 
       <div style="display:flex;flex-direction:column;gap:0.85rem;font-size:12.5px;color:#CBD5E1;line-height:1.55">
         <div class="swiss-subcard" style="padding:0.85rem 1rem">
-          <div class="font-mono" style="font-size:11px;color:#FF884D;font-weight:700;margin-bottom:3px">1. REPLACES SPEEDTEST.NET AS STEP 1 (BEFORE HIPERZ)</div>
-          FACEIT's current single-player lag guide sends players to <code class="font-mono text-white">speedtest.net</code> (which tests idle ping to a nearby ISP node and falsely looks clean) and then a 20-minute <code class="font-mono text-white">hiperz_test.bat</code> download. This check runs an unordered, zero-retransmit <strong>64-tick WebRTC UDP stream (64B ↑ / 512B ↓)</strong> alongside background <strong>Web Worker bandwidth load</strong> (or a 60s mid-match Wi-Fi scan) to deflect the ~90% home-network issues on the spot—and only escalates clean home connections with ISP/ASN context and a targeted ~25s route trace.
+          <div class="font-mono" style="font-size:11px;color:#FF884D;font-weight:700;margin-bottom:3px">1. CATCHES WHAT IDLE LOBBY MAPS &amp; SPEEDTEST.NET MISS</div>
+          FACEIT's Season 10 Server Map already shows pre-queue <strong>idle</strong> ping, jitter, and packet loss per hub—but a Wi-Fi or cable connection can look completely green while idle and still collapse under household traffic. Current solo-lag guides still route players through <code class="font-mono text-white">speedtest.net</code>, Hiperz's <code class="font-mono text-white">.bat</code> script, and manual ticket checklists. This check runs an unordered, zero-retransmit <strong>64-tick WebRTC UDP stream (64B ↑ / 512B ↓)</strong> under background <strong>Web Worker bandwidth load</strong> (plus a 60s mid-match Wi-Fi spike scan) to isolate home-network issues upfront—and when the local line is clean, auto-formats the exact support details and ~25s route trace Tier-1 needs.
         </div>
 
         <div class="swiss-subcard" style="padding:0.85rem 1rem">
@@ -2281,7 +2281,7 @@
       return wallMs;
     }
 
-    async function probeUdpNodeUrl(baseUrl, timeoutMs = 1300) {
+    async function probeUdpNodeUrl(baseUrl, timeoutMs = 3500) {
       const clean = baseUrl.replace(/\/+$/, '');
       try {
         const infoRes = await fetch(`${clean}/info?t=${Date.now()}`, {
@@ -2304,7 +2304,7 @@
             mode: 'cors',
             cache: 'no-store',
             credentials: 'omit',
-            signal: AbortSignal.timeout(1000),
+            signal: AbortSignal.timeout(2500),
           });
           if (pRes.ok) {
             await pRes.text();
@@ -2418,7 +2418,7 @@
       FACEIT_HUBS.forEach((h) => {
         if (shouldProbeRemoteRegional && h.url) {
           probePromises.push(
-            probeUdpNodeUrl(h.url, 1250).then((res) => {
+            probeUdpNodeUrl(h.url, 3500).then((res) => {
               if (res) {
                 hubStatusMap[h.id] = { online: true, pingMs: res.pingMs, udpUrl: res.url };
               } else if (localUdpNode && localUdpNode.info?.region?.id === h.id) {
@@ -2624,7 +2624,7 @@
           signal.removeEventListener('abort', finish);
           resolve();
         };
-        const hardTimer = setTimeout(finish, isLocal ? 600 : 1800);
+        const hardTimer = setTimeout(finish, isLocal ? 600 : 3000);
         signal.addEventListener('abort', finish, { once: true });
 
         pc.onicecandidate = (ev) => {
@@ -2674,7 +2674,7 @@
           const timer = setTimeout(() => {
             cleanupOpen();
             reject(new Error('UDP DataChannel handshake timed out'));
-          }, 3800);
+          }, 7000);
           signal.addEventListener('abort', onAbort, { once: true });
 
           const checkOpen = () => {
@@ -2706,7 +2706,7 @@
         ctrlDc,
         requestPhaseStats(phaseId, clientSentCount) {
           return new Promise((resolve) => {
-            const t = setTimeout(() => { ctrlWaiters.delete(phaseId); resolve(null); }, 2000);
+            const t = setTimeout(() => { ctrlWaiters.delete(phaseId); resolve(null); }, 3500);
             ctrlWaiters.set(phaseId, (data) => { clearTimeout(t); resolve(data); });
             try {
               if (ctrlDc.readyState === 'open') {
@@ -3510,19 +3510,37 @@
         }
       }
 
-      if (idle.median >= 75 || (isDirectHubTest && bestOtherHub && idle.median >= bestOtherHub.pingMs + 38)) {
+      const isConfirmedDetour = (isDirectHubTest && bestOtherHub && idle.median >= bestOtherHub.pingMs + 38) || summary.mode === 'demo-routing';
+      if (isConfirmedDetour) {
         const betterNote = isDirectHubTest && bestOtherHub
           ? ` (vs. <strong>${Math.round(bestOtherHub.pingMs)} ms</strong> to ${bestOtherHub.city})`
           : '';
         return {
           tone: 'warn',
-          shortLabel: isDirectHubTest ? `HIGH PING TO ${hubName.toUpperCase()}` : 'HIGH BASELINE PING',
-          statusPill: isDirectHubTest ? 'ISP ROUTING DETOUR' : 'HIGH BASELINE PING',
-          culpritLayer: isDirectHubTest ? `ISP ROUTE TO ${hubName.toUpperCase()}` : `ISP ROUTE / DISTANCE TO ${targetName.toUpperCase()}`,
+          shortLabel: `HIGH PING TO ${hubName.toUpperCase()}`,
+          statusPill: 'ISP ROUTING DETOUR',
+          culpritLayer: `ISP ROUTE TO ${hubName.toUpperCase()}`,
           headline: `ISP Routing Detour (${idle.median.toFixed(0)} ms to ${targetName})`,
           prose: `Your home network is clean (0% loss, ${idle.jitter.toFixed(1)} ms jitter), but ping to ${targetName} sits high at <strong>${idle.median.toFixed(0)} ms</strong>${betterNote}.`,
           fixes: [
             `<strong>Action:</strong> Open <button type="button" class="inline-link-btn" onclick="openTechDetails('tech-route-section')">Technical Details</button>, copy the <em>~25s Windows Trace</em> for ${hubName}, and attach it to a FACEIT Support ticket.`,
+          ],
+        };
+      }
+
+      if (idle.median >= 75) {
+        const dlSummaryTxt = dlBlocked ? 'Blocked' : `+${dlDelta.toFixed(0)} ms`;
+        const ulSummaryTxt = ulBlocked ? 'Blocked' : `+${ulDelta.toFixed(0)} ms`;
+        const lossPrefix = hasUdpLoss ? '0% packet loss,' : '';
+        return {
+          tone: 'good',
+          shortLabel: 'HOME CONNECTION CLEAN',
+          statusPill: 'HOME LINE PASSED',
+          culpritLayer: 'DISTANCE TO CHICAGO DEMO NODE',
+          headline: `Home Connection Clean (${idle.median.toFixed(0)} ms Distance to ${targetName})`,
+          prose: `${lossPrefix} <strong>${idle.jitter.toFixed(1)} ms</strong> jitter${isPure60 ? ' across a full 60s check' : `, and low load delta (DL ${dlSummaryTxt} / UL ${ulSummaryTxt})`}. Higher baseline ping is expected if you're testing far from this demo's sole live Chicago node—in production, co-located regional PoPs measure local latency.`,
+          fixes: [
+            `<strong>Action:</strong> Your home connection passed. Check FACEIT's built-in Server Map for your nearest regional hub, or open <button type="button" class="inline-link-btn" onclick="openTechDetails('tech-route-section')">Technical Details</button> to run a targeted <em>~25s Windows Trace</em> for ${hubName}.`,
           ],
         };
       }
@@ -3732,7 +3750,10 @@
 
       const ispLine = formatIspLabel();
       lastTicketReport = [
-        `=== FACEIT NA SINGLE-PLAYER CONNECTION DIAGNOSTIC ===`,
+        `=== FACEIT CS2 CONNECTION DIAGNOSTIC (KB 15644877597596) ===`,
+        `Support Category: Elo, Server & Matchmaking Issues > Server Issues`,
+        `Match ID / Timestamp: [Paste Match ID] · ${new Date(summary.ts).toISOString()}`,
+        `Affected Players: [Only Me / Everyone] | Connection: [Wired Ethernet / Wi-Fi]`,
         `Verdict: Grade ${grade.letter} · ${diag.shortLabel} — ${plainHeadline}`,
         `Culprit Layer: ${diag.culpritLayer}`,
         ispLine ? `Player ISP / ASN: ${ispLine}${detectedLocation ? ' · ' + detectedLocation : ''}` : null,
@@ -3741,7 +3762,7 @@
         `${idleLabel}: ${summary.idle.median.toFixed(1)} ms med | ${summary.idle.p99.toFixed(1)} ms p99 | ${summary.idle.max.toFixed(1)} ms max | ${summary.idle.jitter.toFixed(1)} ms jitter | Late(>20ms): ${summary.idle.latePct.toFixed(1)}% | ${idleLossTxt}`,
         dlLine,
         hubSweepParts.length ? `NA Hub Sweep: ${hubSweepParts.join(' | ')}` : null,
-        `Client Meta: ${detectedIpVersion}${detectedColo ? ' · Edge PoP ' + detectedColo : ''} · ${new Date(summary.ts).toISOString()}`,
+        `Client Meta: ${detectedIpVersion}${detectedColo ? ' · Edge PoP ' + detectedColo : ''}`,
       ].filter(Boolean).join('\n');
 
       document.getElementById('ticket-pre').textContent = lastTicketReport;
