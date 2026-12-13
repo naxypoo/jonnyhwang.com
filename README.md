@@ -5,6 +5,7 @@ Source code for **[jonnyhwang.com](https://jonnyhwang.com)**, including two brow
 - **Portfolio & Resume:** [jonnyhwang.com](https://jonnyhwang.com) (`index.html`)
 - **Bufferbloat & Latency Test:** [jonnyhwang.com/bufferbloat](https://jonnyhwang.com/bufferbloat) (`bufferbloat.html`)
 - **FACEIT NA Connection Doctor (Demo / Concept):** [jonnyhwang.com/faceit](https://jonnyhwang.com/faceit) (`faceit.html`)
+- **CS2 Death Receipts (Concept Demo):** [jonnyhwang.com/receipts](https://jonnyhwang.com/receipts) (`receipts.html` · CLI parser in [naxypoo/cs2-death-receipts](https://github.com/naxypoo/cs2-death-receipts))
 - **64-Tick WebRTC UDP Echo Backend:** [`server/`](./server) (`server/server.js`)
 
 ---

@@ -547,6 +547,10 @@
           <span>FACEIT Test (Demo)</span>
           <span class="text-slateMuted text-[10px]">↗</span>
         </a>
+        <a href="/receipts" title="CS2 Death Receipts (Demo)" class="inline-flex items-center gap-1.5 text-alabaster/90 hover:text-vermilion transition whitespace-nowrap">
+          <span>Death Receipts</span>
+          <span class="text-slateMuted text-[10px]">↗</span>
+        </a>
       </nav>
 
       <!-- Right: Clean Resume, Contact & Mobile Nav Toggle -->
@@ -588,8 +592,12 @@
           <span>Bufferbloat Test</span>
           <span class="text-slateMuted text-[10px]">↗</span>
         </a>
-        <a href="/faceit" onclick="closeMobileMenu()" style="grid-column:span 2 / span 2" class="px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-alabaster hover:text-vermilion transition inline-flex items-center justify-between gap-1.5">
-          <span>FACEIT Connection Test (Demo)</span>
+        <a href="/faceit" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-alabaster hover:text-vermilion transition inline-flex items-center justify-between gap-1.5">
+          <span>FACEIT Test (Demo)</span>
+          <span class="text-slateMuted text-[10px]">↗</span>
+        </a>
+        <a href="/receipts" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-alabaster hover:text-vermilion transition inline-flex items-center justify-between gap-1.5">
+          <span>CS2 Death Receipts</span>
           <span class="text-slateMuted text-[10px]">↗</span>
         </a>
       </div>
@@ -1057,6 +1065,13 @@
               <div class="font-mono text-xs text-alabaster group-hover:text-vermilion transition">FACEIT Connection Test (Demo) ↗</div>
             </div>
           </a>
+          <a href="/receipts" class="swiss-card rounded-2xl px-4 py-3 inline-flex items-center gap-3 group">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <div class="text-left">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-slateMuted">CS2 Telemetry Demo</div>
+              <div class="font-mono text-xs text-alabaster group-hover:text-vermilion transition">CS2 Death Receipts ↗</div>
+            </div>
+          </a>
         </div>
       </div>
 
@@ -1276,6 +1291,7 @@
       <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:gap-5">
         <a href="/bufferbloat" class="footer-link text-alabaster hover:text-vermilion transition">Bufferbloat Test ↗</a>
         <a href="/faceit" class="footer-link text-alabaster hover:text-vermilion transition">FACEIT Connection Test (Demo) ↗</a>
+        <a href="/receipts" class="footer-link text-alabaster hover:text-vermilion transition">CS2 Death Receipts ↗</a>
         <a href="https://github.com/naxypoo/jonnyhwang.com" target="_blank" rel="noopener noreferrer" class="footer-link hover:text-alabaster transition">GitHub ↗</a>
         <a href="mailto:me@jonnyhwang.com" class="footer-link hover:text-alabaster transition">me@jonnyhwang.com</a>
         <a href="https://discord.com/users/1424548121953960069" target="_blank" rel="noopener noreferrer" class="footer-link hover:text-alabaster transition">Discord: @nax_dv</a>
@@ -1383,7 +1399,7 @@
           <h2 class="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">Competitive Gaming &amp; Operational Prototyping</h2>
           <ul class="list-disc pl-5 space-y-1 text-gray-800">
             <li>Competed in ESEA-Invite for CS 1.6 as "nax." Also reached Radiant in Valorant and Top 500 on the Overwatch competitive leaderboard.</li>
-            <li>Prototyped browser-based bufferbloat and 64-tick UDP latency triage demos (<a href="https://jonnyhwang.com/bufferbloat" target="_blank" rel="noopener noreferrer" class="resume-link">/bufferbloat</a>, <a href="https://jonnyhwang.com/faceit" target="_blank" rel="noopener noreferrer" class="resume-link">/faceit</a>) illustrating how gaming platforms can isolate local home-network spikes from server routing issues to reduce Tier-1 escalations.</li>
+            <li>Prototyped browser-based bufferbloat, 64-tick UDP latency triage, and CS2 demo death-receipt demos (<a href="https://jonnyhwang.com/bufferbloat" target="_blank" rel="noopener noreferrer" class="resume-link">/bufferbloat</a>, <a href="https://jonnyhwang.com/faceit" target="_blank" rel="noopener noreferrer" class="resume-link">/faceit</a>, <a href="https://jonnyhwang.com/receipts" target="_blank" rel="noopener noreferrer" class="resume-link">/receipts</a>) illustrating self-serve Tier-0 diagnostics and transparent player telemetry.</li>
           </ul>
         </section>
 
