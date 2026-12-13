@@ -504,7 +504,10 @@
     </section>
 
     <footer class="py-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-slate-400">
-      <a href="/" class="hover:text-white transition">← jonnyhwang.com</a>
+      <div class="flex items-center gap-4">
+        <a href="/" class="hover:text-white transition">← jonnyhwang.com</a>
+        <a href="https://github.com/naxypoo/jonnyhwang.com" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">GitHub ↗</a>
+      </div>
       <a href="/faceit" class="text-amber-300 hover:text-white transition">FACEIT Connection Test (Demo) ↗</a>
     </footer>
   </main>
@@ -2386,9 +2389,9 @@ export default {
       } else if (worstDelta < 30) {
         diag.innerHTML = `<span class="text-green-300 font-semibold">Very responsive.</span> Minor queue buildup under saturation. Competitive FPS players can squeeze out even tighter frame times by capping SQM near <span class="font-mono text-white">${suggestedDl} Mbps down / ${suggestedUl} Mbps up</span>.`;
       } else if (worstDelta < 60) {
-        diag.innerHTML = `<span class="text-lime-300 font-semibold">Mild bufferbloat.</span> Fine for calls and streaming, though competitive gaming can feel inconsistent during heavy downloads. Enabling <span class="font-mono text-white">CAKE / FQ-CoDel SQM</span> around <span class="font-mono text-white">${suggestedDl} Mbps down / ${suggestedUl} Mbps up</span> (90% of measured speed) will flatten spikes.`;
+        diag.innerHTML = `<span class="text-lime-300 font-semibold">Mild bufferbloat.</span> Fine for calls and streaming, though competitive gaming can feel inconsistent during heavy downloads. Enabling <span class="font-mono text-white">SQM / QoS (CAKE or FQ-CoDel)</span> in your router settings near <span class="font-mono text-white">${suggestedDl} Mbps down / ${suggestedUl} Mbps up</span> (~90% of measured speed)—or using an <span class="font-mono text-white">OpenWrt-compatible router</span>—will flatten spikes.`;
       } else {
-        diag.innerHTML = `<span class="text-amber-300 font-semibold">Noticeable queue bloat detected.</span> Under load, packets are sitting in your router or modem buffer for +${worstDelta.toFixed(0)} ms. Enable <span class="font-mono text-white">SQM (CAKE or FQ-CoDel)</span> on your router capped near <span class="font-mono text-white">${suggestedDl} Mbps down / ${suggestedUl} Mbps up</span>, and test over wired Ethernet.`;
+        diag.innerHTML = `<span class="text-amber-300 font-semibold">Noticeable queue bloat detected.</span> Under load, packets are sitting in your router or modem buffer for +${worstDelta.toFixed(0)} ms. Enable <span class="font-mono text-white">SQM / QoS (CAKE or FQ-CoDel)</span> in your router settings capped near <span class="font-mono text-white">${suggestedDl} Mbps down / ${suggestedUl} Mbps up</span> (~90% of measured speed). If your ISP router lacks SQM, switching to an <span class="font-mono text-white">OpenWrt-compatible router</span> fixes bufferbloat at the router level.`;
       }
 
       updateLiveKpis();

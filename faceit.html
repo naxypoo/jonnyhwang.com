@@ -314,6 +314,40 @@
       box-shadow: 0 0 18px -4px rgba(255, 85, 0, 0.35);
     }
 
+    /* Reviewer / Demo Scenario Strip */
+    .preset-strip {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .preset-label {
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      color: var(--dim);
+      margin-right: 0.2rem;
+    }
+    .preset-pill {
+      padding: 0.28rem 0.62rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 11px;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+    .preset-pill:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+    .preset-pill.active {
+      background: rgba(34, 211, 238, 0.12);
+      border-color: rgba(34, 211, 238, 0.42);
+      color: #A5F3FC;
+    }
+
     /* Controls Bar */
     .controls-row {
       margin-top: 1.1rem;
@@ -1307,6 +1341,16 @@
           </div>
         </details>
 
+        <!-- Reviewer / Demo Scenario Strip -->
+        <div class="preset-strip font-mono" role="group" aria-label="Preview sample lag verdicts">
+          <span class="preset-label">PREVIEW VERDICTS:</span>
+          <button type="button" class="preset-pill active" data-preset="live" onclick="runPresetScenario('live')">My Connection</button>
+          <button type="button" class="preset-pill" data-preset="demo-wifi" onclick="runPresetScenario('demo-wifi')">Wi-Fi Spike</button>
+          <button type="button" class="preset-pill" data-preset="demo-bloat" onclick="runPresetScenario('demo-bloat')">Upload Bloat</button>
+          <button type="button" class="preset-pill" data-preset="demo-upstream" onclick="runPresetScenario('demo-upstream')">Upload Loss</button>
+          <button type="button" class="preset-pill" data-preset="demo-routing" onclick="runPresetScenario('demo-routing')">ISP Detour</button>
+        </div>
+
         <!-- 4-Phase Plain-English Stepper -->
         <div class="stepper-grid font-mono">
           <div id="step-sweep" class="step-card">
@@ -1615,7 +1659,7 @@
         Demo / Showcase Only — Not Affiliated With FACEIT or Valve
       </div>
       <div>
-        This is an independent community demo / showcase prototype and is not an official FACEIT product, nor affiliated with, endorsed, or sponsored by FACEIT Ltd. or Valve Corporation. All tests run strictly against independent measurement nodes and never contact live game servers or user accounts.
+        This is an independent community demo / showcase prototype and is not an official FACEIT product, nor affiliated with, endorsed, or sponsored by FACEIT Ltd. or Valve Corporation. All tests run strictly against independent measurement nodes and never contact live game servers or user accounts. · <a href="https://github.com/naxypoo/jonnyhwang.com" target="_blank" rel="noopener noreferrer" style="color:var(--muted);text-decoration:underline;text-underline-offset:3px">Source on GitHub ↗</a>
       </div>
     </footer>
 
@@ -1678,21 +1722,21 @@
     <div class="swiss-panel modal-card wide">
       <div class="modal-head">
         <div>
-          <h3 class="font-display" style="font-weight:700;font-size:1.05rem">Why This Complements FACEIT's Server Map &amp; Support Guides</h3>
-          <p style="font-size:12px;color:var(--muted);margin-top:2px">Bridges the gap between FACEIT's idle Season 10 Server Map and manual lag-reporting tickets (KB <code class="font-mono">9935324381084</code> / <code class="font-mono">15644877597596</code>).</p>
+          <h3 class="font-display" style="font-weight:700;font-size:1.05rem">Why This Exists: The 5-Minute Live-Match Triage Gap</h3>
+          <p style="font-size:12px;color:var(--muted);margin-top:2px">Bridges the gap between FACEIT's idle Season 10 Server Map and the 20-minute Hiperz workflow (KB <code class="font-mono">9935324381084</code> / <code class="font-mono">15644877597596</code>).</p>
         </div>
         <button type="button" class="font-mono text-muted" style="font-size:12px" onclick="closeModal('server-modal')">ESC ✕</button>
       </div>
 
       <div style="display:flex;flex-direction:column;gap:0.85rem;font-size:12.5px;color:#CBD5E1;line-height:1.55">
         <div class="swiss-subcard" style="padding:0.85rem 1rem">
-          <div class="font-mono" style="font-size:11px;color:#FF884D;font-weight:700;margin-bottom:3px">1. CATCHES WHAT IDLE LOBBY MAPS &amp; SPEEDTEST.NET MISS</div>
-          FACEIT's Season 10 Server Map already shows pre-queue <strong>idle</strong> ping, jitter, and packet loss per hub—but a Wi-Fi or cable connection can look completely green while idle and still collapse under household traffic. Current solo-lag guides still route players through <code class="font-mono text-white">speedtest.net</code>, Hiperz's <code class="font-mono text-white">.bat</code> script, and manual ticket checklists. This check runs an unordered, zero-retransmit <strong>64-tick WebRTC UDP stream (64B ↑ / 512B ↓)</strong> under background <strong>Web Worker bandwidth load</strong> (plus a 60s mid-match Wi-Fi spike scan) to isolate home-network issues upfront—and when the local line is clean, auto-formats the exact support details and ~25s route trace Tier-1 needs.
+          <div class="font-mono" style="font-size:11px;color:#FF884D;font-weight:700;margin-bottom:3px">1. FITS INSIDE A MATCH TIMEOUT (UNDER THE 5-MIN LEAVER BAN)</div>
+          FACEIT's Season 10 Server Map handles pre-queue <strong>idle</strong> ping, jitter, and packet loss per hub—but a Wi-Fi or cable line can look green while idle and still collapse under traffic. Meanwhile, FACEIT's solo-lag article (<code class="font-mono text-white">KB 9935324381084</code>) points players to <code class="font-mono text-white">speedtest.net</code> (TCP-only, no UDP packet loss, unsafe to saturate mid-match) and a <strong>~20-minute Hiperz <code class="font-mono text-white">.bat</code> test</strong> right above a warning that leaving for <strong>&gt;5 minutes triggers a leaver ban</strong>. This prototype fills that missing 30–60s middle layer: a <strong>60s safe mid-match Wi-Fi/UDP scan</strong> (zero bandwidth load, safe during a timeout) plus a <strong>30s full loaded check</strong> that outputs the exact ticket fields from <code class="font-mono text-white">KB 15644877597596</code>.
         </div>
 
         <div class="swiss-subcard" style="padding:0.85rem 1rem">
           <div class="font-mono" style="font-size:11px;color:#67E8F9;font-weight:700;margin-bottom:3px">2. SPLIT-PLANE ARCHITECTURE (NEAR-$0 SERVER BANDWIDTH)</div>
-          Each 64-tick UDP test transfers under 1 MB on the UDP echo node (single-port ICE-UDP mux on <code class="font-mono text-white">40000/udp</code>), while multi-hundred-Mbps download/upload stress runs through zero-egress edge workers. Co-located inside regional server clusters (e.g., DataPacket <code class="font-mono text-white">AS60068</code> / partner carriers), it also validates the regional peering path before a player ever opens a ticket.
+          Each 64-tick unordered WebRTC UDP test (<code class="font-mono text-white">64B ↑ / 512B ↓</code>) transfers under 1 MB on the UDP echo node (single-port ICE-UDP mux on <code class="font-mono text-white">40000/udp</code>), while multi-hundred-Mbps download/upload stress runs in a background Web Worker against zero-egress edge workers. Co-located inside regional game clusters (e.g., DataPacket <code class="font-mono text-white">AS60068</code>), it validates home networks and regional peering before a player ever opens a ticket. · <a href="https://github.com/naxypoo/jonnyhwang.com" target="_blank" rel="noopener noreferrer" style="color:#67E8F9;text-decoration:underline;text-underline-offset:3px">View source on GitHub ↗</a>
         </div>
 
         <div>
@@ -2200,8 +2244,25 @@
       syncRouteHelperUi();
     }
 
+    function syncPresetPills(mode) {
+      document.querySelectorAll('.preset-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.preset === mode);
+      });
+    }
+
+    function runPresetScenario(mode) {
+      if (isRunning) return;
+      const sel = document.getElementById('run-mode');
+      if (sel) sel.value = mode;
+      onRunModeChange();
+      if (mode !== 'live') {
+        toggleDiagnostic();
+      }
+    }
+
     function onRunModeChange() {
       const mode = document.getElementById('run-mode').value;
+      syncPresetPills(mode);
       if (mode === 'live') {
         hubStatusMap = {};
         setStatus('Ready — checks your CS2 connection in ~30 seconds', 'dot-emerald');
@@ -3504,7 +3565,7 @@
               : `Router Bufferbloat (+${worstDelta.toFixed(0)} ms While ${dirLabel})`,
             prose: `Quiet ping is clean (<strong>${idle.median.toFixed(0)} ms</strong>), but ${dirLabel.toLowerCase()} spikes ping by <strong>+${worstDelta.toFixed(0)} ms</strong>${lossClause}—Discord streams, backups, or downloads will immediately lag CS2.`,
             fixes: [
-              `<strong>Action:</strong> Enable router QoS / SQM capped at <strong>${capDl} Mbps down / ${capUl} Mbps up</strong> (~90% of ${fmtMbps(dlMbps)}/${fmtMbps(ulMbps)} Mbps) and pause background uploads while playing.`,
+              `<strong>Action:</strong> Enable <strong>SQM / QoS</strong> in your router settings capped at <strong>${capDl} Mbps down / ${capUl} Mbps up</strong> (~90% of ${fmtMbps(dlMbps)}/${fmtMbps(ulMbps)} Mbps). If your ISP router lacks SQM, an <strong>OpenWrt-compatible router</strong> with <strong>CAKE / FQ-CoDel</strong> fixes queue spikes at the router level.`,
             ],
           };
         }

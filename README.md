@@ -1,0 +1,62 @@
+# jonnyhwang.com — Portfolio & CS2 / Bufferbloat Network Diagnostics
+
+Source code for **[jonnyhwang.com](https://jonnyhwang.com)**, including two browser-based network diagnostic tools and a lightweight Node.js 64-tick WebRTC UDP backend:
+
+- **Portfolio & Resume:** [jonnyhwang.com](https://jonnyhwang.com) (`index.html`)
+- **Bufferbloat & Latency Test:** [jonnyhwang.com/bufferbloat](https://jonnyhwang.com/bufferbloat) (`bufferbloat.html`)
+- **FACEIT NA Connection Doctor (Demo / Concept):** [jonnyhwang.com/faceit](https://jonnyhwang.com/faceit) (`faceit.html`)
+- **64-Tick WebRTC UDP Echo Backend:** [`server/`](./server) (`server/server.js`)
+
+---
+
+## Why the `/faceit` Prototype Exists (The 5-Minute Live-Match Triage Gap)
+
+When a solo CS2 player lags on FACEIT today, existing tools leave a gap right inside the live match window:
+
+1. **FACEIT's Season 10 Server Map** solves pre-queue *idle* ping, jitter, and packet loss per hub—but a Wi-Fi or cable line can look completely green while idle and still collapse the moment household traffic hits.
+2. **Basic speed tests (`speedtest.net`)** run over TCP against a nearby ISP-hosted server. They don't measure unordered 64-tick UDP packet loss, consecutive burst drops, or upload-vs-download loss asymmetry—and saturating bandwidth mid-match actively lags CS2 further.
+3. **Carrier route diagnostics (`Hiperz` `.bat`)** take ~20 minutes and route players to a third-party vendor, while FACEIT's own lag guide (`KB 9935324381084`) warns that disconnecting for **more than 5 minutes triggers a leaver ban**.
+
+`/faceit` prototypes the missing **30–60 second Tier-0 self-triage layer**:
+- **60-Second Safe Mid-Match Check:** Zero bandwidth saturation (safe during a tactical timeout under the 5-minute leaver clock) to catch intermittent Windows Wi-Fi roaming spikes and live UDP packet loss while the lag is actually happening.
+- **30-Second Full Loaded Check:** Measures Quiet Internet → While Downloading → While Uploading to isolate router bufferbloat, asymmetric coax upload loss, and local Wi-Fi jitter.
+- **Structured Support Escalation (`KB 15644877597596`):** Only escalates clean home connections, generating a one-click copyable ticket summary (ISP/ASN, idle vs. loaded 64-tick UDP metrics, support category, and fill-in Match ID / Wired vs. Wi-Fi fields) plus a targeted ~25-second `AS60068` route trace helper.
+- **Built-in Reviewer Presets:** Click **Wi-Fi Spike**, **Upload Bloat**, **Upload Loss**, or **ISP Detour** right under the hero to preview every diagnostic verdict even from a clean office fiber connection.
+
+---
+
+## Technical Architecture
+
+| Component | Implementation |
+|---|---|
+| **64-Tick UDP Stream** | Unordered, zero-retransmit WebRTC DataChannel (`ordered: false, maxRetransmits: 0`) at 64 Hz with asymmetric CS2 packet sizing (**64B ↑ `usercmd` → 512B ↓ `world snapshot`**) via [`node-datachannel`](https://github.com/murat-dogan/node-datachannel). |
+| **Directional Loss Tracking** | Authoritative per-phase sequence tracking over a companion reliable control channel separates **Upload % vs. Download %** packet loss and longest consecutive dropped-tick streaks. |
+| **Split-Plane Bandwidth ($0 Egress)** | Each 64-tick UDP check transfers **< 1 MB** on the UDP node (single-port ICE-UDP mux on `40000/udp`), while multi-hundred-Mbps download/upload stress runs in a background **Web Worker** against a Cloudflare Edge Worker (`speed.jonnyhwang.com`, with automatic failover to `speed.cloudflare.com`). |
+| **Live Demo Scope** | One live UDP measurement node currently runs in **Chicago (`udp-ord.jonnyhwang.com`)**; in production, co-locating lightweight nodes inside regional server clusters (e.g., DataPacket `AS60068`) validates both local lines and regional peering at minimal cost. |
+
+---
+
+## Run Locally
+
+```bash
+cd server
+npm install
+npm start
+```
+
+Open **http://localhost:8787/faceit.html** (or `/bufferbloat.html`, `/index.html`).
+
+To run the automated 64B-up / 512B-down WebRTC UDP verification suite:
+
+```bash
+cd server
+npm test
+```
+
+See [`server/README.md`](./server/README.md) and [`server/setup-vultr.sh`](./server/setup-vultr.sh) for Linux VPS / Fly.io deployment details.
+
+---
+
+## Disclaimer
+
+`/faceit` is an independent community prototype / portfolio showcase and is **not** affiliated with, endorsed by, or sponsored by ESL FACEIT Group, FACEIT Ltd., or Valve Corporation. All live measurements target independent test endpoints and never contact live FACEIT game servers or user accounts.
