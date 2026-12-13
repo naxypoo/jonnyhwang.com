@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Catalog Intake — Supplier CSV to Shopify Draft Importer</title>
+  <style>
+    :root {
+      --bg: #090b0f;
+      --surface: #11151d;
+      --surface-2: #161c27;
+      --surface-3: #1c2432;
+      --border: #252e3f;
+      --border-soft: rgba(255, 255, 255, 0.06);
+      --text: #edf1f7;
+      --muted: #8e99ad;
+      --dim: #606b7f;
+
+      --accent: #ff5500;
+      --accent-hover: #ff6a1f;
+      --accent-soft: rgba(255, 85, 0, 0.14);
+
+      --ok-bg: rgba(16, 185, 129, 0.13);
+      --ok-fg: #34d399;
+      --ok-bd: rgba(16, 185, 129, 0.34);
+
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-fg: #fbbf24;
+      --warn-bd: rgba(245, 158, 11, 0.38);
+
+      --err-bg: rgba(244, 63, 94, 0.14);
+      --err-fg: #fb7185;
+      --err-bd: rgba(244, 63, 94, 0.38);
+
+      --info-bg: rgba(56, 189, 248, 0.12);
+      --info-fg: #38bdf8;
+      --info-bd: rgba(56, 189, 248, 0.32);
+
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .mono { font-family: var(--mono); }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .app {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 16px 18px 56px;
+    }
+
+    /* Top Navigation Bar */
+    .topnav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+    }
+
+    .nav-link:hover {
+      border-color: #3a4760;
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .nav-center {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Hero & Operational Context Strip */
+    .header-block {
+      margin-bottom: 16px;
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(255, 85, 0, 0.65);
+      flex-shrink: 0;
+    }
+
+    .title-row h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .schema-chip {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: #ff9c6e;
+      border: 1px solid rgba(255, 85, 0, 0.35);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 860px;
+    }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 860px) {
+      .why-grid { grid-template-columns: 1fr; }
+    }
+
+    .why-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .why-card-head {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .why-num {
+      color: var(--accent);
+    }
+
+    .why-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.48;
+    }
+
+    /* Controls, Upload & Export Panel */
+    .control-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .controls-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .input-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .input-group input[type="number"] {
+      width: 56px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid #354259;
+      background: #0b0f16;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .input-group input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .toggle-btn:hover {
+      border-color: #3a4760;
+      color: var(--text);
+    }
+
+    .toggle-btn.is-on {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: #d1fae5;
+    }
+
+    .toggle-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dim);
+      flex-shrink: 0;
+    }
+
+    .toggle-btn.is-on .toggle-dot {
+      background: var(--ok-fg);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+    }
+
+    .count-chip {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #090b0f;
+      font-weight: 800;
+      font-size: 12.5px;
+      transition: background 0.12s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-3);
+      border-color: #3d4b64;
+      color: #ffffff;
+    }
+
+    /* Drop-zone & Search Row */
+    .source-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .dropzone {
+      flex: 1;
+      min-width: 280px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 6px;
+      border: 1px dashed #344056;
+      background: #0d1118;
+      font-size: 12px;
+      color: var(--muted);
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .dropzone.drag-over {
+      border-color: var(--accent);
+      background: rgba(255, 85, 0, 0.08);
+      color: #ffffff;
+    }
+
+    .drop-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .source-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--info-bg);
+      color: var(--info-fg);
+      border: 1px solid var(--info-bd);
+    }
+
+    .source-badge.custom {
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+      border-color: var(--ok-bd);
+    }
+
+    .drop-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #0d1118;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      min-width: 220px;
+    }
+
+    .search-box input {
+      background: none;
+      border: 0;
+      outline: none;
+      color: var(--text);
+      font-size: 12px;
+      width: 100%;
+    }
+
+    .search-box input::placeholder { color: var(--dim); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 11px;
+    }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      margin-top: 2px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--dim);
+    }
+
+    /* Sanity Warning Banner */
+    .warning-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-bd);
+      color: #fde68a;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .warning-banner.hidden { display: none; }
+
+    .warn-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+    }
+
+    .warn-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .warn-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: rgba(245, 158, 11, 0.22);
+      color: var(--warn-fg);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .warn-filter-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(0, 0, 0, 0.25);
+      color: #fde68a;
+    }
+
+    .warn-filter-btn:hover { background: rgba(245, 158, 11, 0.24); }
+    .warn-filter-btn.active {
+      background: var(--warn-fg);
+      color: #090b0f;
+      font-weight: 700;
+    }
+
+    /* Main Preview Table */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .toolbar-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow-x: auto;
+    }
+
+    table.catalog-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
+    }
+
+    table.catalog-table thead th {
+      text-align: left;
+      padding: 9px 11px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #0d1118;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.catalog-table thead th.num,
+    table.catalog-table tbody td.num {
+      text-align: right;
+    }
+
+    table.catalog-table thead th.chk-col,
+    table.catalog-table tbody td.chk-col {
+      width: 36px;
+      padding-right: 4px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .row-check,
+    #select-all-visible {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    tr.item-row {
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    tr.item-row td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    tr.item-row:hover { background: rgba(255, 255, 255, 0.028); }
+    tr.item-row.is-open { background: var(--surface-2); }
+    tr.item-row.is-open td { border-bottom-color: transparent; }
+    tr.item-row.is-expired { opacity: 0.65; }
+    tr.item-row.is-excluded { opacity: 0.42; }
+    tr.item-row.is-excluded .price-main { color: var(--dim); }
+
+    .sku-col {
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+
+    .sku-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .chev {
+      font-size: 10px;
+      color: var(--dim);
+      display: inline-block;
+      transition: transform 0.12s ease, color 0.12s ease;
+    }
+
+    tr.item-row.is-open .chev {
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+
+    .barcode-sub {
+      margin-top: 2px;
+      font-size: 10.5px;
+      color: var(--dim);
+      padding-left: 16px;
+    }
+
+    .barcode-sub.missing { color: var(--warn-fg); font-weight: 600; }
+
+    .title-main {
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+      max-width: 340px;
+    }
+
+    .handle-sub {
+      margin-top: 2px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--dim);
+      word-break: break-all;
+    }
+
+    .vendor-main { color: #cbd5e1; font-weight: 500; white-space: nowrap; }
+    .type-sub {
+      margin-top: 3px;
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+
+    .price-main {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--ok-fg);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .cost-sub {
+      margin-top: 2px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .margin-sub {
+      margin-top: 1px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--dim);
+      white-space: nowrap;
+    }
+
+    .date-main {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .date-sub {
+      margin-top: 2px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--dim);
+      white-space: nowrap;
+    }
+
+    .date-sub.expired { color: var(--err-fg); font-weight: 600; }
+
+    .badges-col {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 140px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge.b-draft {
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .badge.b-box {
+      background: var(--info-bg);
+      color: var(--info-fg);
+      border-color: var(--info-bd);
+    }
+
+    .badge.b-warn {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      border-color: var(--warn-bd);
+    }
+
+    .badge.b-err {
+      background: var(--err-bg);
+      color: var(--err-fg);
+      border-color: var(--err-bd);
+    }
+
+    /* Row Inspector Drawer */
+    tr.inspector-row td {
+      padding: 0;
+      background: #0c1017;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .inspector-inner {
+      padding: 14px 16px 16px 26px;
+      border-left: 2px solid var(--accent);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .inspector-inner { grid-template-columns: 1fr; }
+    }
+
+    .insp-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 11px 12px;
+    }
+
+    .insp-head {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    .kv-table td {
+      padding: 4px 0;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    .kv-table tr:last-child td { border-bottom: 0; }
+
+    .kv-k {
+      width: 145px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--dim);
+      padding-right: 8px;
+    }
+
+    .kv-v {
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .kv-v.stripped {
+      color: var(--err-fg);
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+
+    .desc-preview {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 5px;
+      background: #0b0f15;
+      border: 1px solid var(--border-soft);
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    .desc-preview p { margin: 0 0 5px; }
+    .desc-preview p:last-child { margin-bottom: 0; }
+    .desc-preview ul { margin: 0 0 6px; padding-left: 16px; }
+
+    .char-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ok-fg);
+      margin-left: 6px;
+    }
+
+    /* Schema Reference Drawer */
+    details.schema-drawer {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    details.schema-drawer summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 9px 13px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.schema-drawer summary::-webkit-details-marker { display: none; }
+    details.schema-drawer summary:hover { color: var(--text); }
+
+    .schema-cols {
+      padding: 10px 13px 13px;
+      border-top: 1px solid var(--border-soft);
+      background: #0d1118;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+
+    .col-pill {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--dim);
+    }
+
+    .col-pill.populated {
+      border-color: rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .page-footer {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    .page-footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .page-footer a:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 99;
+      padding: 9px 14px;
+      border-radius: 7px;
+      background: #141c28;
+      border: 1px solid var(--ok-bd);
+      color: var(--ok-fg);
+      font-family: var(--mono);
+      font-size: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.is-error {
+      border-color: var(--err-bd);
+      color: var(--err-fg);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Navigation Bar -->
+    <nav class="topnav" aria-label="Utility navigation">
+      <a href="/" class="nav-link">← Back to Resume</a>
+      <span class="nav-center">Client-Side · Zero Server · Shopify 2026 Schema</span>
+      <a id="github-nav-link" href="https://github.com/naxypoo/jonnyhwang.com/blob/main/catalog.html" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub ↗</a>
+    </nav>
+
+    <!-- Purpose & Why This Exists -->
+    <header class="header-block">
+      <div class="title-row">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1>Catalog Intake</h1>
+        <span class="schema-chip">14-COL SUPPLIER → 61-COL SHOPIFY DRAFT</span>
+      </div>
+      <p class="subtitle">
+        Automates supplier-to-Shopify product listing prep—turning messy B2B distributor sheets into validated 61-column Shopify draft imports in one click.
+      </p>
+
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="why-card-head"><span class="why-num">01</span> Streamlines Listing Creation</div>
+          <p>Maps 14 raw supplier columns into Shopify's exact 61-column product template (cleaned titles, deduplicated slugs, barcodes, tags, descriptions, and SEO fields) in seconds instead of manual spreadsheet cleanup.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-card-head"><span class="why-num">02</span> Fixes Pack-vs-Box Pricing Traps</div>
+          <p>Supplier sheets list per-pack wholesale costs alongside <span class="mono">Order Unit</span> (10–24 packs/box). Multiplying automatically prevents booster boxes from being listed at single-pack cost.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-card-head"><span class="why-num">03</span> Blocks Incomplete Listings From Going Live</div>
+          <p>Automatically filters expired pre-order cutoffs, strips internal vendor URLs and carton notes, and locks every row to <span class="mono">Status: Draft</span> + unpublished because distributor CSVs lack images and shipping weights.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Controls, Upload & Export Bar -->
+    <section class="control-panel" aria-label="Pricing controls and CSV import/export">
+      <div class="controls-top">
+        <div class="controls-left">
+          <label class="input-group" for="markup-input">
+            <span>Markup %</span>
+            <input id="markup-input" type="number" min="0" max="500" step="1" value="35" oninput="recomputeAndRender()" />
+          </label>
+
+          <button id="btn-round99" type="button" class="toggle-btn is-on" onclick="toggleOpt('round99')">
+            <span class="toggle-dot"></span>
+            <span>Round to .99</span>
+          </button>
+
+          <button id="btn-box-pricing" type="button" class="toggle-btn is-on" onclick="toggleOpt('boxPricing')">
+            <span class="toggle-dot"></span>
+            <span>Box Pricing (Cost × Unit)</span>
+          </button>
+
+          <button id="btn-hide-expired" type="button" class="toggle-btn is-on" onclick="toggleOpt('hideExpired')">
+            <span class="toggle-dot"></span>
+            <span>Hide Expired Cutoffs</span>
+            <span id="expired-chip" class="count-chip tabular">0 hidden</span>
+          </button>
+        </div>
+
+        <div class="export-actions">
+          <button id="btn-export" type="button" class="btn-primary" onclick="exportShopifyCsv()">
+            <span id="export-label">Export Shopify CSV (0 rows)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="source-row">
+        <div id="dropzone" class="dropzone">
+          <div class="drop-left">
+            <span id="source-badge" class="source-badge">SYNTHETIC DEMO</span>
+            <span id="source-label">Loaded <strong>sample-distributor.csv</strong> (100% synthetic USD dataset) — or drop any 14-column supplier CSV here</span>
+          </div>
+          <div class="drop-actions">
+            <input id="csv-file-input" type="file" accept=".csv,text/csv" style="display:none" onchange="handleFileInput(event)" />
+            <button type="button" class="btn-secondary" onclick="document.getElementById('csv-file-input').click()">Upload CSV</button>
+            <button type="button" class="btn-secondary" onclick="downloadSampleCsv()">Raw Sample</button>
+            <button id="btn-reset-sample" type="button" class="btn-secondary" style="display:none" onclick="loadSampleData()">Reset Sample</button>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Filter title, SKU, vendor..." oninput="renderTableOnly()" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary KPI Strip -->
+    <section id="kpi-grid" class="kpi-grid" aria-label="Import summary metrics"></section>
+
+    <!-- Sanity Warning Banner -->
+    <div id="warning-banner" class="warning-banner hidden" role="status">
+      <div id="warning-list" class="warn-list"></div>
+      <button id="btn-warn-filter" type="button" class="warn-filter-btn" onclick="toggleWarningsOnly()">Show Flagged Rows Only</button>
+    </div>
+
+    <!-- Preview Table Toolbar -->
+    <div class="table-toolbar">
+      <span id="table-title" class="toolbar-title">Validated Shopify Draft Output</span>
+      <div class="toolbar-right">
+        <span>Click any row to inspect Raw 14-Col Input vs. 61-Col Shopify Output</span>
+      </div>
+    </div>
+
+    <!-- Live Preview Table -->
+    <div class="table-wrap">
+      <table class="catalog-table">
+        <thead>
+          <tr>
+            <th class="chk-col"><input id="select-all-visible" type="checkbox" checked aria-label="Select all visible rows" /></th>
+            <th>SKU / Barcode</th>
+            <th>Cleaned Title &amp; Handle</th>
+            <th>Vendor / Type</th>
+            <th class="num">Cost → Price</th>
+            <th>Release / Cutoff</th>
+            <th>Guards &amp; Flags</th>
+          </tr>
+        </thead>
+        <tbody id="catalog-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- 61-Column Shopify Schema Audit Strip -->
+    <details class="schema-drawer">
+      <summary>
+        <span id="schema-summary-text">Shopify 2026 Output Schema Audit — Exact 61 Columns</span>
+        <span>Show Columns ▾</span>
+      </summary>
+      <div id="schema-cols" class="schema-cols"></div>
+    </details>
+
+    <footer class="page-footer">
+      <span>100% browser-side processing — uploaded supplier CSVs never leave your device · Pre-loaded dataset is completely synthetic</span>
+      <span><a href="/">jonnyhwang.com</a> · <a id="github-footer-link" href="https://github.com/naxypoo/jonnyhwang.com/blob/main/catalog.html" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    const GITHUB_URL = "https://github.com/naxypoo/jonnyhwang.com/blob/main/catalog.html";
+    const REQUIRED_HEADERS = ["Product Name", "Wholesale Price", "Order Unit", "Product Code", "Manufacturers"];
+
+    // Exact 61-column Shopify 2026 Product CSV Template (exact header order)
+    const SHOPIFY_HEADERS = [
+      "Title",
+      "URL handle",
+      "Description",
+      "Vendor",
+      "Product category",
+      "Type",
+      "Tags",
+      "Published on online store",
+      "Status",
+      "SKU",
+      "Variant Barcodes",
+      "Option1 name",
+      "Option1 value",
+      "Option1 Linked To",
+      "Option2 name",
+      "Option2 value",
+      "Option2 Linked To",
+      "Option3 name",
+      "Option3 value",
+      "Option3 Linked To",
+      "Price",
+      "Compare-at price",
+      "Cost per item",
+      "Charge tax",
+      "Tax code",
+      "Unit price total measure",
+      "Unit price total measure unit",
+      "Unit price base measure",
+      "Unit price base measure unit",
+      "Inventory tracker",
+      "Inventory quantity",
+      "Continue selling when out of stock",
+      "Weight value (grams)",
+      "Weight unit for display",
+      "Requires shipping",
+      "Fulfillment service",
+      "Product image URL",
+      "Image position",
+      "Image alt text",
+      "Variant image URL",
+      "Gift card",
+      "SEO title",
+      "SEO description",
+      "Color (product.metafields.shopify.color-pattern)",
+      "Google Shopping / Google product category",
+      "Google Shopping / Gender",
+      "Google Shopping / Age group",
+      "Google Shopping / Manufacturer part number (MPN)",
+      "Google Shopping / Ad group name",
+      "Google Shopping / Ads labels",
+      "Google Shopping / Condition",
+      "Google Shopping / Custom product",
+      "Google Shopping / Custom label 0",
+      "Google Shopping / Custom label 1",
+      "Google Shopping / Custom label 2",
+      "Google Shopping / Custom label 3",
+      "Google Shopping / Custom label 4",
+      "Packed product length",
+      "Packed product width",
+      "Packed product height",
+      "Packed product dimension unit",
+    ];
+
+    const POPULATED_COLUMNS = new Set([
+      "Title",
+      "URL handle",
+      "Description",
+      "Vendor",
+      "Product category",
+      "Type",
+      "Tags",
+      "Published on online store",
+      "Status",
+      "SKU",
+      "Variant Barcodes",
+      "Option1 name",
+      "Option1 value",
+      "Price",
+      "Cost per item",
+      "Charge tax",
+      "Inventory tracker",
+      "Inventory quantity",
+      "Continue selling when out of stock",
+      "Requires shipping",
+      "Fulfillment service",
+      "Gift card",
+      "SEO title",
+      "SEO description",
+    ]);
+
+    // 100% synthetic B2B supplier dataset (20 rows, fictional games/publishers/SKUs/barcodes/USD costs)
+    // Dates are computed dynamically relative to new Date() at runtime so the demo never suffers date-rot.
+    const SAMPLE_ITEMS = [
+      { sku: "DIST-10001", jan: "9990001000011", mfg: "Kurogane Games ", name: '"Aether Clash" TCG Booster Pack Set 02 -Skybreak-', status: "Pre-order", inStockDays: null, releaseDays: 65, releaseMode: "within", deadlineDays: 33, pieces: "240 packs(carton = 20 box x 12 packs)", unit: 12, retail: "3.99", wholesale: "2.85" },
+      { sku: "DIST-10002", jan: "9990001000028", mfg: "Solstice Works ", name: '"Mecha Rift" Card Game Starter Deck Crimson Core SｰSD01', status: "Pre-order", inStockDays: 99, releaseDays: 102, releaseMode: "ymd", deadlineDays: 54, pieces: "24 pieces(carton = 4 box x 6 pieces)", unit: 1, retail: "18.99", wholesale: "12.40" },
+      { sku: "DIST-10003", jan: "9990001000035", mfg: "Solstice Works ", name: '"Mecha Rift" Card Game Starter Deck Cobalt Core SｰSD02', status: "Pre-order", inStockDays: 99, releaseDays: 102, releaseMode: "ymd", deadlineDays: 54, pieces: "24 pieces(carton = 4 box x 6 pieces)", unit: 1, retail: "18.99", wholesale: "12.40" },
+      { sku: "DIST-10004", jan: "9990001000042", mfg: "Solstice Works", name: '"Mecha Rift" Card Game Booster Pack Vol. 1 -Ignition Echo- S01ｰBP', status: "Tentative Pre-order", inStockDays: 99, releaseDays: 102, releaseMode: "ymd", deadlineDays: 54, pieces: "240 packs(carton = 12 box x 20 packs)", unit: 20, retail: "3.25", wholesale: "2.40" },
+      { sku: "DIST-10005", jan: "9990001000059", mfg: "Vanguard Toy Co.", name: '"Starfall Chronicles" Booster Pack BT07 (Astral Horizon)', status: "Pre-order", inStockDays: 73, releaseDays: 75, releaseMode: "ymd", deadlineDays: 38, pieces: "576 packs(carton = 24 box x 24 packs)", unit: 24, retail: "3.50", wholesale: "2.55" },
+      { sku: "DIST-10006", jan: "9990001000066", mfg: "Apex Hobby", name: "Drift Tactics Collector Edition Box Vol. 4", status: "Pre-order", inStockDays: null, releaseDays: 77, releaseMode: "ymd", deadlineDays: 43, pieces: "12 pieces(carton = 12 pieces)", unit: 1, retail: "64.99", wholesale: "42.00" },
+      { sku: "DIST-10007", jan: "9990001000073", mfg: "Nova Card Studio", name: '"Chrono Forge" TCG Booster Pack "Eclipse Protocol"', status: "Tentative Pre-order", inStockDays: 101, releaseDays: 103, releaseMode: "ymd", deadlineDays: 59, pieces: "320 packs(carton = 20 box x 16 packs)", unit: 16, retail: "4.25", wholesale: "3.10" },
+      { sku: "DIST-10008", jan: "", mfg: "Apex Hobby ", name: '"Valkyrie Pulse" Special Anniversary Collection Box', status: "Pre-order", inStockDays: null, releaseDays: 47, releaseMode: "ymd", deadlineDays: 22, pieces: "", unit: 1, retail: "54.99", wholesale: "36.50" },
+      { sku: "DIST-10009", jan: "9990001000097", mfg: "Kurogane Games", name: '"Aether Clash" TCG Starter Deck Iron Vanguard', status: "Pre-order", inStockDays: 38, releaseDays: 40, releaseMode: "ymd", deadlineDays: 14, pieces: "", unit: 1, retail: "22.00", wholesale: "14.50" },
+      { sku: "DIST-10010", jan: "9990001000103", mfg: "Kurogane Games", name: '"Aether Clash" TCG Starter Deck Iron Vanguard', status: "Tentative Pre-order", inStockDays: 59, releaseDays: 61, releaseMode: "ymd", deadlineDays: 36, pieces: "48 pieces(carton = 8 box x 6 pieces)", unit: 1, retail: "22.00", wholesale: "14.50" },
+      { sku: "DIST-10011", jan: "9990001000110", mfg: "Vanguard Toy Co.", name: '"Starfall Chronicles" Deluxe Deck Box Set -Voidwalker-', status: "Pre-order", inStockDays: null, releaseDays: 85, releaseMode: "within", deadlineDays: 50, pieces: "6 set(carton = 6 set)", unit: 1, retail: "69.99", wholesale: "48.00" },
+      { sku: "DIST-10012", jan: "9990001000127", mfg: "Nova Card Studio ", name: '"Chrono Forge" TCG Booster Pack Vol. 3 -Shattered Crown-', status: "Tentative Pre-order", inStockDays: 116, releaseDays: 118, releaseMode: "ymd", deadlineDays: 75, pieces: "192 packs(carton = 16 box x 12 packs)", unit: 12, retail: "4.50", wholesale: "3.45" },
+      { sku: "DIST-10013", jan: "9990001000134", mfg: "Apex Hobby", name: "Drift Tactics Booster Pack Series 05 -Turbo Zero-", status: "Pre-order", inStockDays: null, releaseDays: 115, releaseMode: "within", deadlineDays: 68, pieces: "200 packs(carton = 20 box x 10 packs)", unit: 10, retail: "3.80", wholesale: "2.75" },
+      { sku: "DIST-10014", jan: "9990001000141", mfg: "Solstice Works", name: '"Mecha Rift" Card Game Trial Deck Overdrive', status: "Pre-order", inStockDays: 66, releaseDays: 68, releaseMode: "ymd", deadlineDays: 28, pieces: "", unit: 1, retail: "19.99", wholesale: "13.25" },
+      { sku: "DIST-10015", jan: "9990001000158", mfg: "Vanguard Toy Co.", name: '"Starfall Chronicles" Premium Booster Pack -Nova Burst-', status: "Tentative Pre-order", inStockDays: 87, releaseDays: 89, releaseMode: "ymd", deadlineDays: 48, pieces: "320 packs(carton = 16 box x 20 packs)", unit: 20, retail: "3.60", wholesale: "2.65" },
+      { sku: "DIST-10016", jan: "9990001000165", mfg: "Nova Card Studio", name: '"Chrono Forge" Dual Starter Set -Dawn & Dusk-', status: "Pre-order", inStockDays: null, releaseDays: 95, releaseMode: "ymd", deadlineDays: 61, pieces: "12 pieces(carton = 12 pieces)", unit: 1, retail: "34.99", wholesale: "23.50" },
+      { sku: "DIST-10017", jan: "9990001000172", mfg: "Kurogane Games", name: '"Aether Clash" TCG Booster Pack Set 01 -First Dawn-', status: "Pre-order", inStockDays: 7, releaseDays: 9, releaseMode: "ymd", deadlineDays: -30, pieces: "240 packs(carton = 20 box x 12 packs)", unit: 12, retail: "3.99", wholesale: "2.85" },
+      { sku: "DIST-10018", jan: "9990001000189", mfg: "Vanguard Toy Co.", name: '"Starfall Chronicles" Booster Pack BT06 (Solaris Gate)', status: "Tentative Pre-order", inStockDays: 15, releaseDays: 17, releaseMode: "ymd", deadlineDays: -18, pieces: "576 packs(carton = 24 box x 24 packs)", unit: 24, retail: "3.50", wholesale: "2.55" },
+      { sku: "DIST-10019", jan: "9990001000196", mfg: "Apex Hobby", name: "Drift Tactics Starter Deck Apex Runner SｰST09", status: "Pre-order", inStockDays: 5, releaseDays: 7, releaseMode: "ymd", deadlineDays: -12, pieces: "48 pieces(carton = 4 box x 12 pieces)", unit: 1, retail: "17.99", wholesale: "11.80" },
+      { sku: "DIST-10020", jan: "9990001000202", mfg: "Solstice Works ", name: '"Valkyrie Pulse" Booster Pack Vol. 2 -Iron Wings-', status: "Tentative Pre-order", inStockDays: null, releaseDays: 25, releaseMode: "within", deadlineDays: -8, pieces: "160 packs(carton = 16 box x 10 packs)", unit: 10, retail: "4.10", wholesale: "3.00" },
+    ];
+
+    function buildSampleCsv() {
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const addDays = (days) => new Date(base.getFullYear(), base.getMonth(), base.getDate() + days);
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const fmtIso = (dt) => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+      const fmtSlash = (dt) => " " + dt.getFullYear() + "/" + (dt.getMonth() + 1) + "/" + dt.getDate();
+      const fmtWithin = (dt) => "Within " + dt.getFullYear() + "/" + (dt.getMonth() + 1);
+      const q = (val) => '"' + String(val ?? "").replace(/"/g, '""') + '"';
+
+      const header = '"Categories","Product Code","JAN Code","Manufacturers","Product Name","Product status","In-stock Date","Release Date","Pre-order Deadline","Number of Pieces","Order Unit","Retail Price","Wholesale Price","URL"';
+      const lines = [header];
+
+      for (const item of SAMPLE_ITEMS) {
+        const inStock = item.inStockDays === null ? "" : fmtIso(addDays(item.inStockDays));
+        const releaseDt = addDays(item.releaseDays);
+        const release = item.releaseMode === "within" ? fmtWithin(releaseDt) : fmtSlash(releaseDt);
+        const deadline = fmtIso(addDays(item.deadlineDays));
+        const url = "https://b2b.example-dist.invalid/products/" + item.sku;
+
+        lines.push([
+          q("Card"),
+          q(item.sku),
+          q(item.jan),
+          q(item.mfg),
+          q(item.name),
+          q(item.status),
+          q(inStock),
+          q(release),
+          q(deadline),
+          q(item.pieces),
+          item.unit,
+          item.retail,
+          item.wholesale,
+          q(url),
+        ].join(","));
+      }
+
+      return lines.join("\n");
+    }
+
+    const state = {
+      sourceName: "sample-distributor.csv",
+      isCustom: false,
+      rawRows: [],
+      transformed: [],
+      exportable: [],
+      expiredCount: 0,
+      warnings: { missingBarcode: 0, dedupedHandles: 0, badCost: 0 },
+      opts: {
+        markupPct: 35,
+        round99: true,
+        boxPricing: true,
+        hideExpired: true,
+        warningsOnly: false,
+      },
+      expandedIds: new Set(),
+      excludedIds: new Set(),
+    };
+
+    const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // RFC 4180 compliant CSV parser (handles BOM, CRLF/LF, quoted commas, doubled quotes)
+    function parseCsv(text) {
+      const clean = String(text || "").replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field);
+            field = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      const nonEmpty = rows.filter((r) => r.some((cell) => String(cell || "").trim() !== ""));
+      if (!nonEmpty.length) return { headers: [], rows: [] };
+
+      const headers = nonEmpty[0].map((h) => String(h || "").trim());
+      const parsedRows = nonEmpty.slice(1).map((cols, idx) => {
+        const obj = { _rowIdx: idx + 1 };
+        headers.forEach((h, i) => {
+          obj[h] = cols[i] !== undefined ? cols[i] : "";
+        });
+        return obj;
+      });
+      return { headers, rows: parsedRows };
+    }
+
+    // RFC 4180 CSV serializer
+    function csvEscape(val) {
+      const s = String(val ?? "");
+      if (/[",\r\n]/.test(s)) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function cleanTitleText(raw) {
+      return String(raw || "")
+        .replace(/[ｰー–—−]/g, "-")
+        .replace(/[“”]/g, '"')
+        .replace(/[‘’]/g, "'")
+        .replace(/"+/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function slugify(title) {
+      const base = String(title || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return base || "product";
+    }
+
+    function parseReleaseInfo(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return { display: "TBA", monthTag: "" };
+
+      // Matches "2027/3/25" or "2027-03-25"
+      const full = s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (full) {
+        const y = Number(full[1]);
+        const m = Number(full[2]);
+        const d = Number(full[3]);
+        const mName = MONTH_NAMES[m - 1] || "";
+        return {
+          display: mName ? mName + " " + d + ", " + y : s,
+          monthTag: mName ? mName + " " + y : "",
+        };
+      }
+
+      // Matches "Within 2027/2" or "2027/2"
+      const ym = s.match(/(\d{4})[\/\-](\d{1,2})/);
+      if (ym) {
+        const y = Number(ym[1]);
+        const m = Number(ym[2]);
+        const mName = MONTH_NAMES[m - 1] || "";
+        return {
+          display: mName ? mName + " " + y + " (Est.)" : s,
+          monthTag: mName ? mName + " " + y : "",
+        };
+      }
+
+      return { display: s, monthTag: "" };
+    }
+
+    function parseDeadlineDate(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return null;
+      const m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+      if (!m) return null;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59);
+    }
+
+    function isDeadlineExpired(raw) {
+      const dt = parseDeadlineDate(raw);
+      if (!dt) return false;
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return dt < todayStart;
+    }
+
+    function truncateClean(str, maxLen) {
+      const s = String(str || "").trim();
+      if (s.length <= maxLen) return s;
+      const cut = s.slice(0, maxLen - 1);
+      const lastSpace = cut.lastIndexOf(" ");
+      return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut).trim() + "…";
+    }
+
+    function computePrice(cost, markupPct, round99) {
+      if (!Number.isFinite(cost) || cost <= 0) return 0;
+      const raw = cost * (1 + markupPct / 100);
+      const exact = Math.round(raw * 100) / 100;
+      if (!round99) return exact;
+      return Math.max(0.99, Math.ceil(exact) - 0.01);
+    }
+
+    function transformAllRows() {
+      const markupInput = document.getElementById("markup-input");
+      const parsedMarkup = parseFloat(markupInput.value);
+      state.opts.markupPct = Number.isFinite(parsedMarkup) && parsedMarkup >= 0 ? parsedMarkup : 35;
+
+      const { markupPct, round99, boxPricing, hideExpired } = state.opts;
+      const handleCounts = new Map();
+
+      let expiredCount = 0;
+      let missingBarcode = 0;
+      let dedupedHandles = 0;
+      let badCost = 0;
+
+      const results = [];
+
+      for (const raw of state.rawRows) {
+        const sku = String(raw["Product Code"] || "").trim();
+        const id = sku + "-" + raw._rowIdx;
+        const rawJan = String(raw["JAN Code"] || "").trim();
+        const vendor = String(raw["Manufacturers"] || "").trim() || "Unknown Vendor";
+        const baseTitle = cleanTitleText(raw["Product Name"]);
+        const deadlineRaw = String(raw["Pre-order Deadline"] || "").trim();
+        const releaseInfo = parseReleaseInfo(raw["Release Date"]);
+        const orderUnitRaw = parseInt(String(raw["Order Unit"] || "1").trim(), 10);
+        const orderUnit = Number.isFinite(orderUnitRaw) && orderUnitRaw > 0 ? orderUnitRaw : 1;
+        const wholesaleRaw = parseFloat(String(raw["Wholesale Price"] || "0").replace(/[^0-9.\-]/g, ""));
+        const unitWholesale = Number.isFinite(wholesaleRaw) ? wholesaleRaw : 0;
+
+        const expired = isDeadlineExpired(deadlineRaw);
+        if (expired) expiredCount++;
+
+        const isBoxRow = boxPricing && orderUnit > 1;
+        const finalTitle = isBoxRow
+          ? baseTitle + " (Box of " + orderUnit + " Packs)"
+          : baseTitle;
+
+        const costPerItem = isBoxRow ? unitWholesale * orderUnit : unitWholesale;
+        const sellPrice = computePrice(costPerItem, markupPct, round99);
+        const marginPct = sellPrice > 0 ? ((sellPrice - costPerItem) / sellPrice) * 100 : 0;
+
+        let productType = "Trading Card Game";
+        if (isBoxRow) productType = "Booster Box";
+        else if (/\bdeck\b/i.test(baseTitle)) productType = "Starter Deck";
+
+        // Barcode validation (13-digit numeric -> ean:<JAN>)
+        const validBarcode = /^\d{13}$/.test(rawJan);
+        const variantBarcode = validBarcode ? "ean:" + rawJan : "";
+
+        // Tags (deduplicated clean comma list)
+        const tagSet = new Set(["Pre-Order", vendor, productType]);
+        if (releaseInfo.monthTag) tagSet.add(releaseInfo.monthTag);
+        const tags = [...tagSet].filter(Boolean).join(", ");
+
+        // Clean HTML description (never leaks distributor URL, In-stock Date, or raw carton strings)
+        const descBullets = [
+          "<li><strong>Estimated Release:</strong> " + esc(releaseInfo.display) + "</li>",
+          deadlineRaw ? "<li><strong>Pre-order Cutoff:</strong> " + esc(deadlineRaw) + "</li>" : "",
+          isBoxRow ? "<li><strong>Configuration:</strong> Sealed Booster Box (" + orderUnit + " packs per box)</li>" : "",
+        ].filter(Boolean).join("");
+
+        const descriptionHtml =
+          "<p>" + esc(finalTitle) + " by " + esc(vendor) + ".</p>" +
+          "<ul>" + descBullets + "</ul>" +
+          "<p><em>Pre-order Policy:</em> Orders containing pre-order items ship together once all items arrive in stock. Release dates are manufacturer estimates and subject to change.</p>";
+
+        const seoTitle = truncateClean(finalTitle, 70);
+        const seoDesc = truncateClean(
+          "Pre-order " + finalTitle + " from " + vendor + ". Estimated release: " + releaseInfo.display + ".",
+          160
+        );
+
+        const rowWarnings = [];
+        if (!validBarcode) rowWarnings.push("Missing/Invalid Barcode");
+        if (costPerItem <= 0) rowWarnings.push("Invalid Cost");
+
+        const expiredHidden = hideExpired && expired;
+        const manuallyExcluded = state.excludedIds.has(id);
+        const excluded = expiredHidden || manuallyExcluded;
+
+        // Deduplicate handles only among rows that are included in export (checked & not hidden-expired)
+        let handle = slugify(finalTitle);
+        let wasDeduped = false;
+        if (!excluded) {
+          const prevCount = handleCounts.get(handle) || 0;
+          handleCounts.set(handle, prevCount + 1);
+          if (prevCount > 0) {
+            handle = handle + "-" + (prevCount + 1);
+            wasDeduped = true;
+            rowWarnings.push("Handle Deduplicated");
+          }
+          if (!validBarcode) missingBarcode++;
+          if (wasDeduped) dedupedHandles++;
+          if (costPerItem <= 0) badCost++;
+        }
+
+        // Build exact 61-column Shopify row map
+        const shopify = {};
+        for (const h of SHOPIFY_HEADERS) shopify[h] = "";
+
+        shopify["Title"] = finalTitle;
+        shopify["URL handle"] = handle;
+        shopify["Description"] = descriptionHtml;
+        shopify["Vendor"] = vendor;
+        shopify["Product category"] = "Toys & Games > Games > Card Games > Trading Card Games";
+        shopify["Type"] = productType;
+        shopify["Tags"] = tags;
+        shopify["Published on online store"] = "FALSE";
+        shopify["Status"] = "Draft";
+        shopify["SKU"] = sku;
+        shopify["Variant Barcodes"] = variantBarcode;
+        shopify["Option1 name"] = "Title";
+        shopify["Option1 value"] = "Default Title";
+        shopify["Price"] = sellPrice > 0 ? sellPrice.toFixed(2) : "";
+        shopify["Compare-at price"] = "";
+        shopify["Cost per item"] = costPerItem > 0 ? costPerItem.toFixed(2) : "";
+        shopify["Charge tax"] = "TRUE";
+        shopify["Inventory tracker"] = "shopify";
+        shopify["Inventory quantity"] = "0";
+        shopify["Continue selling when out of stock"] = "DENY";
+        shopify["Requires shipping"] = "TRUE";
+        shopify["Fulfillment service"] = "manual";
+        shopify["Gift card"] = "FALSE";
+        shopify["SEO title"] = seoTitle;
+        shopify["SEO description"] = seoDesc;
+
+        results.push({
+          id,
+          raw,
+          shopify,
+          meta: {
+            sku,
+            unitWholesale,
+            orderUnit,
+            isBoxRow,
+            costPerItem,
+            sellPrice,
+            marginPct,
+            releaseDisplay: releaseInfo.display,
+            deadlineRaw,
+            expired,
+            expiredHidden,
+            manuallyExcluded,
+            excluded,
+            validBarcode,
+            wasDeduped,
+            warnings: rowWarnings,
+          },
+        });
+      }
+
+      state.transformed = results;
+      state.exportable = results.filter((r) => !r.meta.excluded);
+      state.expiredCount = expiredCount;
+      state.warnings = { missingBarcode, dedupedHandles, badCost };
+    }
+
+    function renderControls() {
+      document.getElementById("btn-round99").classList.toggle("is-on", state.opts.round99);
+      document.getElementById("btn-box-pricing").classList.toggle("is-on", state.opts.boxPricing);
+      document.getElementById("btn-hide-expired").classList.toggle("is-on", state.opts.hideExpired);
+      document.getElementById("expired-chip").textContent = state.opts.hideExpired
+        ? state.expiredCount + " hidden"
+        : state.expiredCount + " shown";
+
+      const expBtn = document.getElementById("btn-export");
+      expBtn.disabled = state.exportable.length === 0;
+      document.getElementById("export-label").textContent =
+        "Export Shopify CSV (" + state.exportable.length + " draft" + (state.exportable.length === 1 ? "" : "s") + ")";
+
+      const badge = document.getElementById("source-badge");
+      const label = document.getElementById("source-label");
+      const resetBtn = document.getElementById("btn-reset-sample");
+
+      if (state.isCustom) {
+        badge.textContent = "CUSTOM CSV";
+        badge.className = "source-badge custom";
+        label.innerHTML = "Loaded <strong>" + esc(state.sourceName) + "</strong> (" + state.rawRows.length + " rows · processed locally)";
+        resetBtn.style.display = "inline-flex";
+      } else {
+        badge.textContent = "SYNTHETIC DEMO";
+        badge.className = "source-badge";
+        label.innerHTML = "Loaded <strong>sample-distributor.csv</strong> (100% synthetic USD dataset) — or drop any 14-column supplier CSV here";
+        resetBtn.style.display = "none";
+      }
+    }
+
+    function renderKpis() {
+      const total = state.rawRows.length;
+      const ready = state.exportable.length;
+      const boxCount = state.exportable.filter((r) => r.meta.isBoxRow).length;
+      const validMargins = state.exportable.filter((r) => r.meta.sellPrice > 0);
+      const avgMargin = validMargins.length
+        ? validMargins.reduce((sum, r) => sum + r.meta.marginPct, 0) / validMargins.length
+        : 0;
+
+      document.getElementById("kpi-grid").innerHTML = [
+        '<div class="kpi-card"><div class="kpi-label">Input Supplier Rows</div><div class="kpi-val tabular">' + total + '</div><div class="kpi-sub">14 raw columns parsed</div></div>',
+        '<div class="kpi-card"><div class="kpi-label">Ready Draft Rows</div><div class="kpi-val tabular" style="color:var(--ok-fg)">' + ready + '</div><div class="kpi-sub">Status: Draft · Unpublished</div></div>',
+        '<div class="kpi-card"><div class="kpi-label">Box-Multiplied SKUs</div><div class="kpi-val tabular" style="color:var(--info-fg)">' + boxCount + '</div><div class="kpi-sub">' + (state.opts.boxPricing ? "Cost x Order Unit ON" : "Single-pack mode") + '</div></div>',
+        '<div class="kpi-card"><div class="kpi-label">Expired Cutoffs</div><div class="kpi-val tabular" style="color:' + (state.expiredCount ? "var(--err-fg)" : "var(--muted)") + '">' + state.expiredCount + '</div><div class="kpi-sub">' + (state.opts.hideExpired ? "Auto-excluded from export" : "Included in export") + '</div></div>',
+        '<div class="kpi-card"><div class="kpi-label">Avg Gross Margin</div><div class="kpi-val tabular">' + avgMargin.toFixed(1) + '%</div><div class="kpi-sub">' + state.opts.markupPct + "% markup" + (state.opts.round99 ? " · .99" : "") + '</div></div>',
+      ].join("");
+    }
+
+    function renderWarnings() {
+      const { missingBarcode, dedupedHandles, badCost } = state.warnings;
+      const totalWarnTypes = (missingBarcode > 0 ? 1 : 0) + (dedupedHandles > 0 ? 1 : 0) + (badCost > 0 ? 1 : 0);
+      const banner = document.getElementById("warning-banner");
+      const list = document.getElementById("warning-list");
+      const filterBtn = document.getElementById("btn-warn-filter");
+
+      if (totalWarnTypes === 0) {
+        banner.classList.add("hidden");
+        state.opts.warningsOnly = false;
+        return;
+      }
+
+      const items = [];
+      if (missingBarcode > 0) {
+        items.push('<span class="warn-item"><span class="warn-tag">BARCODE</span> ' + missingBarcode + " row" + (missingBarcode === 1 ? "" : "s") + " missing a valid 13-digit EAN barcode</span>");
+      }
+      if (dedupedHandles > 0) {
+        items.push('<span class="warn-item"><span class="warn-tag">SLUG COLLISION</span> ' + dedupedHandles + " duplicate URL handle" + (dedupedHandles === 1 ? "" : "s") + " auto-suffixed (-2)</span>");
+      }
+      if (badCost > 0) {
+        items.push('<span class="warn-item"><span class="warn-tag">COST</span> ' + badCost + " row" + (badCost === 1 ? "" : "s") + " with missing/zero wholesale cost</span>");
+      }
+
+      list.innerHTML = items.join("");
+      filterBtn.classList.toggle("active", state.opts.warningsOnly);
+      filterBtn.textContent = state.opts.warningsOnly ? "Showing Flagged Rows (Reset)" : "Show Flagged Rows Only";
+      banner.classList.remove("hidden");
+    }
+
+    function renderInspector(r) {
+      const raw = r.raw;
+      const s = r.shopify;
+      const m = r.meta;
+
+      const rawRows = [
+        ["Product Name", esc(raw["Product Name"])],
+        ["Manufacturers", '<code>"' + esc(raw["Manufacturers"]) + '"</code>'],
+        ["Product status", esc(raw["Product status"]) + ' <span style="color:var(--dim)">(treated as orderable)</span>'],
+        ["Order Unit", '<span class="mono">' + m.orderUnit + "</span>"],
+        ["Wholesale Price", '<span class="mono">$' + m.unitWholesale.toFixed(2) + "</span> / unit"],
+        ["Release Date", '<code>"' + esc(raw["Release Date"]) + '"</code>'],
+        ["Pre-order Deadline", '<span class="mono">' + esc(m.deadlineRaw || "—") + "</span>"],
+        ["JAN Code", '<span class="mono">' + esc(raw["JAN Code"] || "(missing)") + "</span>"],
+        ["In-stock Date", '<span class="kv-v stripped">' + esc(raw["In-stock Date"] || "(blank)") + '</span> <span style="color:var(--dim)">stripped</span>'],
+        ["Number of Pieces", '<span class="kv-v stripped">' + esc(raw["Number of Pieces"] || "(blank)") + '</span> <span style="color:var(--dim)">stripped</span>'],
+        ["Vendor URL", '<span class="kv-v stripped">' + esc(raw["URL"] || "(blank)") + '</span> <span style="color:var(--dim)">stripped</span>'],
+      ]
+        .map(([k, v]) => '<tr><td class="kv-k">' + k + '</td><td class="kv-v">' + v + "</td></tr>")
+        .join("");
+
+      const outRows = [
+        ["Title", "<strong>" + esc(s["Title"]) + "</strong>"],
+        ["URL handle", '<span class="mono">' + esc(s["URL handle"]) + "</span>"],
+        ["Vendor / Type", esc(s["Vendor"]) + " · " + esc(s["Type"])],
+        ["Product category", esc(s["Product category"])],
+        ["Tags", '<span class="mono">' + esc(s["Tags"]) + "</span>"],
+        ["Status / Published", '<span class="mono">Draft</span> · <span class="mono">Published: FALSE</span>'],
+        ["SKU / Barcode", '<span class="mono">' + esc(s["SKU"]) + "</span> · <span class=\"mono\">" + esc(s["Variant Barcodes"] || "(blank)") + "</span>"],
+        ["Cost → Price", '<span class="mono">$' + s["Cost per item"] + " → $" + s["Price"] + "</span> (" + m.marginPct.toFixed(1) + '% gross · Compare-at: blank)'],
+        ["Inventory / Shipping", '<span class="mono">shopify · qty 0 · DENY · shipping TRUE · manual</span>'],
+        ["SEO title", esc(s["SEO title"]) + '<span class="char-pill">' + s["SEO title"].length + "/70</span>"],
+        ["SEO description", esc(s["SEO description"]) + '<span class="char-pill">' + s["SEO description"].length + "/160</span>"],
+      ]
+        .map(([k, v]) => '<tr><td class="kv-k">' + k + '</td><td class="kv-v">' + v + "</td></tr>")
+        .join("");
+
+      return (
+        '<div class="inspector-inner">' +
+          '<div class="insp-box">' +
+            '<div class="insp-head"><span>Raw Supplier Row (14 cols)</span><span>3 internal fields stripped</span></div>' +
+            '<table class="kv-table"><tbody>' + rawRows + "</tbody></table>" +
+          "</div>" +
+          '<div class="insp-box">' +
+            '<div class="insp-head"><span>Shopify 2026 Draft Row (61 cols)</span><span>' + (SHOPIFY_HEADERS.length - POPULATED_COLUMNS.size) + ' unused cols preserved blank</span></div>' +
+            '<table class="kv-table"><tbody>' + outRows + "</tbody></table>" +
+            '<div class="insp-head" style="margin-top:10px;margin-bottom:4px"><span>Generated Description HTML</span></div>' +
+            '<div class="desc-preview">' + s["Description"] + "</div>" +
+          "</div>" +
+        "</div>"
+      );
+    }
+
+    function getVisibleRows() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      let rows = state.transformed.filter((r) => !r.meta.expiredHidden);
+
+      if (state.opts.warningsOnly) {
+        rows = rows.filter((r) => !r.meta.manuallyExcluded && r.meta.warnings.length > 0);
+      }
+
+      if (q) {
+        rows = rows.filter((r) => {
+          const s = r.shopify;
+          return (
+            s["Title"].toLowerCase().includes(q) ||
+            s["SKU"].toLowerCase().includes(q) ||
+            s["Vendor"].toLowerCase().includes(q) ||
+            s["URL handle"].toLowerCase().includes(q) ||
+            s["Tags"].toLowerCase().includes(q)
+          );
+        });
+      }
+
+      return rows;
+    }
+
+    function renderTableOnly() {
+      const totalVisibleBase = state.transformed.filter((r) => !r.meta.expiredHidden).length;
+      const rows = getVisibleRows();
+
+      const selectAll = document.getElementById("select-all-visible");
+      if (selectAll) {
+        if (!rows.length) {
+          selectAll.checked = false;
+          selectAll.indeterminate = false;
+          selectAll.disabled = true;
+        } else {
+          const selectedVisible = rows.filter((r) => !state.excludedIds.has(r.id)).length;
+          selectAll.disabled = false;
+          selectAll.checked = selectedVisible === rows.length;
+          selectAll.indeterminate = selectedVisible > 0 && selectedVisible < rows.length;
+        }
+      }
+
+      document.getElementById("table-title").textContent =
+        "Validated Shopify Draft Output · Showing " + rows.length + " of " + totalVisibleBase + " rows (" + state.exportable.length + " selected)";
+
+      const tbody = document.getElementById("catalog-tbody");
+      if (!rows.length) {
+        tbody.innerHTML =
+          '<tr><td colspan="7" style="padding:26px;text-align:center;font-family:var(--mono);color:var(--muted)">No rows match current filters.</td></tr>';
+        return;
+      }
+
+      let html = "";
+      for (const r of rows) {
+        const s = r.shopify;
+        const m = r.meta;
+        const isOpen = state.expandedIds.has(r.id);
+
+        const badges = ['<span class="badge b-draft">Draft</span>'];
+        if (m.isBoxRow) badges.push('<span class="badge b-box">Box ×' + m.orderUnit + "</span>");
+        if (!m.validBarcode) badges.push('<span class="badge b-warn">No Barcode</span>');
+        if (m.wasDeduped) badges.push('<span class="badge b-warn">Slug -2</span>');
+        if (m.expired) badges.push('<span class="badge b-err">Expired Cutoff</span>');
+
+        const costFormula = m.isBoxRow
+          ? "$" + m.unitWholesale.toFixed(2) + " × " + m.orderUnit + " = $" + m.costPerItem.toFixed(2)
+          : "Cost $" + m.costPerItem.toFixed(2);
+
+        html +=
+          '<tr class="item-row' + (isOpen ? " is-open" : "") + (m.expired ? " is-expired" : "") + (m.manuallyExcluded ? " is-excluded" : "") + '" data-row-id="' + esc(r.id) + '">' +
+            '<td class="chk-col">' +
+              '<input type="checkbox" class="row-check" data-row-id="' + esc(r.id) + '" aria-label="Include ' + esc(s["SKU"] || s["Title"]) + '" onclick="event.stopPropagation()"' + (m.manuallyExcluded ? "" : " checked") + " />" +
+            "</td>" +
+            '<td class="sku-col">' +
+              '<div class="sku-main"><span class="chev">▸</span><span>' + esc(s["SKU"]) + "</span></div>" +
+              '<div class="barcode-sub' + (m.validBarcode ? "" : " missing") + '">' + esc(s["Variant Barcodes"] || "Missing EAN") + "</div>" +
+            "</td>" +
+            "<td>" +
+              '<div class="title-main">' + esc(s["Title"]) + "</div>" +
+              '<div class="handle-sub">/' + esc(s["URL handle"]) + "</div>" +
+            "</td>" +
+            "<td>" +
+              '<div class="vendor-main">' + esc(s["Vendor"]) + "</div>" +
+              '<span class="type-sub">' + esc(s["Type"]) + "</span>" +
+            "</td>" +
+            '<td class="num">' +
+              '<div class="price-main tabular">$' + esc(s["Price"] || "0.00") + "</div>" +
+              '<div class="cost-sub tabular">' + costFormula + "</div>" +
+              '<div class="margin-sub tabular">' + m.marginPct.toFixed(1) + "% gross</div>" +
+            "</td>" +
+            "<td>" +
+              '<div class="date-main">' + esc(m.releaseDisplay) + "</div>" +
+              '<div class="date-sub' + (m.expired ? " expired" : "") + '">Cutoff: ' + esc(m.deadlineRaw || "None") + "</div>" +
+            "</td>" +
+            '<td><div class="badges-col">' + badges.join("") + "</div></td>" +
+          "</tr>";
+
+        if (isOpen) {
+          html += '<tr class="inspector-row"><td colspan="7">' + renderInspector(r) + "</td></tr>";
+        }
+      }
+
+      tbody.innerHTML = html;
+    }
+
+    function recomputeAndRender() {
+      transformAllRows();
+      renderControls();
+      renderKpis();
+      renderWarnings();
+      renderTableOnly();
+    }
+
+    function toggleOpt(key) {
+      state.opts[key] = !state.opts[key];
+      recomputeAndRender();
+    }
+
+    function toggleWarningsOnly() {
+      state.opts.warningsOnly = !state.opts.warningsOnly;
+      renderWarnings();
+      renderTableOnly();
+    }
+
+    function toggleRow(id) {
+      const wasOpen = state.expandedIds.has(id);
+      state.expandedIds.clear();
+      if (!wasOpen) state.expandedIds.add(id);
+      renderTableOnly();
+    }
+
+    function toggleRowExcluded(id, included) {
+      if (included) state.excludedIds.delete(id);
+      else state.excludedIds.add(id);
+      recomputeAndRender();
+    }
+
+    function toggleSelectAllVisible(checked) {
+      const visible = getVisibleRows();
+      for (const r of visible) {
+        if (checked) state.excludedIds.delete(r.id);
+        else state.excludedIds.add(r.id);
+      }
+      recomputeAndRender();
+    }
+
+    function buildShopifyCsvString() {
+      const lines = [SHOPIFY_HEADERS.map(csvEscape).join(",")];
+      for (const r of state.exportable) {
+        const line = SHOPIFY_HEADERS.map((h) => csvEscape(r.shopify[h])).join(",");
+        lines.push(line);
+      }
+      return lines.join("\r\n") + "\r\n";
+    }
+
+    function triggerDownload(filename, content) {
+      const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportShopifyCsv() {
+      if (!state.exportable.length) return;
+      const csv = buildShopifyCsvString();
+      const base = state.sourceName.replace(/\.csv$/i, "");
+      const outName = base + "-shopify-drafts.csv";
+      triggerDownload(outName, csv);
+      showToast("Exported " + state.exportable.length + " draft rows (" + SHOPIFY_HEADERS.length + " Shopify columns)");
+    }
+
+    function downloadSampleCsv() {
+      triggerDownload("sample-distributor.csv", buildSampleCsv() + "\r\n");
+      showToast("Downloaded synthetic sample-distributor.csv");
+    }
+
+    function loadCsvText(text, filename, isCustom) {
+      const { headers, rows: parsed } = parseCsv(text);
+      if (!headers.length) {
+        showToast("Could not parse CSV rows — check header format.", true);
+        return false;
+      }
+      const headerSet = new Set(headers);
+      const missing = REQUIRED_HEADERS.filter((h) => !headerSet.has(h));
+      if (missing.length) {
+        showToast("Missing required CSV column" + (missing.length === 1 ? "" : "s") + ": " + missing.join(", "), true);
+        return false;
+      }
+      if (!parsed.length) {
+        showToast("Could not parse CSV rows — no data rows found.", true);
+        return false;
+      }
+      state.rawRows = parsed;
+      state.sourceName = filename;
+      state.isCustom = isCustom;
+      state.opts.warningsOnly = false;
+      state.expandedIds = new Set();
+      state.excludedIds = new Set();
+      recomputeAndRender();
+      // Auto-expand the first box-priced row on initial sample load so reviewers see the transformation immediately
+      const firstBox = state.exportable.find((r) => r.meta.isBoxRow) || state.exportable[0];
+      if (firstBox) {
+        state.expandedIds.add(firstBox.id);
+        renderTableOnly();
+      }
+      return true;
+    }
+
+    function loadSampleData() {
+      loadCsvText(buildSampleCsv(), "sample-distributor.csv", false);
+    }
+
+    function handleFileInput(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      readUploadedFile(file);
+      ev.target.value = "";
+    }
+
+    function readUploadedFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const ok = loadCsvText(String(reader.result || ""), file.name, true);
+        if (ok) {
+          showToast("Loaded " + file.name + " (" + state.rawRows.length + " rows)");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function showToast(msg, isError) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.toggle("is-error", Boolean(isError));
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), isError ? 4200 : 2600);
+    }
+
+    function renderSchemaAudit() {
+      const blankCount = SHOPIFY_HEADERS.length - POPULATED_COLUMNS.size;
+      document.getElementById("schema-summary-text").textContent =
+        "Shopify 2026 Output Schema Audit — Exact " + SHOPIFY_HEADERS.length + " Columns (" + POPULATED_COLUMNS.size + " Populated · " + blankCount + " Preserved Blank)";
+      document.getElementById("schema-cols").innerHTML = SHOPIFY_HEADERS
+        .map((h, i) => {
+          const cls = POPULATED_COLUMNS.has(h) ? "col-pill populated" : "col-pill";
+          return '<span class="' + cls + '">' + (i + 1) + ". " + esc(h) + "</span>";
+        })
+        .join("");
+    }
+
+    function setupDragAndDrop() {
+      const dz = document.getElementById("dropzone");
+      ["dragenter", "dragover"].forEach((evName) => {
+        dz.addEventListener(evName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.add("drag-over");
+        });
+      });
+      ["dragleave", "drop"].forEach((evName) => {
+        dz.addEventListener(evName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.remove("drag-over");
+        });
+      });
+      dz.addEventListener("drop", (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) readUploadedFile(file);
+      });
+    }
+
+    (function init() {
+      document.getElementById("github-nav-link").href = GITHUB_URL;
+      document.getElementById("github-footer-link").href = GITHUB_URL;
+
+      const tbody = document.getElementById("catalog-tbody");
+      tbody.addEventListener("click", (e) => {
+        if (e.target.closest("input.row-check, td.chk-col")) return;
+        const row = e.target.closest("tr.item-row");
+        if (row && row.dataset.rowId) {
+          toggleRow(row.dataset.rowId);
+        }
+      });
+      tbody.addEventListener("change", (e) => {
+        const cb = e.target.closest("input.row-check");
+        if (cb && cb.dataset.rowId) {
+          toggleRowExcluded(cb.dataset.rowId, cb.checked);
+        }
+      });
+
+      const selectAll = document.getElementById("select-all-visible");
+      if (selectAll) {
+        selectAll.addEventListener("change", (e) => {
+          toggleSelectAllVisible(e.target.checked);
+        });
+      }
+
+      renderSchemaAudit();
+      setupDragAndDrop();
+      loadSampleData();
+    })();
+  </script>
+</body>
+</html>

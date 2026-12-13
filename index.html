@@ -410,6 +410,41 @@
       }
     }
 
+    /* Desktop nav vs. mobile menu breakpoint (1260px) */
+    .desktop-nav {
+      display: none;
+    }
+
+    @media (min-width: 1260px) {
+      .desktop-nav {
+        display: flex;
+      }
+
+      #mobile-menu-btn,
+      #mobile-nav {
+        display: none;
+      }
+    }
+
+    /* Top live demos utility strip */
+    .demo-strip-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .demo-strip-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .demo-strip-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
     /* Clickable links inside Clean Resume (screen + PDF) */
     #printable-resume .resume-link {
       color: #374151;
@@ -518,37 +553,37 @@
   <!-- NAVIGATION & UTILITY BAR -->
   <header id="site-header" class="sticky top-0 z-40 bg-obsidian/80 backdrop-blur-xl border-b border-white/[0.11]">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
-      <!-- Left: Identity + Location -->
-      <a href="#top" class="flex items-center gap-2 sm:gap-3 group min-w-0 shrink">
+      <!-- Left: Identity -->
+      <a href="#top" class="flex items-center gap-2 sm:gap-3 group shrink-0 whitespace-nowrap">
         <span class="relative flex h-2.5 w-2.5 shrink-0">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
           <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
         </span>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2.5 min-w-0">
-          <span class="font-display font-bold text-[13px] sm:text-sm tracking-tight text-alabaster group-hover:text-white transition truncate">JONATHAN HWANG</span>
-          <span class="hidden sm:inline text-white/20">/</span>
-          <span class="font-mono text-[10px] sm:text-[11px] text-slateMuted truncate">Wesley Chapel, FL</span>
-        </div>
+        <span class="font-display font-bold text-[13px] sm:text-sm tracking-tight text-alabaster group-hover:text-white transition">JONATHAN HWANG</span>
       </a>
 
       <!-- Center: Anchor Links (Desktop) -->
-      <nav class="hidden lg:flex items-center gap-4 text-xs font-medium text-slateMuted">
+      <nav class="desktop-nav items-center gap-3 text-xs font-medium text-slateMuted">
         <a href="#deck" class="hover:text-alabaster transition">Deck</a>
         <a href="#commerce" class="hover:text-alabaster transition">Commerce</a>
         <a href="#community" class="hover:text-alabaster transition">Community</a>
         <a href="#competitive" class="hover:text-alabaster transition">Competitive</a>
         <a href="#background" class="hover:text-alabaster transition">Background</a>
         <span class="text-white/15">|</span>
-        <a href="/bufferbloat" class="inline-flex items-center gap-1.5 text-alabaster/90 hover:text-vermilion transition whitespace-nowrap">
-          <span>Bufferbloat Test</span>
+        <a href="/bufferbloat" title="Bufferbloat &amp; Loaded Latency Test" class="inline-flex items-center gap-1.5 text-alabaster/90 hover:text-vermilion transition whitespace-nowrap">
+          <span>Bufferbloat</span>
           <span class="text-slateMuted text-[10px]">↗</span>
         </a>
         <a href="/faceit" title="FACEIT Connection Test (Demo)" class="inline-flex items-center gap-1.5 text-alabaster/90 hover:text-vermilion transition whitespace-nowrap">
-          <span>FACEIT Test (Demo)</span>
+          <span>FACEIT Demo</span>
           <span class="text-slateMuted text-[10px]">↗</span>
         </a>
         <a href="/receipts" title="CS2 Death Receipts (Demo)" class="inline-flex items-center gap-1.5 text-alabaster/90 hover:text-vermilion transition whitespace-nowrap">
           <span>Death Receipts</span>
+          <span class="text-slateMuted text-[10px]">↗</span>
+        </a>
+        <a href="/catalog" title="Catalog Intake — Supplier CSV to Shopify Draft Importer" class="inline-flex items-center gap-1.5 text-alabaster/90 hover:text-vermilion transition whitespace-nowrap">
+          <span>Catalog Intake</span>
           <span class="text-slateMuted text-[10px]">↗</span>
         </a>
       </nav>
@@ -568,7 +603,7 @@
           aria-expanded="false"
           aria-controls="mobile-nav"
           aria-label="Toggle navigation menu"
-          class="lg:hidden header-action-btn w-10 h-10 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-alabaster transition flex items-center justify-center shrink-0"
+          class="header-action-btn w-10 h-10 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-alabaster transition flex items-center justify-center shrink-0"
         >
           <svg id="mobile-menu-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
@@ -580,8 +615,8 @@
       </div>
     </div>
 
-    <!-- Mobile Dropdown Navigation (below lg only) -->
-    <nav id="mobile-nav" aria-label="Mobile navigation" class="lg:hidden hidden border-t border-white/[0.11] bg-obsidian/95 backdrop-blur-xl">
+    <!-- Mobile Dropdown Navigation (below 1260px only) -->
+    <nav id="mobile-nav" aria-label="Mobile navigation" class="hidden border-t border-white/[0.11] bg-obsidian/95 backdrop-blur-xl">
       <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 grid grid-cols-2 gap-1.5 text-xs font-medium text-slateMuted">
         <a href="#deck" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Deck</a>
         <a href="#commerce" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Commerce</a>
@@ -598,6 +633,10 @@
         </a>
         <a href="/receipts" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-alabaster hover:text-vermilion transition inline-flex items-center justify-between gap-1.5">
           <span>CS2 Death Receipts</span>
+          <span class="text-slateMuted text-[10px]">↗</span>
+        </a>
+        <a href="/catalog" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-alabaster hover:text-vermilion transition inline-flex items-center justify-between gap-1.5">
+          <span>Catalog Intake</span>
           <span class="text-slateMuted text-[10px]">↗</span>
         </a>
       </div>
@@ -762,6 +801,46 @@
             Select a card above or tap the slab to flip for details.
           </p>
         </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LIVE DEMOS & TOOLS UTILITY STRIP
+         ============================================================ -->
+    <section aria-label="Live Demos and Tools" class="py-8 border-t border-white/[0.11]">
+      <div class="flex items-center justify-between gap-4 mb-3">
+        <span class="font-mono text-[11px] tracking-widest text-vermilion uppercase">LIVE DEMOS &amp; TOOLS</span>
+        <span class="hidden sm:inline font-mono text-[10px] tracking-wider text-slateMuted uppercase">ZERO-INSTALL BROWSER UTILITIES</span>
+      </div>
+      <div class="demo-strip-grid">
+        <a href="/bufferbloat" class="swiss-card rounded-2xl px-4 py-3 flex items-center gap-3 group">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>
+          <div class="text-left">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-slateMuted">Network Tool</div>
+            <div class="font-mono text-xs text-alabaster group-hover:text-vermilion transition">Bufferbloat &amp; Latency Test ↗</div>
+          </div>
+        </a>
+        <a href="/faceit" class="swiss-card rounded-2xl px-4 py-3 flex items-center gap-3 group">
+          <span class="w-2 h-2 rounded-full bg-vermilion shrink-0"></span>
+          <div class="text-left">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-slateMuted">Demo / Showcase</div>
+            <div class="font-mono text-xs text-alabaster group-hover:text-vermilion transition">FACEIT Connection Test (Demo) ↗</div>
+          </div>
+        </a>
+        <a href="/receipts" class="swiss-card rounded-2xl px-4 py-3 flex items-center gap-3 group">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <div class="text-left">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-slateMuted">CS2 Telemetry Demo</div>
+            <div class="font-mono text-xs text-alabaster group-hover:text-vermilion transition">CS2 Death Receipts ↗</div>
+          </div>
+        </a>
+        <a href="/catalog" title="Converts messy 14-column B2B distributor sheets into validated 61-column Shopify draft imports—enforcing box-vs-pack cost math, expired cutoff filtering, and Draft-only guardrails." class="swiss-card rounded-2xl px-4 py-3 flex items-center gap-3 group">
+          <span class="w-2 h-2 rounded-full shrink-0" style="background:#fbbf24"></span>
+          <div class="text-left">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-slateMuted">Commerce Tool</div>
+            <div class="font-mono text-xs text-alabaster group-hover:text-vermilion transition">Shopify Catalog Intake ↗</div>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -1041,38 +1120,12 @@
          SECTION 4: COMPETITIVE HISTORY & OPERATIONAL CASE STUDY
          ============================================================ -->
     <section id="competitive" class="scroll-mt-20 py-14 sm:py-20 border-t border-white/[0.11]">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-        <div class="max-w-2xl">
-          <div class="font-mono text-[11px] tracking-widest text-vermilion uppercase mb-2">04 / Competitive Gaming</div>
-          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-alabaster">Competitive History</h2>
-          <p class="text-slate-300 text-sm sm:text-base mt-2.5 leading-relaxed">
-            Decades of competitive FPS experience—understanding tournament ecosystems, ranked ladders, and player communities from the inside out.
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 self-start md:self-auto">
-          <a href="/bufferbloat" class="swiss-card rounded-2xl px-4 py-3 inline-flex items-center gap-3 group">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>
-            <div class="text-left">
-              <div class="font-mono text-[10px] uppercase tracking-wider text-slateMuted">Network Tool</div>
-              <div class="font-mono text-xs text-alabaster group-hover:text-vermilion transition">Bufferbloat &amp; Latency Test ↗</div>
-            </div>
-          </a>
-          <a href="/faceit" class="swiss-card rounded-2xl px-4 py-3 inline-flex items-center gap-3 group">
-            <span class="w-2 h-2 rounded-full bg-vermilion shrink-0"></span>
-            <div class="text-left">
-              <div class="font-mono text-[10px] uppercase tracking-wider text-slateMuted">Demo / Showcase</div>
-              <div class="font-mono text-xs text-alabaster group-hover:text-vermilion transition">FACEIT Connection Test (Demo) ↗</div>
-            </div>
-          </a>
-          <a href="/receipts" class="swiss-card rounded-2xl px-4 py-3 inline-flex items-center gap-3 group">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-            <div class="text-left">
-              <div class="font-mono text-[10px] uppercase tracking-wider text-slateMuted">CS2 Telemetry Demo</div>
-              <div class="font-mono text-xs text-alabaster group-hover:text-vermilion transition">CS2 Death Receipts ↗</div>
-            </div>
-          </a>
-        </div>
+      <div class="max-w-2xl mb-10">
+        <div class="font-mono text-[11px] tracking-widest text-vermilion uppercase mb-2">04 / Competitive Gaming</div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-alabaster">Competitive History</h2>
+        <p class="text-slate-300 text-sm sm:text-base mt-2.5 leading-relaxed">
+          Decades of competitive FPS experience—understanding tournament ecosystems, ranked ladders, and player communities from the inside out.
+        </p>
       </div>
 
       <!-- FACEIT Live Match Support -->
@@ -1292,6 +1345,7 @@
         <a href="/bufferbloat" class="footer-link text-alabaster hover:text-vermilion transition">Bufferbloat Test ↗</a>
         <a href="/faceit" class="footer-link text-alabaster hover:text-vermilion transition">FACEIT Connection Test (Demo) ↗</a>
         <a href="/receipts" class="footer-link text-alabaster hover:text-vermilion transition">CS2 Death Receipts ↗</a>
+        <a href="/catalog" class="footer-link text-alabaster hover:text-vermilion transition">Catalog Intake ↗</a>
         <a href="https://github.com/naxypoo/jonnyhwang.com" target="_blank" rel="noopener noreferrer" class="footer-link hover:text-alabaster transition">GitHub ↗</a>
         <a href="mailto:me@jonnyhwang.com" class="footer-link hover:text-alabaster transition">me@jonnyhwang.com</a>
         <a href="https://discord.com/users/1424548121953960069" target="_blank" rel="noopener noreferrer" class="footer-link hover:text-alabaster transition">Discord: @nax_dv</a>
@@ -1399,7 +1453,7 @@
           <h2 class="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">Competitive Gaming &amp; Operational Prototyping</h2>
           <ul class="list-disc pl-5 space-y-1 text-gray-800">
             <li>Competed in ESEA-Invite for CS 1.6 as "nax." Also reached Radiant in Valorant and Top 500 on the Overwatch competitive leaderboard.</li>
-            <li>Prototyped browser-based bufferbloat, 64-tick UDP latency triage, and CS2 demo death-receipt demos (<a href="https://jonnyhwang.com/bufferbloat" target="_blank" rel="noopener noreferrer" class="resume-link">/bufferbloat</a>, <a href="https://jonnyhwang.com/faceit" target="_blank" rel="noopener noreferrer" class="resume-link">/faceit</a>, <a href="https://jonnyhwang.com/receipts" target="_blank" rel="noopener noreferrer" class="resume-link">/receipts</a>) illustrating self-serve Tier-0 diagnostics and transparent player telemetry.</li>
+            <li>Built browser prototypes for bufferbloat/64-tick UDP triage, CS2 telemetry, and supplier-to-Shopify catalog intake (<a href="https://jonnyhwang.com/bufferbloat" target="_blank" rel="noopener noreferrer" class="resume-link">/bufferbloat</a>, <a href="https://jonnyhwang.com/faceit" target="_blank" rel="noopener noreferrer" class="resume-link">/faceit</a>, <a href="https://jonnyhwang.com/receipts" target="_blank" rel="noopener noreferrer" class="resume-link">/receipts</a>, <a href="https://jonnyhwang.com/catalog" target="_blank" rel="noopener noreferrer" class="resume-link">/catalog</a>) covering Tier-0 diagnostics and ops automation.</li>
           </ul>
         </section>
 
@@ -1477,7 +1531,7 @@
     });
 
     window.addEventListener('resize', () => {
-      if (window.innerWidth >= 1024) {
+      if (window.innerWidth >= 1260) {
         closeMobileMenu();
       }
     });

@@ -20,3 +20,11 @@ faceit-1.html
 faceit-colapse.html
 faceit-tech.html
 faceitx.html
+
+# Raw supplier exports & templates (keep synthetic demo data only)
+ms-products*.csv
+product_template*.csv
+
+# Raw CS2 replays (keep parsed JSON outputs like test.receipts.json)
+*.dem
+*.dem.zst

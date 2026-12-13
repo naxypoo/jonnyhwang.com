@@ -1,11 +1,12 @@
-# jonnyhwang.com — Portfolio & CS2 / Bufferbloat Network Diagnostics
+# jonnyhwang.com — Portfolio, Network Diagnostics & Ops Tools
 
-Source code for **[jonnyhwang.com](https://jonnyhwang.com)**, including two browser-based network diagnostic tools and a lightweight Node.js 64-tick WebRTC UDP backend:
+Source code for **[jonnyhwang.com](https://jonnyhwang.com)**, including browser-based network diagnostic, telemetry, and commerce ops tools and a lightweight Node.js 64-tick WebRTC UDP backend:
 
 - **Portfolio & Resume:** [jonnyhwang.com](https://jonnyhwang.com) (`index.html`)
 - **Bufferbloat & Latency Test:** [jonnyhwang.com/bufferbloat](https://jonnyhwang.com/bufferbloat) (`bufferbloat.html`)
 - **FACEIT NA Connection Doctor (Demo / Concept):** [jonnyhwang.com/faceit](https://jonnyhwang.com/faceit) (`faceit.html`)
 - **CS2 Death Receipts (Concept Demo):** [jonnyhwang.com/receipts](https://jonnyhwang.com/receipts) (`receipts.html` · CLI parser in [naxypoo/cs2-death-receipts](https://github.com/naxypoo/cs2-death-receipts))
+- **Shopify Catalog Intake (Ops Tool):** [jonnyhwang.com/catalog](https://jonnyhwang.com/catalog) (`catalog.html` · client-side 14-column supplier CSV to 61-column Shopify draft importer, synthetic demo dataset)
 - **64-Tick WebRTC UDP Echo Backend:** [`server/`](./server) (`server/server.js`)
 
 ---
@@ -37,6 +38,16 @@ When a solo CS2 player lags on FACEIT today, existing tools leave a gap right in
 
 ---
 
+## Why `/catalog` Exists (Supplier CSV → Shopify Draft Intake)
+
+B2B trading card distributor sheets use messy 14-column exports that break if uploaded directly to Shopify. `catalog.html` runs 100% client-side with a synthetic 20-row dataset (or any dropped supplier CSV) to:
+
+- **Prevent pack-vs-box pricing mistakes:** Multiplies per-pack wholesale cost by `Order Unit` (10–24 packs/box) so booster boxes aren't listed at single-pack cost.
+- **Map cleanly to Shopify's 61-column 2026 schema:** Generates cleaned titles, deduplicated URL handles, `ean:` barcodes, tags, HTML descriptions, and SEO fields while preserving unused columns blank.
+- **Enforce pre-publish guardrails:** Filters expired pre-order cutoffs, strips internal vendor URLs/carton notes, and locks every row to `Status: Draft` and `Published: FALSE` until images and weights are added.
+
+---
+
 ## Run Locally
 
 ```bash
@@ -45,7 +56,7 @@ npm install
 npm start
 ```
 
-Open **http://localhost:8787/faceit.html** (or `/bufferbloat.html`, `/index.html`).
+Open **http://localhost:8787/faceit.html** (or `/bufferbloat.html`, `/receipts.html`, `/catalog.html`, `/index.html`).
 
 To run the automated 64B-up / 512B-down WebRTC UDP verification suite:
 
