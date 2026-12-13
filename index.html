@@ -410,12 +410,12 @@
       }
     }
 
-    /* Desktop nav vs. mobile menu breakpoint (1260px) */
+    /* Desktop nav vs. mobile menu breakpoint (1024px) */
     .desktop-nav {
       display: none;
     }
 
-    @media (min-width: 1260px) {
+    @media (min-width: 1024px) {
       .desktop-nav {
         display: flex;
       }
@@ -575,29 +575,13 @@
       </a>
 
       <!-- Center: Anchor Links (Desktop) -->
-      <nav class="desktop-nav items-center gap-3 text-xs font-medium text-slateMuted">
+      <nav class="desktop-nav items-center gap-6 text-xs font-medium text-slateMuted">
         <a href="#deck" class="hover:text-alabaster transition">Deck</a>
         <a href="#commerce" class="hover:text-alabaster transition">Commerce</a>
         <a href="#community" class="hover:text-alabaster transition">Community</a>
         <a href="#competitive" class="hover:text-alabaster transition">Competitive</a>
+        <a href="#tools" class="hover:text-alabaster transition">Demos</a>
         <a href="#background" class="hover:text-alabaster transition">Background</a>
-        <span class="text-white/15">|</span>
-        <a href="/bufferbloat" title="Bufferbloat &amp; Loaded Latency Test" class="inline-flex items-center gap-1.5 text-alabaster/90 hover:text-vermilion transition whitespace-nowrap">
-          <span>Bufferbloat</span>
-          <span class="text-slateMuted text-[10px]">↗</span>
-        </a>
-        <a href="/faceit" title="FACEIT Connection Test (Demo)" class="inline-flex items-center gap-1.5 text-alabaster/90 hover:text-vermilion transition whitespace-nowrap">
-          <span>FACEIT Demo</span>
-          <span class="text-slateMuted text-[10px]">↗</span>
-        </a>
-        <a href="/receipts" title="CS2 Death Receipts (Demo)" class="inline-flex items-center gap-1.5 text-alabaster/90 hover:text-vermilion transition whitespace-nowrap">
-          <span>Death Receipts</span>
-          <span class="text-slateMuted text-[10px]">↗</span>
-        </a>
-        <a href="/catalog" title="Catalog Intake — Supplier CSV to Shopify Draft Importer" class="inline-flex items-center gap-1.5 text-alabaster/90 hover:text-vermilion transition whitespace-nowrap">
-          <span>Catalog Intake</span>
-          <span class="text-slateMuted text-[10px]">↗</span>
-        </a>
       </nav>
 
       <!-- Right: Clean Resume, Contact & Mobile Nav Toggle -->
@@ -627,30 +611,15 @@
       </div>
     </div>
 
-    <!-- Mobile Dropdown Navigation (below 1260px only) -->
+    <!-- Mobile Dropdown Navigation (below 1024px only) -->
     <nav id="mobile-nav" aria-label="Mobile navigation" class="hidden border-t border-white/[0.11] bg-obsidian/95 backdrop-blur-xl">
       <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 grid grid-cols-2 gap-1.5 text-xs font-medium text-slateMuted">
         <a href="#deck" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Deck</a>
         <a href="#commerce" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Commerce</a>
         <a href="#community" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Community</a>
         <a href="#competitive" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Competitive</a>
+        <a href="#tools" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Demos</a>
         <a href="#background" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] hover:text-alabaster transition">Background</a>
-        <a href="/bufferbloat" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-alabaster hover:text-vermilion transition inline-flex items-center justify-between gap-1.5">
-          <span>Bufferbloat Test</span>
-          <span class="text-slateMuted text-[10px]">↗</span>
-        </a>
-        <a href="/faceit" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-alabaster hover:text-vermilion transition inline-flex items-center justify-between gap-1.5">
-          <span>FACEIT Test (Demo)</span>
-          <span class="text-slateMuted text-[10px]">↗</span>
-        </a>
-        <a href="/receipts" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-alabaster hover:text-vermilion transition inline-flex items-center justify-between gap-1.5">
-          <span>CS2 Death Receipts</span>
-          <span class="text-slateMuted text-[10px]">↗</span>
-        </a>
-        <a href="/catalog" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/12 text-alabaster hover:text-vermilion transition inline-flex items-center justify-between gap-1.5">
-          <span>Catalog Intake</span>
-          <span class="text-slateMuted text-[10px]">↗</span>
-        </a>
       </div>
     </nav>
   </header>
@@ -1202,7 +1171,7 @@
             </div>
             <h3 class="font-display text-xl font-bold text-alabaster group-hover:text-vermilion transition mt-3">FACEIT Connection Test</h3>
             <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-              Unofficial 30–60s Tier-0 triage prototype using a single Chicago 64-tick WebRTC UDP test node and preset scenarios to illustrate isolating local Wi-Fi/bufferbloat spikes from ISP faults.
+              Unofficial 30–60s connection triage concept built on a live Chicago test node and preset scenarios to show how players can separate local Wi-Fi or bufferbloat spikes from ISP and server faults.
             </p>
           </div>
           <div class="pt-3 border-t border-white/[0.11] font-mono text-[10px] text-slateMuted uppercase tracking-wider">
@@ -1473,7 +1442,7 @@
           <h2 class="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-1.5">Competitive Gaming &amp; Operational Prototyping</h2>
           <ul class="list-disc pl-5 space-y-1 text-gray-800">
             <li>Competed in ESEA-Invite for CS 1.6 as "nax." Also reached Radiant in Valorant and Top 500 on the Overwatch competitive leaderboard.</li>
-            <li>Built browser prototypes for bufferbloat/64-tick UDP triage, CS2 telemetry, and supplier-to-Shopify catalog intake (<a href="https://jonnyhwang.com/bufferbloat" target="_blank" rel="noopener noreferrer" class="resume-link">/bufferbloat</a>, <a href="https://jonnyhwang.com/faceit" target="_blank" rel="noopener noreferrer" class="resume-link">/faceit</a>, <a href="https://jonnyhwang.com/receipts" target="_blank" rel="noopener noreferrer" class="resume-link">/receipts</a>, <a href="https://jonnyhwang.com/catalog" target="_blank" rel="noopener noreferrer" class="resume-link">/catalog</a>) covering Tier-0 diagnostics and ops automation.</li>
+            <li>Built interactive browser prototypes for player connection triage, CS2 death review, and supplier-to-Shopify catalog intake (<a href="https://jonnyhwang.com/bufferbloat" target="_blank" rel="noopener noreferrer" class="resume-link">/bufferbloat</a>, <a href="https://jonnyhwang.com/faceit" target="_blank" rel="noopener noreferrer" class="resume-link">/faceit</a>, <a href="https://jonnyhwang.com/receipts" target="_blank" rel="noopener noreferrer" class="resume-link">/receipts</a>, <a href="https://jonnyhwang.com/catalog" target="_blank" rel="noopener noreferrer" class="resume-link">/catalog</a>) to demonstrate practical Tier-0 diagnostics and ops workflows.</li>
           </ul>
         </section>
 
@@ -1551,7 +1520,7 @@
     });
 
     window.addEventListener('resize', () => {
-      if (window.innerWidth >= 1260) {
+      if (window.innerWidth >= 1024) {
         closeMobileMenu();
       }
     });
