@@ -83,6 +83,8 @@
     /* 3D Graded Collector Slab */
     .slab-scene {
       perspective: 1400px;
+      /* Reserve horizontal drags for the card, leave scrolling and zoom to the browser. */
+      touch-action: pan-y pinch-zoom;
     }
 
     .slab-scene:focus-visible {
@@ -251,6 +253,21 @@
       }
     }
 
+    /* While inspecting, align the foil gradient with the finger instead of the idle shimmer. */
+    .slab-scene.is-inspecting .slab-tilt {
+      transition: none;
+    }
+
+    .slab-scene.is-inspecting .holo-foil {
+      animation: none;
+      background-size: 100% 100%;
+      opacity: 0.78;
+    }
+
+    .slab-scene.is-inspecting .holo-glare {
+      opacity: 1;
+    }
+
     /* Subtle holographic auto-shimmer for touch devices */
     @keyframes mobileHoloShimmer {
       0%, 100% {
@@ -277,18 +294,14 @@
       }
 
       a,
-      button,
-      #slab-scene {
+      button {
         -webkit-tap-highlight-color: transparent;
         touch-action: manipulation;
       }
 
       #slab-scene {
+        -webkit-tap-highlight-color: transparent;
         -webkit-touch-callout: none;
-      }
-
-      .slab-tilt {
-        transition: none;
       }
 
       .slab-front .holo-foil {
@@ -356,6 +369,15 @@
 
       .animate-ping {
         display: none !important;
+      }
+
+      .slab-tilt {
+        transform: none !important;
+        transition: none;
+      }
+
+      .slab-flipper {
+        transition: none;
       }
 
       .animate-pulse,
@@ -779,7 +801,7 @@
           <span id="slab-live-status" class="sr-only" aria-live="polite">Showing front of card</span>
 
           <p id="slab-caption" class="font-mono text-[11px] text-slateMuted mt-4 text-center">
-            Select a card above or tap the slab to flip for details.
+            Drag sideways to inspect the foil. Tap to flip.
           </p>
         </div>
       </div>
@@ -1763,67 +1785,86 @@
       const hintRight = document.getElementById('slab-hint-right');
       const caption = document.getElementById('slab-caption');
 
-      if (hintLeft) hintLeft.textContent = touch ? 'HOLOGRAPHIC FOIL' : 'TILT TO INSPECT FOIL';
+      if (hintLeft) hintLeft.textContent = touch ? 'DRAG TO SEE FOIL' : 'TILT TO INSPECT FOIL';
       if (hintRight) hintRight.textContent = touch ? 'TAP TO FLIP ↻' : 'CLICK TO FLIP ↻';
       if (caption) {
         caption.textContent = touch
-          ? 'Select a card above or tap the slab to flip for details.'
+          ? 'Drag sideways to inspect the foil. Tap to flip.'
           : 'Select a card above or click the slab to flip for details.';
       }
     }
 
-    // Mouse-driven 3D tilt & holographic sheen tracking (Desktop) + scroll-safe tap-to-flip (Mobile)
+    // One tilt calculation for mouse, pen and deliberate horizontal touch drags.
     const slabScene = document.getElementById('slab-scene');
     const slabTilt = document.getElementById('slab-tilt');
 
     if (slabScene && slabTilt) {
-      let slabTouchStartX = 0;
-      let slabTouchStartY = 0;
-      let slabTouchMoved = false;
-      let slabTouchResetTimer = null;
+      let start = null;
+      let gesture = 'idle';
+      let ignoreClickUntil = 0;
+
+      function showFoil(point) {
+        const rect = slabScene.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = Math.min(1, Math.max(0, (point.clientX - rect.left) / rect.width));
+        const py = Math.min(1, Math.max(0, (point.clientY - rect.top) / rect.height));
+        const rotateY = (px - 0.5) * 18;
+        const rotateX = (0.5 - py) * 18;
+        slabTilt.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        slabScene.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        slabScene.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      }
+
+      function resetFoil() {
+        slabScene.classList.remove('is-inspecting');
+        slabTilt.style.transform = '';
+        slabScene.style.removeProperty('--mx');
+        slabScene.style.removeProperty('--my');
+      }
+
+      function finishTouch(cancelled) {
+        if (cancelled || gesture === 'drag' || gesture === 'scroll') {
+          // Some browsers synthesize a click after a short drag.
+          ignoreClickUntil = performance.now() + 450;
+        }
+        start = null;
+        gesture = 'idle';
+        resetFoil();
+      }
 
       slabScene.addEventListener('touchstart', (e) => {
-        if (slabTouchResetTimer !== null) {
-          clearTimeout(slabTouchResetTimer);
-          slabTouchResetTimer = null;
+        if (e.touches.length !== 1) {
+          finishTouch(true);
+          return;
         }
-        if (!e.touches || e.touches.length === 0) return;
-        slabTouchStartX = e.touches[0].clientX;
-        slabTouchStartY = e.touches[0].clientY;
-        slabTouchMoved = false;
+        ignoreClickUntil = 0;
+        start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        gesture = 'pending';
       }, { passive: true });
 
       slabScene.addEventListener('touchmove', (e) => {
-        if (!e.touches || e.touches.length === 0) return;
-        const dx = Math.abs(e.touches[0].clientX - slabTouchStartX);
-        const dy = Math.abs(e.touches[0].clientY - slabTouchStartY);
-        if (dx > 10 || dy > 10) {
-          slabTouchMoved = true;
-        }
-      }, { passive: true });
-
-      slabScene.addEventListener('touchend', () => {
-        if (slabTouchMoved) {
-          slabTouchResetTimer = setTimeout(() => {
-            slabTouchResetTimer = null;
-            slabTouchMoved = false;
-          }, 400);
-        }
-      }, { passive: true });
-
-      slabScene.addEventListener('touchcancel', () => {
-        if (slabTouchResetTimer !== null) {
-          clearTimeout(slabTouchResetTimer);
-          slabTouchResetTimer = null;
-        }
-        slabTouchMoved = false;
-      }, { passive: true });
-
-      slabScene.addEventListener('click', () => {
-        if (slabTouchMoved) {
-          slabTouchMoved = false;
+        if (!start || gesture === 'scroll') return;
+        if (e.touches.length !== 1) {
+          finishTouch(true);
           return;
         }
+        const point = e.touches[0];
+        if (gesture === 'pending') {
+          const dx = Math.abs(point.clientX - start.x);
+          const dy = Math.abs(point.clientY - start.y);
+          if (Math.max(dx, dy) < 8) return;
+          gesture = dx > dy ? 'drag' : 'scroll';
+          if (gesture === 'scroll') return;
+          slabScene.classList.add('is-inspecting');
+        }
+        showFoil(point);
+      }, { passive: true });
+
+      slabScene.addEventListener('touchend', () => finishTouch(false), { passive: true });
+      slabScene.addEventListener('touchcancel', () => finishTouch(true), { passive: true });
+
+      slabScene.addEventListener('click', (e) => {
+        if (e.detail && performance.now() < ignoreClickUntil) return;
         toggleSlabFlip();
       });
 
@@ -1836,26 +1877,11 @@
       });
 
       slabScene.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'touch') return;
-        const rect = slabScene.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const px = x / rect.width;
-        const py = y / rect.height;
-
-        const rotateY = (px - 0.5) * 18;
-        const rotateX = (0.5 - py) * 18;
-
-        slabTilt.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
-        slabScene.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
-        slabScene.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        if (e.pointerType !== 'touch' && !start) showFoil(e);
       });
 
       slabScene.addEventListener('pointerleave', (e) => {
-        if (e.pointerType === 'touch') return;
-        slabTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
-        slabScene.style.setProperty('--mx', '50%');
-        slabScene.style.setProperty('--my', '50%');
+        if (e.pointerType !== 'touch' && !start) resetFoil();
       });
     }
 
