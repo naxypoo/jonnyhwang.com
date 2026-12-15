@@ -1,0 +1,8 @@
+{
+  "name": "jonnyhwang",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash"
+  }
+}
