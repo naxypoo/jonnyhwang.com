@@ -1,6 +1,7 @@
 # Publish only these static pages. Keep server code and project files out of the site.
 *
 !/index.html
+!/404.html
 !/bufferbloat.html
 !/catalog.html
 !/faceit.html

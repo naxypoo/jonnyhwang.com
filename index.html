@@ -422,6 +422,41 @@
       }
     }
 
+    @media (max-width: 374px) {
+      #site-header .container {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .header-inner {
+        gap: 6px;
+      }
+
+      .brand-name {
+        font-size: 11.5px;
+        letter-spacing: 0.02em;
+      }
+
+      .header-actions {
+        gap: 4px;
+      }
+
+      .btn-header {
+        padding: 0 8px;
+        font-size: 11px;
+      }
+
+      #mobile-menu-btn {
+        width: 36px;
+      }
+
+      .hero-kicker {
+        font-size: 9.5px;
+        letter-spacing: 0.05em;
+        padding: 5px 8px;
+      }
+    }
+
     @media (min-width: 1024px) {
       .desktop-nav {
         display: flex;
@@ -589,6 +624,13 @@
       text-wrap: balance;
     }
 
+    .hero-bio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 600px;
+    }
+
     .hero-bio {
       font-size: 15px;
       line-height: 1.65;
@@ -600,6 +642,20 @@
     .hero-bio strong {
       color: var(--ink);
       font-weight: 600;
+    }
+
+    .hero-inline-link {
+      color: var(--ink);
+      font-weight: 500;
+      text-decoration: underline;
+      text-decoration-color: rgba(184, 58, 0, 0.55);
+      text-underline-offset: 3px;
+      transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    }
+
+    .hero-inline-link:hover {
+      color: var(--vermilion-light);
+      text-decoration-color: var(--vermilion-light);
     }
 
     .hero-actions {
@@ -697,7 +753,7 @@
 
     .metric-val {
       font-family: var(--mono);
-      font-size: 26px;
+      font-size: clamp(21px, 2.2vw, 26px);
       font-weight: 700;
       letter-spacing: -0.025em;
       line-height: 1.1;
@@ -710,7 +766,8 @@
 
     .metric-lbl {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
+      line-height: 1.35;
       color: var(--ink-muted);
       margin-top: 5px;
     }
@@ -828,8 +885,14 @@
     }
 
     .slab-back {
-      transform: rotateY(180deg) translateZ(1px);
+      transform: rotateY(180deg);
+      --rev-accent: #ffa16f;
     }
+
+    .slab-back[data-card="0"] { --rev-accent: #ffa16f; }
+    .slab-back[data-card="1"] { --rev-accent: #93d5f6; }
+    .slab-back[data-card="2"] { --rev-accent: #6ee7b7; }
+    .slab-back[data-card="3"] { --rev-accent: #d8c28b; }
 
     /* Inner stepped acrylic channel */
     .slab-inner-frame {
@@ -1024,72 +1087,423 @@
       color: var(--vermilion);
     }
 
-    /* Back face details */
-    .slab-back-head {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(242, 239, 233, 0.14);
+    /* Back face details — cohesive reverse collector series */
+    .slab-back .slab-inner-frame {
+      container-type: inline-size;
+      padding: 14px 16px;
+      overflow-y: auto;
+      scrollbar-width: thin;
     }
 
-    .slab-back-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: #FFFFFF;
-      margin-top: 3px;
-      line-height: 1.25;
+    .slab-back :is(a, button):focus-visible {
+      outline: 2px solid #ffcba8;
+      outline-offset: 2px;
     }
 
-    .slab-back-cert {
-      flex-shrink: 0;
-      white-space: nowrap;
-      font-family: var(--mono);
-      font-size: 10px;
-      padding: 3px 7px;
-      border-radius: 3px;
-      background: #1A1917;
-      border: 1px solid rgba(242, 239, 233, 0.18);
-      color: var(--dark-secondary);
-    }
-
-    #slab-back-bullets {
+    .rev-stage {
       position: relative;
       z-index: 10;
       flex: 1;
-      overflow-y: auto;
-      margin: 14px 0;
-      padding-right: 4px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: var(--dark-secondary);
+      min-height: 0;
+      --stamp: linear-gradient(115deg, #a8ddf4 6%, #c3b6ff 23%, #fbc7ae 41%, #fff6cd 49%, #bbf6e6 62%, #a4c7ff 83%, #f6c6f0);
+      --shine-x: calc(100% - var(--mx, 35%));
     }
 
-    .slab-bullet-item {
+    .rev-edition {
       display: flex;
-      align-items: flex-start;
-      gap: 9px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 0 12px;
+      border-bottom: 1px solid rgba(247, 239, 243, 0.16);
+      color: var(--rev-accent);
+      font-family: var(--mono);
+      font-size: clamp(9.5px, 3.4cqw, 11px);
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
     }
 
-    .slab-bullet-dot {
+    .rev-edition-cert {
+      color: #c0bdb8;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .rev-body {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      justify-content: space-evenly;
+      gap: 10px;
+      padding: 10px 0;
+      font-family: var(--sans);
+      font-size: clamp(13.5px, 4.8cqw, 15.5px);
+      line-height: 1.45;
+      color: #f8f7f3;
+      text-wrap: pretty;
+    }
+
+    .rev-fine {
+      color: #cdcac7;
+      font-size: clamp(12.5px, 4.4cqw, 14px);
+      line-height: 1.48;
+    }
+
+    /* Card 01: N4YTCG — Concept C ("0 available / ON PURPOSE") */
+    .rev-zero {
+      text-align: center;
+      position: relative;
+      padding: 2px 0;
+    }
+
+    .rev-zero h3 {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4cqw;
+      font-family: var(--sans);
+      font-size: clamp(22px, 9.4cqw, 29px);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+    }
+
+    .rev-foil-figure {
+      font-family: var(--sans);
+      font-size: clamp(82px, 34cqw, 108px);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: 0;
+      padding-inline: 0.045em;
+      color: #f1d5be;
+    }
+
+    .rev-foil-text {
+      color: #f1d5be;
+    }
+
+    .rev-latent {
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      color: #ffcb9e;
+      letter-spacing: 0.42em;
+      padding-left: 0.42em;
+      opacity: clamp(0.13, (var(--glint, 0) - 0.24) * 2.1, 1);
+      transition: opacity 0.28s ease;
+    }
+
+    /* Card 02: ICON Ops — Dual Live Time Zones */
+    .rev-tz-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .rev-tz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    .rev-tz-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rev-tz-col.is-right {
+      text-align: right;
+    }
+
+    .rev-tz-city {
+      font-family: var(--mono);
+      font-size: clamp(10px, 3.6cqw, 11px);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #93d5f6;
+    }
+
+    .rev-tz-time {
+      font-family: var(--mono);
+      font-size: clamp(19px, 7.6cqw, 24px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: #f8f7f3;
+      white-space: nowrap;
+    }
+
+    .rev-tz-day {
+      font-family: var(--mono);
+      font-size: clamp(10px, 3.5cqw, 11px);
+      color: #b7b5b0;
+    }
+
+    .rev-tz-bridge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rev-tz-line {
+      flex: 1;
+      height: 1px;
+      background: var(--stamp) var(--shine-x) var(--my, 50%) / 200% 100%;
+      opacity: 0.72;
+    }
+
+    .rev-tz-dot {
       width: 5px;
       height: 5px;
-      border-radius: 1px;
-      background: var(--vermilion);
-      margin-top: 7px;
+      border-radius: 50%;
+      background: #93d5f6;
+      opacity: 0.85;
       flex-shrink: 0;
+    }
+
+    .rev-tz-gap {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #d6d4cf;
+      white-space: nowrap;
+    }
+
+    /* Card 03: Community — Interactive Moderation Dilemma */
+    .rev-mod {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rev-mod-title {
+      font-family: var(--sans);
+      font-size: clamp(20px, 7.8cqw, 24px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: #ffffff;
+    }
+
+    .rev-mod-prompt {
+      font-size: clamp(13.5px, 4.8cqw, 15px);
+      line-height: 1.48;
+      color: #e6e4df;
+    }
+
+    .rev-mod-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .rev-mod-actions.is-split {
+      flex-direction: row;
+      gap: 6px;
+    }
+
+    .rev-mod-btn {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 12px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.05);
+      color: #f8f7f3;
+      font-family: var(--mono);
+      font-size: clamp(11px, 3.8cqw, 12px);
+      font-weight: 600;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .rev-mod-btn:hover {
+      border-color: var(--rev-accent);
+      background: rgba(110, 231, 183, 0.1);
+      color: #ffffff;
+    }
+
+    .rev-mod-btn.is-secondary {
+      justify-content: center;
+      border-color: rgba(110, 231, 183, 0.38);
+      color: #d7f9ea;
+    }
+
+    .rev-mod-btn.is-reset {
+      width: auto;
+      flex: 0 0 auto;
+      justify-content: center;
+      padding: 9px 12px;
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #c7c4be;
+    }
+
+    .rev-mod-eyebrow {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+    }
+
+    .rev-mod-quote {
+      margin: 0;
+      padding: 10px 12px;
+      border-left: 2px solid #6ee7b7;
+      border-radius: 0 5px 5px 0;
+      background: rgba(255, 255, 255, 0.045);
+      font-size: clamp(13px, 4.5cqw, 14.5px);
+      line-height: 1.45;
+      color: #ffffff;
+    }
+
+    .rev-mod-note {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      line-height: 1.38;
+      color: #aba8a3;
+    }
+
+    .rev-mod-closing {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(247, 239, 243, 0.15);
+      font-size: clamp(12.5px, 4.35cqw, 13.75px);
+      line-height: 1.42;
+      color: #e6e4df;
+    }
+
+    .rev-mod-lesson {
+      font-style: italic;
+      color: #ffffff;
+    }
+
+    /* Card 04: nax — Early Competitive CS Player Record */
+    .rev-cs-record {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(216, 194, 139, 0.28);
+      border-radius: 5px;
+      background: rgba(20, 21, 18, 0.72);
+      overflow: hidden;
+    }
+
+    .rev-cs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      background: rgba(216, 194, 139, 0.1);
+      border-bottom: 1px solid rgba(216, 194, 139, 0.22);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #d8c28b;
+    }
+
+    .rev-cs-bar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rev-cs-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      background: #84cc16;
+      box-shadow: 0 0 6px rgba(132, 204, 22, 0.55);
+      flex-shrink: 0;
+    }
+
+    .rev-cs-table {
+      margin: 0;
+      padding: 4px 11px 6px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rev-cs-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(242, 239, 233, 0.12);
+    }
+
+    .rev-cs-row:last-child {
+      border-bottom: 0;
+    }
+
+    .rev-cs-row dt {
+      font-family: var(--mono);
+      font-size: clamp(10px, 3.5cqw, 11px);
+      color: #b4b0a7;
+      flex-shrink: 0;
+    }
+
+    .rev-cs-row dd {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: clamp(11.5px, 4.1cqw, 13px);
+      font-weight: 600;
+      color: #f8f7f3;
+      text-align: right;
+    }
+
+    .rev-cs-row dd.is-alias {
+      font-size: clamp(15px, 5.6cqw, 18px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .rev-cs-foil-rule {
+      height: 2px;
+      width: 100%;
+      background: var(--stamp) var(--shine-x) var(--my, 50%) / 200% 100%;
+      opacity: 0.55;
+    }
+
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      .rev-foil-figure,
+      .rev-foil-text {
+        background: var(--stamp) var(--shine-x) var(--my, 50%) / 200% 150%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
     }
 
     .slab-back-foot {
       position: relative;
       z-index: 10;
-      padding-top: 11px;
+      padding-top: 6px;
       border-top: 1px solid rgba(242, 239, 233, 0.14);
       display: flex;
       align-items: center;
@@ -1097,6 +1511,43 @@
       gap: 8px;
       font-family: var(--mono);
       font-size: 10px;
+    }
+
+    .slab-back .slab-flip-btn {
+      white-space: nowrap;
+      color: var(--rev-accent);
+      min-height: 40px;
+    }
+
+    .rev-link {
+      color: #f8f7f3;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-family: var(--sans);
+      font-size: clamp(11.5px, 4.1cqw, 13px);
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 9px 0;
+      transition: color 0.15s ease;
+    }
+
+    .rev-link:hover {
+      color: var(--rev-accent);
+    }
+
+    .rev-foot-meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      color: #a9a6a0;
+      text-transform: uppercase;
+    }
+
+    @container (max-width: 255px) {
+      .rev-edition { letter-spacing: 0; }
+      .rev-body { gap: 7px; line-height: 1.38; }
+      .rev-link { font-size: 11.5px; }
+      .slab-back .slab-flip-btn { font-size: 9.5px; }
     }
 
     .slab-caption {
@@ -1136,7 +1587,7 @@
     }
 
     .slab-back .holo-foil {
-      opacity: 0.22;
+      opacity: 0.25;
     }
 
     .holo-glare {
@@ -2288,149 +2739,219 @@
     }
 
     /* ============================================================
-       CS2 DROP-DOWN CONSOLE (`)
+       CS 1.6 VGUI-INSPIRED CONSOLE (`)
        ============================================================ */
     #cs-console-backdrop {
       position: fixed;
       inset: 0;
       z-index: 55;
-      background: rgba(12, 11, 10, 0.6);
+      background: rgba(16, 18, 15, 0.56);
     }
 
     #cs-console {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 60;
-      max-height: 85dvh;
-      overflow-y: auto;
-      background: #141312;
-      color: #F2EFE9;
-      border-bottom: 1px solid rgba(242, 239, 233, 0.16);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
-      font-family: var(--mono);
-    }
-
-    .cs-console-inner {
-      max-width: var(--container-max);
-      margin: 0 auto;
-      padding: max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 16px max(20px, env(safe-area-inset-left));
+      width: min(640px, calc(100vw - 16px));
+      max-height: calc(100dvh - 24px);
+      display: flex;
+      flex-direction: column;
+      background: #4C5844;
+      color: #E5E9E0;
+      border-top: 1px solid #88937F;
+      border-left: 1px solid #88937F;
+      border-right: 1px solid #23291F;
+      border-bottom: 1px solid #23291F;
+      outline: 1px solid #1B2018;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.52);
+      font-family: Tahoma, 'Segoe UI', Verdana, sans-serif;
     }
 
     @media (min-width: 640px) {
-      .cs-console-inner {
-        padding: max(14px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) 16px max(32px, env(safe-area-inset-left));
+      #cs-console {
+        top: 56px;
+        width: min(660px, calc(100vw - 40px));
       }
+    }
+
+    .cs-console-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 7px 9px 9px;
+      min-height: 0;
     }
 
     .cs-console-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(242, 239, 233, 0.12);
-      font-size: 11px;
-      color: var(--dark-muted);
+      gap: 10px;
+      padding: 2px 2px 5px;
+      font-size: 12px;
+      color: #D8DED3;
+      user-select: none;
     }
 
     .cs-console-title {
       display: inline-flex;
       align-items: center;
+      gap: 7px;
+      color: #F2F4EE;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.01em;
+    }
+
+    .cs-console-icon {
+      width: 12px;
+      height: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #384133;
+      border-top: 1px solid #23291F;
+      border-left: 1px solid #23291F;
+      border-right: 1px solid #7E8976;
+      border-bottom: 1px solid #7E8976;
+      font-family: var(--mono);
+      font-size: 8px;
+      line-height: 1;
+      color: #D8C778;
+      flex-shrink: 0;
+    }
+
+    .cs-console-head-right {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
-      color: var(--dark-text);
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
     }
 
-    .cs-console-close {
-      padding: 4px 9px;
-      border: 1px solid rgba(242, 239, 233, 0.18);
-      border-radius: 3px;
-      background: var(--dark-panel);
-      color: var(--dark-secondary);
-      font-size: 11px;
-    }
-
-    .console-close-long {
+    .cs-console-shortcut {
       display: none;
+      font-size: 11px;
+      color: #BFC7B8;
     }
 
     @media (min-width: 640px) {
-      .console-close-short {
-        display: none;
-      }
-
-      .console-close-long {
+      .cs-console-shortcut {
         display: inline;
       }
     }
 
+    .cs-console-close {
+      min-width: 24px;
+      min-height: 22px;
+      padding: 1px 7px;
+      background: #4C5844;
+      border-top: 1px solid #88937F;
+      border-left: 1px solid #88937F;
+      border-right: 1px solid #23291F;
+      border-bottom: 1px solid #23291F;
+      color: #ECEFE9;
+      font-family: Tahoma, 'Segoe UI', Verdana, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cs-console-close:active,
+    .cs-console-submit:active {
+      border-top-color: #23291F;
+      border-left-color: #23291F;
+      border-right-color: #88937F;
+      border-bottom-color: #88937F;
+      background: #424D3B;
+    }
+
     #cs-console-log {
-      height: min(210px, 32vh);
-      height: min(210px, 32dvh);
+      height: min(296px, 46dvh);
       overflow-y: auto;
-      padding: 12px 0;
-      font-size: 12px;
-      line-height: 1.55;
-      color: var(--dark-secondary);
+      padding: 8px 10px;
+      background: #3A4335;
+      border-top: 1px solid #21271D;
+      border-left: 1px solid #21271D;
+      border-right: 1px solid #7C8774;
+      border-bottom: 1px solid #7C8774;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.48;
+      color: #E3E8DF;
       white-space: pre-wrap;
       word-break: break-word;
+      scrollbar-color: #5C6953 #31392D;
+    }
+
+    @media (min-width: 640px) {
+      #cs-console-log {
+        font-size: 12px;
+        line-height: 1.5;
+      }
     }
 
     .console-line-cmd {
-      color: #FF8C52;
+      color: #DEC872;
     }
 
     .console-line-dim {
-      color: var(--dark-muted);
+      color: #B9C3B2;
     }
 
     .console-line-ok {
-      color: #86EFAC;
+      color: #BCE6A2;
     }
 
     .cs-console-form {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(242, 239, 233, 0.12);
-    }
-
-    .cs-console-prompt {
-      color: var(--vermilion);
-      font-weight: 700;
-      font-size: 13px;
-      user-select: none;
+      align-items: stretch;
+      gap: 7px;
     }
 
     #cs-console-input {
       flex: 1;
       min-width: 0;
-      background: #0E0D0C;
-      border: 1px solid rgba(242, 239, 233, 0.18);
-      border-radius: 3px;
-      padding: 7px 10px;
+      min-height: 30px;
+      background: #3A4335;
+      border-top: 1px solid #21271D;
+      border-left: 1px solid #21271D;
+      border-right: 1px solid #7C8774;
+      border-bottom: 1px solid #7C8774;
+      padding: 5px 8px;
       font-family: var(--mono);
-      font-size: 13px;
-      color: #F2EFE9;
+      font-size: 12.5px;
+      color: #F2F5EE;
     }
 
     #cs-console-input::placeholder {
-      color: var(--dark-muted);
+      color: #A7B2A0;
+    }
+
+    #cs-console-input:focus-visible,
+    .cs-console-close:focus-visible,
+    .cs-console-submit:focus-visible {
+      outline: 2px solid #DEC872;
+      outline-offset: 1px;
     }
 
     .cs-console-submit {
-      padding: 7px 12px;
-      border-radius: 3px;
-      background: var(--dark-inset);
-      border: 1px solid rgba(242, 239, 233, 0.2);
-      color: var(--dark-text);
-      font-size: 11.5px;
-      font-weight: 600;
+      min-width: 74px;
+      min-height: 30px;
+      padding: 4px 12px;
+      background: #4C5844;
+      border-top: 1px solid #88937F;
+      border-left: 1px solid #88937F;
+      border-right: 1px solid #23291F;
+      border-bottom: 1px solid #23291F;
+      color: #F2F4EE;
+      font-family: Tahoma, 'Segoe UI', Verdana, sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      text-align: center;
     }
 
     /* ============================================================
@@ -2519,51 +3040,52 @@
       background: #FFFFFF;
       color: #111827;
       font-family: var(--resume-sans);
-      font-size: 13px;
-      line-height: 1.52;
+      font-size: 13.5px;
+      line-height: 1.48;
       border-radius: 4px;
       border: 1px solid #D1D5DB;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-      padding: 26px 24px;
+      padding: 24px 20px;
     }
 
     @media (min-width: 640px) {
       #printable-resume {
-        padding: 36px 40px;
+        padding: 36px 42px;
       }
     }
 
     #printable-resume .res-header {
-      border-bottom: 1px solid #E5E7EB;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
+      border-bottom: 1.5px solid #111827;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
     }
 
     #printable-resume .res-name {
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: #030712;
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     #printable-resume .res-tagline {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 500;
-      color: #4B5563;
+      color: #374151;
       margin-top: 3px;
     }
 
     #printable-resume .res-contact-line {
       font-size: 12px;
       color: #4B5563;
-      margin-top: 5px;
+      margin-top: 6px;
+      line-height: 1.5;
     }
 
     #printable-resume .resume-link {
-      color: #374151;
+      color: #1F2937;
       text-decoration: underline;
-      text-decoration-color: #D1D5DB;
+      text-decoration-color: #9CA3AF;
       text-underline-offset: 2px;
     }
 
@@ -2576,7 +3098,7 @@
     }
 
     #printable-resume .res-section {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     #printable-resume .res-section:last-child {
@@ -2588,12 +3110,14 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.09em;
-      color: #6B7280;
-      margin-bottom: 7px;
+      color: #374151;
+      border-bottom: 1px solid #E5E7EB;
+      padding-bottom: 3px;
+      margin-bottom: 8px;
     }
 
     #printable-resume .res-entry {
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
 
     #printable-resume .res-entry:last-child {
@@ -2605,11 +3129,11 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
-      gap: 6px 12px;
+      gap: 4px 12px;
     }
 
     #printable-resume .res-entry-title {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #030712;
     }
@@ -2617,13 +3141,14 @@
     #printable-resume .res-entry-date {
       font-size: 12px;
       font-weight: 500;
-      color: #6B7280;
+      color: #4B5563;
+      white-space: nowrap;
     }
 
     #printable-resume .res-list {
       list-style: disc;
-      padding-left: 20px;
-      margin-top: 6px;
+      padding-left: 18px;
+      margin-top: 5px;
       color: #1F2937;
       display: flex;
       flex-direction: column;
@@ -2711,10 +3236,14 @@
         background: var(--vermilion);
       }
 
-      .modal-btn-close:hover,
+      .modal-btn-close:hover {
+        background: #2E2C28;
+      }
+
       .cs-console-close:hover,
       .cs-console-submit:hover {
-        background: #2E2C28;
+        background: #57654E;
+        color: #FFFFFF;
       }
     }
 
@@ -2775,7 +3304,7 @@
         opacity: 0.2;
       }
 
-      #slab-back-bullets {
+      .slab-back .slab-inner-frame {
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
       }
@@ -2803,6 +3332,16 @@
 
       #cs-console-input {
         font-size: 16px;
+        min-height: 40px;
+      }
+
+      .cs-console-close,
+      .cs-console-submit {
+        min-height: 40px;
+      }
+
+      .cs-console-close {
+        min-width: 40px;
       }
 
       .action-pill,
@@ -2827,8 +3366,30 @@
         animation: none !important;
       }
 
+      .slab-tilt {
+        transform: none !important;
+      }
+
       .slab-flipper {
         transition-duration: 0.01ms !important;
+      }
+
+      .rev-stage {
+        --shine-x: 45%;
+        --my: 50%;
+      }
+
+      .rev-latent {
+        opacity: 0.92;
+        transition: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .rev-foil-figure,
+      .rev-foil-text {
+        background: none;
+        color: CanvasText;
       }
     }
 
@@ -2880,15 +3441,15 @@
         position: static !important;
         width: 100% !important;
         margin: 0 !important;
-        padding: 0.34in 0.45in 0.22in !important;
+        padding: 0.36in 0.46in 0.3in !important;
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
         background: #FFFFFF !important;
         color: #111827 !important;
         font-family: var(--resume-sans) !important;
-        font-size: 10.65px !important;
-        line-height: 1.34 !important;
+        font-size: 9.5pt !important;
+        line-height: 1.32 !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         break-after: avoid !important;
@@ -2896,21 +3457,26 @@
       }
 
       #printable-resume .res-header {
-        padding-bottom: 7px !important;
-        margin-bottom: 8px !important;
+        padding-bottom: 6pt !important;
+        margin-bottom: 7.5pt !important;
       }
 
       #printable-resume .res-name {
-        font-size: 20px !important;
+        font-size: 17.5pt !important;
       }
 
-      #printable-resume .res-tagline,
+      #printable-resume .res-tagline {
+        font-size: 9.25pt !important;
+        margin-top: 1.5pt !important;
+      }
+
       #printable-resume .res-contact-line {
-        font-size: 10.5px !important;
+        font-size: 8.75pt !important;
+        margin-top: 2.5pt !important;
       }
 
       #printable-resume .res-section {
-        margin-bottom: 9px !important;
+        margin-bottom: 7.5pt !important;
       }
 
       #printable-resume .res-section:last-child {
@@ -2918,26 +3484,31 @@
       }
 
       #printable-resume .res-h2 {
-        font-size: 9.5px !important;
-        margin-bottom: 4px !important;
+        font-size: 8.25pt !important;
+        padding-bottom: 1.5pt !important;
+        margin-bottom: 4pt !important;
       }
 
       #printable-resume .res-entry {
-        margin-bottom: 7px !important;
+        margin-bottom: 6pt !important;
       }
 
-      #printable-resume .res-entry-title,
+      #printable-resume .res-entry-title {
+        font-size: 9.5pt !important;
+      }
+
       #printable-resume .res-entry-date {
-        font-size: 10.65px !important;
+        font-size: 8.75pt !important;
       }
 
       #printable-resume .res-list {
-        margin-top: 3px !important;
-        gap: 2.5px !important;
+        padding-left: 13pt !important;
+        margin-top: 2.5pt !important;
+        gap: 2pt !important;
       }
 
       #printable-resume .res-p + .res-p {
-        margin-top: 3px !important;
+        margin-top: 2.5pt !important;
       }
     }
   </style>
@@ -3020,12 +3591,17 @@
 
             <div class="hero-heading-group">
               <h1 class="hero-h1">Jonathan Hwang</h1>
-              <p class="hero-subhead">TCG retail founder, community ops lead, and CS2 match support admin.</p>
+              <p class="hero-subhead">TCG business owner, community operations lead, and CS2 match support admin.</p>
             </div>
 
-            <p class="hero-bio">
-              I founded <strong>N4YTCG</strong>, a US trading card retailer scaled to <strong>$1M+ in lifetime sales</strong>, and moderate Reddit and Discord hubs totaling <strong>460K+ members</strong>. Previously, I led frontline English community operations and crisis comms for ICON Foundation (peaking at <strong>3M+ monthly pageviews</strong> and a <strong>20K-member</strong> Telegram) and competed in ESEA-Invite for CS 1.6 as <strong>"nax."</strong>
-            </p>
+            <div class="hero-bio-group">
+              <p class="hero-bio">
+                I founded <strong>N4YTCG</strong>, an online trading card retailer with over <strong>$1M in sales</strong>. Previously, I led English-language community operations and crisis communications at <strong>ICON Foundation</strong>. I also moderate communities across Reddit and Discord and competed in Counter-Strike 1.6’s ESEA-Invite division as <strong>nax</strong>.
+              </p>
+              <p class="hero-bio">
+                I’ve built a few <a href="#tools" class="hero-inline-link">interactive prototypes</a> to explore solutions to problems I’ve encountered along the way.
+              </p>
+            </div>
 
             <div class="hero-actions">
               <button type="button" onclick="copyValue('me@jonnyhwang.com', 'Email copied: me@jonnyhwang.com')" class="action-pill">
@@ -3046,20 +3622,20 @@
 
             <div class="hero-metrics">
               <div class="metric-cell">
-                <div class="metric-val tabular">$1M+</div>
-                <div class="metric-lbl">N4YTCG Sales</div>
+                <div class="metric-val tabular">$1.05M+</div>
+                <div class="metric-lbl">Direct Shopify Gross</div>
               </div>
               <div class="metric-cell">
                 <div class="metric-val tabular">3M+</div>
-                <div class="metric-lbl">Peak Mo. Views</div>
+                <div class="metric-lbl">Peak Monthly Pageviews</div>
               </div>
               <div class="metric-cell">
                 <div class="metric-val tabular">460K+</div>
-                <div class="metric-lbl">Reddit Members</div>
+                <div class="metric-lbl">Combined Reddit Members</div>
               </div>
               <div class="metric-cell">
                 <div class="metric-val tabular is-accent">100%</div>
-                <div class="metric-lbl">Seller Rating</div>
+                <div class="metric-lbl">eBay &amp; TCGplayer Feedback</div>
               </div>
             </div>
           </div>
@@ -3125,22 +3701,14 @@
                   </div>
 
                   <!-- Back Face -->
-                  <div class="slab-face slab-back" aria-hidden="true">
+                  <div class="slab-face slab-back" data-card="0" aria-hidden="true" inert>
                     <div class="holo-foil"></div>
 
                     <div class="slab-inner-frame">
-                      <div class="slab-back-head">
-                        <div>
-                          <div class="slab-grade-label">CAREER RECORD</div>
-                          <h3 id="slab-back-title" class="slab-back-title">N4YTCG LLC — Business Record</h3>
-                        </div>
-                        <span id="slab-back-cert" class="slab-back-cert">#JH-001</span>
-                      </div>
-
-                      <ul id="slab-back-bullets"></ul>
+                      <section id="slab-back-stage" class="rev-stage" aria-label="Card reverse"></section>
 
                       <div class="slab-back-foot">
-                        <span id="slab-back-footer" class="slab-serial">SHOPIFY · EBAY · TCGPLAYER</span>
+                        <div id="slab-back-foot-left"></div>
                         <button type="button" id="slab-flip-back-btn" class="slab-flip-btn is-accent" aria-label="Flip card to front" tabindex="-1" disabled>FLIP FRONT ↺</button>
                       </div>
                     </div>
@@ -3227,7 +3795,7 @@
                   <div class="slip-kicker">Shopify Direct Store Growth</div>
                   <div class="slip-growth-nums tabular">$125K → $303K</div>
                 </div>
-                <span class="slip-growth-badge tabular">+142% GROWTH</span>
+                <span class="slip-growth-badge tabular">2022 → 2024</span>
               </div>
 
               <div class="bar-stack">
@@ -3296,7 +3864,7 @@
 
             <div class="community-copy">
               <p>
-                <strong>ICON Foundation (Jan 2018 – Jun 2021):</strong> Operated as the sole paid US liaison for over a year, bridging the Korea-based dev team with global English-speaking users across Reddit, Telegram, and Medium. Handled crisis comms, AMAs, and updates before recruiting, mentoring, and leading 10 volunteer moderators.
+                <strong>ICON Foundation (Jan 2018 – Jun 2021):</strong> Led frontline English-language community operations and crisis communications, bridging a Korea-based development team with an international community across Reddit, Telegram, Medium, and AMAs. Recruited, mentored, and led 10 volunteer moderators for near-24/7 coverage across time zones.
               </p>
               <p>
                 <strong>Reddit &amp; Discord (2015 – Present):</strong> Lead moderator across subreddits totaling <strong>460K+ combined members</strong>, including r/MrRobot (264K) and r/Lorcana (96K). Built the 9K-member r/Lorcana community Discord from scratch ahead of the official launch, running AMAs, episode threads, and AutoModerator (YAML) + Reddit Rules &amp; Automation filtering.
@@ -3474,38 +4042,21 @@
           </div>
 
           <div class="tools-grid">
-            <a href="/bufferbloat" class="tool-card">
+            <a href="/catalog" class="tool-card">
               <div>
                 <div class="tool-card-top">
                   <span class="tool-kind">
-                    <span class="tool-dot dot-cyan"></span>
-                    <span>Network Prototype</span>
+                    <span class="tool-dot dot-amber"></span>
+                    <span>Ops Prototype</span>
                   </span>
-                  <span class="tool-route">/bufferbloat ↗</span>
+                  <span class="tool-route">/catalog ↗</span>
                 </div>
-                <h3 class="tool-title">Bufferbloat &amp; Latency Test</h3>
+                <h3 class="tool-title">Shopify Catalog Intake</h3>
                 <p class="tool-desc">
-                  Measures idle vs. loaded latency against Cloudflare edge endpoints to demonstrate browser-based bufferbloat and Wi-Fi jitter detection.
+                  Client-side proof-of-concept using a synthetic 20-row distributor sheet (or dropped supplier CSV) to demonstrate pack-to-box cost math, cutoff filtering, handle deduping, and Draft-only Shopify exports.
                 </p>
               </div>
-              <div class="tool-footer">Cloudflare Edge · Loaded Latency · Prototype</div>
-            </a>
-
-            <a href="/faceit" class="tool-card">
-              <div>
-                <div class="tool-card-top">
-                  <span class="tool-kind">
-                    <span class="tool-dot dot-vermilion"></span>
-                    <span>Unofficial Concept</span>
-                  </span>
-                  <span class="tool-route">/faceit ↗</span>
-                </div>
-                <h3 class="tool-title">FACEIT Connection Test</h3>
-                <p class="tool-desc">
-                  Unofficial 30–60s connection triage concept built on a live Chicago test node and preset scenarios to show how players can separate local Wi-Fi or bufferbloat spikes from ISP and server faults.
-                </p>
-              </div>
-              <div class="tool-footer">Single Test Node · 64-Tick UDP · Concept</div>
+              <div class="tool-footer">Synthetic Dataset · Draft-Only Locks · Client-Side</div>
             </a>
 
             <a href="/receipts" class="tool-card">
@@ -3519,27 +4070,44 @@
                 </div>
                 <h3 class="tool-title">CS2 Death Receipts</h3>
                 <p class="tool-desc">
-                  Interactive demo built on a real 29-round FACEIT match that breaks down every death in plain English, separating clear mechanical mistakes (moving shots, caught with utility) from fight context like crossfires.
+                  Interactive demo built on a real 29-round FACEIT Anubis match (plus optional local JSON loading) separating objective mechanical flags from fight context like crossfires and close-range engagements.
                 </p>
               </div>
-              <div class="tool-footer">Sample Match Data · Death Breakdown · Showcase</div>
+              <div class="tool-footer">Sample Match Data · Death Breakdown · Prototype</div>
             </a>
 
-            <a href="/catalog" class="tool-card">
+            <a href="/faceit" class="tool-card">
               <div>
                 <div class="tool-card-top">
                   <span class="tool-kind">
-                    <span class="tool-dot dot-amber"></span>
-                    <span>Ops Prototype</span>
+                    <span class="tool-dot dot-vermilion"></span>
+                    <span>Unofficial Concept</span>
                   </span>
-                  <span class="tool-route">/catalog ↗</span>
+                  <span class="tool-route">/faceit ↗</span>
                 </div>
-                <h3 class="tool-title">Shopify Catalog Intake</h3>
+                <h3 class="tool-title">FACEIT Connection Test</h3>
                 <p class="tool-desc">
-                  Client-side proof-of-concept using a synthetic 20-row distributor sheet (or dropped supplier CSV) to demonstrate box-vs-pack cost math, cutoff filtering, and Draft-only Shopify CSV exports.
+                  Unofficial 30–60s connection triage prototype with a zero-load mid-match stability mode, full load check, Chicago 64-tick UDP node, and offline preset scenarios for separating local spikes from upstream faults.
                 </p>
               </div>
-              <div class="tool-footer">Synthetic Dataset · Commerce Tool · Client-Side</div>
+              <div class="tool-footer">Single Test Node · 64-Tick UDP · Demo Presets</div>
+            </a>
+
+            <a href="/bufferbloat" class="tool-card">
+              <div>
+                <div class="tool-card-top">
+                  <span class="tool-kind">
+                    <span class="tool-dot dot-cyan"></span>
+                    <span>Network Prototype</span>
+                  </span>
+                  <span class="tool-route">/bufferbloat ↗</span>
+                </div>
+                <h3 class="tool-title">Bufferbloat &amp; Latency Test</h3>
+                <p class="tool-desc">
+                  Measures idle vs. loaded latency against Cloudflare edge endpoints (plus offline preset simulations) to isolate download/upload queue bloat and Wi-Fi jitter under load.
+                </p>
+              </div>
+              <div class="tool-footer">Cloudflare Edge · Loaded Latency · Prototype</div>
             </a>
           </div>
 
@@ -3674,23 +4242,22 @@
     </div>
   </footer>
 
-  <!-- CS2-Style Drop-Down Console -->
+  <!-- CS 1.6 VGUI-Inspired Console -->
   <div id="cs-console-backdrop" class="is-hidden" onclick="closeConsole()"></div>
-  <div id="cs-console" role="dialog" aria-modal="true" aria-label="Developer Console" class="is-hidden">
+  <div id="cs-console" role="dialog" aria-modal="true" aria-label="Console" class="is-hidden">
     <div class="cs-console-inner">
       <div class="cs-console-head">
         <span class="cs-console-title">
-          <span class="hud-status-pip"></span>
-          <span>Console · jonnyhwang.com</span>
+          <span class="cs-console-icon" aria-hidden="true">&gt;_</span>
+          <span>Console</span>
         </span>
-        <button type="button" onclick="closeConsole()" class="cs-console-close">
-          <span class="console-close-short">Close ✕</span>
-          <span class="console-close-long">Close (Esc / `)</span>
-        </button>
+        <span class="cs-console-head-right">
+          <span class="cs-console-shortcut">Esc / `</span>
+          <button type="button" onclick="closeConsole()" class="cs-console-close" aria-label="Close console">×</button>
+        </span>
       </div>
       <div id="cs-console-log" aria-live="polite"></div>
       <form id="cs-console-form" class="cs-console-form" onsubmit="handleConsoleSubmit(event)" autocomplete="off">
-        <span class="cs-console-prompt">&gt;</span>
         <input
           type="text"
           id="cs-console-input"
@@ -3700,7 +4267,7 @@
           autocomplete="off"
           aria-label="Console command input"
         />
-        <button type="submit" class="cs-console-submit">Run</button>
+        <button type="submit" class="cs-console-submit">Submit</button>
       </form>
     </div>
   </div>
@@ -3719,16 +4286,16 @@
       <article id="printable-resume">
         <header class="res-header">
           <h1 id="resume-modal-title" class="res-name">Jonathan Hwang</h1>
-          <p class="res-tagline">Operations · Trust &amp; Safety · Community · Esports</p>
+          <p class="res-tagline">Business Operations · Community Operations · Live Match Support</p>
           <p class="res-contact-line">
-            Wesley Chapel, FL &nbsp;·&nbsp; <a href="https://jonnyhwang.com" target="_blank" rel="noopener noreferrer" class="resume-portfolio-link">Portfolio: jonnyhwang.com</a> &nbsp;·&nbsp; <a href="mailto:me@jonnyhwang.com" class="resume-link">me@jonnyhwang.com</a> &nbsp;·&nbsp; <a href="https://n4ytcg.com" target="_blank" rel="noopener noreferrer" class="resume-link">n4ytcg.com</a> &nbsp;·&nbsp; <a href="https://reddit.com/u/naxypoo" target="_blank" rel="noopener noreferrer" class="resume-link">reddit.com/u/naxypoo</a>
+            Wesley Chapel, FL &nbsp;·&nbsp; <a href="https://jonnyhwang.com" target="_blank" rel="noopener noreferrer" class="resume-portfolio-link">jonnyhwang.com</a> &nbsp;·&nbsp; <a href="mailto:me@jonnyhwang.com" class="resume-link">me@jonnyhwang.com</a> &nbsp;·&nbsp; <a href="https://n4ytcg.com" target="_blank" rel="noopener noreferrer" class="resume-link">n4ytcg.com</a> &nbsp;·&nbsp; <a href="https://reddit.com/u/naxypoo" target="_blank" rel="noopener noreferrer" class="resume-link">reddit.com/u/naxypoo</a>
           </p>
         </header>
 
         <section class="res-section">
           <h2 class="res-h2">Summary</h2>
           <p class="res-p">
-            Founder of N4YTCG, an online TCG retailer scaled to $1M+ in lifetime sales, and community/communications lead who directed frontline English-language community operations and crisis communications for ICON Foundation—managing a subreddit that peaked at 3M+ monthly pageviews in early 2018 and a 20K-member Telegram group. Competed in ESEA-Invite for CS 1.6. Targeting roles in esports game operations, Trust &amp; Safety, marketplace operations, or community leadership.
+            Trading card business owner and community operations lead with experience in e-commerce, crisis communications, and live esports support. Built N4YTCG to over $1M in direct sales, led English-language community operations at ICON Foundation, and volunteer on FACEIT’s CS2 match support team.
           </p>
         </section>
 
@@ -3737,27 +4304,14 @@
 
           <div class="res-entry">
             <div class="res-entry-head">
-              <h3 class="res-entry-title">Founder &amp; Owner | N4YTCG LLC (n4ytcg.com), Wesley Chapel, FL</h3>
+              <h3 class="res-entry-title">Owner | N4YTCG LLC (n4ytcg.com), Wesley Chapel, FL</h3>
               <span class="res-entry-date">May 2022 – Present</span>
             </div>
             <ul class="res-list">
-              <li>Founded and scaled a US online retailer of English and Japanese trading card games to $1.05M+ in direct Shopify gross sales across 2,200+ Shopify orders (2022–2026), alongside eBay and TCGplayer channels.</li>
-              <li>Migrated primary volume from eBay to the store's own Shopify site, growing direct store sales from $125K in 2022 to $303K in 2024 with a 34% repeat-buyer rate.</li>
-              <li>Maintain 100% positive seller ratings on eBay (1.1K+ items sold) and TCGplayer (1,300+ sales), plus a 4.98/5 rating across 176 unfiltered store reviews.</li>
-              <li>Build US and Japanese distributor and supplier partnerships, pitch publishers on US distribution, and own pricing and margin models accounting for tariffs, international freight, and platform fees.</li>
-              <li>Direct end-to-end fulfillment (1–2 day in-stock handling across 4,000+ total orders), accounting, and risk controls maintaining a sub-0.05% dispute rate.</li>
-            </ul>
-          </div>
-
-          <div class="res-entry">
-            <div class="res-entry-head">
-              <h3 class="res-entry-title">Community &amp; Communications Lead (Contract) | ICON Foundation, Tampa Bay Area, FL</h3>
-              <span class="res-entry-date">Jan 2018 – Jun 2021</span>
-            </div>
-            <ul class="res-list">
-              <li>Led frontline English-language community operations, crisis communications, community updates, and AMAs—serving as the primary liaison to ICON's development team across Reddit, Telegram, and the ICON community Medium.</li>
-              <li>Managed r/helloicon (34K subscribers, peaking at 3M+ monthly pageviews in early 2018) and a 20K-member Telegram group with near-round-the-clock moderation across a major time-zone gap.</li>
-              <li>Operated as the sole paid US team member for over a year—bridging the Korea-based dev team with global English-speaking users—before recruiting, mentoring, and leading 10 volunteer moderators.</li>
+              <li>Built and operate an online US retailer of English and Japanese trading card games, reaching $1.05M+ in direct Shopify gross sales across 2,200+ orders (2022–2026) alongside eBay (1.1K+ items sold) and TCGplayer (1,300+ sales).</li>
+              <li>Shifted primary volume from third-party marketplaces to Shopify, growing direct store gross sales from $125K (2022) to $303K (2024) with a 34% repeat-buyer rate.</li>
+              <li>Manage US and Japanese supplier relationships, preorder cutoff scheduling, and unit pricing accounting for tariffs, international freight, and platform fees.</li>
+              <li>Handle fulfillment across 4,000+ total orders (1–2 day in-stock handling), customer service, and dispute prevention—maintaining 100% positive eBay/TCGplayer feedback, 4.98/5 across 176 store reviews, and a sub-0.05% dispute rate.</li>
             </ul>
           </div>
 
@@ -3767,8 +4321,20 @@
               <span class="res-entry-date">Dec 2026 – Present</span>
             </div>
             <ul class="res-list">
-              <li>Handle live Counter-Strike 2 match support queues, triaging player disconnects and reversing queue bans for verified drops.</li>
-              <li>Reassign active matches to alternate server locations via backend admin tools during server outages or regional DDoS disruptions to minimize downtime.</li>
+              <li>Support live CS2 match queues, triaging player disconnects and reversing queue bans for verified drops.</li>
+              <li>Reassign active matches to alternate servers via admin tools during regional outages or DDoS disruptions.</li>
+            </ul>
+          </div>
+
+          <div class="res-entry">
+            <div class="res-entry-head">
+              <h3 class="res-entry-title">Community &amp; Communications Lead (Contract) | ICON Foundation, Tampa Bay Area, FL</h3>
+              <span class="res-entry-date">Jan 2018 – Jun 2021</span>
+            </div>
+            <ul class="res-list">
+              <li>Bridged communication between ICON’s Korea-based development team and its English-speaking community through Reddit, Telegram, Medium, and AMAs.</li>
+              <li>Managed r/helloicon (34K members; 3M+ peak monthly pageviews in early 2018) and a 20K-member Telegram group, handling crisis communications and updates across time zones.</li>
+              <li>Recruited, mentored, and led 10 volunteer moderators, emphasizing de-escalation and transparent communication.</li>
             </ul>
           </div>
         </section>
@@ -3780,30 +4346,30 @@
             <span class="res-entry-date">2015 – Present</span>
           </div>
           <ul class="res-list">
-            <li>Moderate subreddits totaling 460K+ combined members (including r/MrRobot at 264K and r/Lorcana at 96K), and built the 9K-member r/Lorcana community Discord server from scratch ahead of the official server launch.</li>
-            <li>Helped coordinate community AMAs and ran episode/rewatch discussion threads across TV and gaming subs, and configured AutoModerator (YAML) alongside Reddit Rules &amp; Automation to filter spam, banned domains, and rule-breaking posts.</li>
+            <li>Moderate subreddits totaling 460K+ members (r/MrRobot 264K, r/Lorcana 96K), handling policy decisions, AMAs, FAQs, and spam/scam filtering with AutoModerator (YAML) and Reddit Automation.</li>
+            <li>Helped prepare r/Lorcana’s moderation infrastructure before launch, handled most early moderation during initial growth, and built its 9K-member community Discord server from scratch.</li>
           </ul>
         </section>
 
         <section class="res-section">
-          <h2 class="res-h2">Competitive Gaming &amp; Operational Prototyping</h2>
+          <h2 class="res-h2">Competitive Gaming &amp; Prototypes</h2>
           <ul class="res-list">
-            <li>Competed in ESEA-Invite for CS 1.6 as "nax." Also reached Radiant in Valorant and Top 500 on the Overwatch competitive leaderboard.</li>
-            <li>Built interactive browser prototypes for player connection triage, CS2 death review, and supplier-to-Shopify catalog intake (<a href="https://jonnyhwang.com/bufferbloat" target="_blank" rel="noopener noreferrer" class="resume-link">/bufferbloat</a>, <a href="https://jonnyhwang.com/faceit" target="_blank" rel="noopener noreferrer" class="resume-link">/faceit</a>, <a href="https://jonnyhwang.com/receipts" target="_blank" rel="noopener noreferrer" class="resume-link">/receipts</a>, <a href="https://jonnyhwang.com/catalog" target="_blank" rel="noopener noreferrer" class="resume-link">/catalog</a>) to demonstrate practical Tier-0 diagnostics and ops workflows.</li>
+            <li>Active competitive FPS player (ESEA member since 2005): competed in ESEA-Invite in CS 1.6 as “nax” and ESEA-Main in CS2; reached Radiant in Valorant and Top 500 in Overwatch.</li>
+            <li>Built four self-directed interactive prototypes (<a href="https://jonnyhwang.com/catalog" target="_blank" rel="noopener noreferrer" class="resume-link">/catalog</a>, <a href="https://jonnyhwang.com/receipts" target="_blank" rel="noopener noreferrer" class="resume-link">/receipts</a>, <a href="https://jonnyhwang.com/faceit" target="_blank" rel="noopener noreferrer" class="resume-link">/faceit</a>, <a href="https://jonnyhwang.com/bufferbloat" target="_blank" rel="noopener noreferrer" class="resume-link">/bufferbloat</a>) exploring real operational problems in catalog intake, CS2 match review, and connection troubleshooting.</li>
           </ul>
         </section>
 
         <section class="res-section">
           <h2 class="res-h2">Skills</h2>
-          <p class="res-p"><strong>Commerce &amp; Operations:</strong> Shopify, eBay, TCGplayer, distributor &amp; supplier partnerships, pricing &amp; margin modeling (tariffs, freight, platform fees), chargeback &amp; dispute prevention, live chat &amp; ticketing (Zoho SalesIQ), customer support &amp; retention.</p>
-          <p class="res-p"><strong>Community &amp; Moderation:</strong> Reddit, Discord, and Telegram management, AutoModerator (YAML), Reddit Rules &amp; Automation, crisis communications, AMA &amp; event programming, volunteer team leadership, Twitch &amp; OBS.</p>
-          <p class="res-p"><strong>Match Support &amp; Diagnostics:</strong> FACEIT live match support, server region switching, connection &amp; disconnect triage, latency &amp; bufferbloat diagnostics.</p>
+          <p class="res-p"><strong>Commerce &amp; Operations:</strong> Shopify, eBay, TCGplayer, supplier relations, pricing &amp; margins, fulfillment, dispute prevention, Zoho SalesIQ.</p>
+          <p class="res-p"><strong>Community &amp; Moderation:</strong> Reddit, Discord, Telegram, AutoModerator (YAML), Reddit Automation, crisis comms, AMAs, volunteer leadership.</p>
+          <p class="res-p"><strong>Esports &amp; Live Support:</strong> FACEIT live match support, disconnect triage, server reassignment, latency &amp; bufferbloat troubleshooting.</p>
         </section>
 
         <section class="res-section">
           <h2 class="res-h2">Education</h2>
           <p class="res-p">
-            <strong>Binghamton University, Binghamton, NY</strong> — Coursework toward B.S. in Business Administration (MIS Concentration), 4 courses remaining (Expected 2027)
+            <strong>Binghamton University, Binghamton, NY</strong> — Coursework toward B.S. in Business Administration (MIS Concentration), 4 courses remaining (Expected 2027).
           </p>
         </section>
       </article>
@@ -3878,7 +4444,7 @@
       }, 2400);
     }
 
-    function fallbackCopyText(val, label) {
+    function fallbackCopyText(val, label, onDone) {
       const ta = document.createElement('textarea');
       ta.value = val;
       ta.setAttribute('readonly', '');
@@ -3891,29 +4457,35 @@
       ta.focus({ preventScroll: true });
       ta.select();
       ta.setSelectionRange(0, val.length);
+      let ok = false;
       try {
-        const ok = document.execCommand('copy');
-        showToast(ok ? (label || 'Copied to clipboard') : 'Copy failed');
+        ok = Boolean(document.execCommand('copy'));
       } catch (err) {
-        showToast('Copy failed');
+        ok = false;
       }
       document.body.removeChild(ta);
+      showToast(ok ? (label || 'Copied to clipboard') : 'Copy failed — please copy manually');
+      if (typeof onDone === 'function') onDone(ok);
     }
 
-    function copyValue(val, label) {
+    function copyValue(val, label, onDone) {
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(val).then(
-          () => showToast(label || 'Copied to clipboard'),
-          () => fallbackCopyText(val, label)
+          () => {
+            showToast(label || 'Copied to clipboard');
+            if (typeof onDone === 'function') onDone(true);
+          },
+          () => fallbackCopyText(val, label, onDone)
         );
       } else {
-        fallbackCopyText(val, label);
+        fallbackCopyText(val, label, onDone);
       }
     }
 
     // 3D Graded Collector Deck
     const SLABS = [
       {
+        id: 'n4ytcg',
         grade: 'GRADED · 2022–PRESENT',
         serial: 'CERT #JH-001 · FOUNDER',
         certShort: '#JH-001',
@@ -3926,16 +4498,12 @@
         stat1Lbl: 'Lifetime Sales',
         stat2Val: '4.98 / 5',
         stat2Lbl: '176 Unfiltered Reviews',
-        backTitle: 'N4YTCG LLC — Business Record',
-        backFooter: 'SHOPIFY · EBAY · TCGPLAYER',
-        bullets: [
-          '2,200+ direct Shopify orders ($1.05M+ Shopify gross sales, 2022–2026); grew direct sales from $125K (2022) to $303K (2024) with 34% repeat buyers.',
-          '100% positive seller ratings on eBay (1.1K+ items) and TCGplayer (1,300+ sales).',
-          'US & Japanese distributor partnerships, publisher pitching, and tariff/freight margin modeling.',
-          'Direct ownership of fulfillment (4,000+ orders), accounting, and checkout/chargeback controls.'
-        ]
+        revLabel: 'N4YTCG · NEW LISTINGS',
+        revAnnounce: 'N4YTCG reverse. 0 available, on purpose.',
+        revLink: { text: 'Explore Catalog Intake ↗', href: '/catalog' }
       },
       {
+        id: 'icon',
         grade: 'GRADED · 2018–2021',
         serial: 'CERT #JH-002 · COMMUNITY OPS',
         certShort: '#JH-002',
@@ -3948,16 +4516,12 @@
         stat1Lbl: 'Peak Monthly Views',
         stat2Val: '20K',
         stat2Lbl: 'Telegram Members',
-        backTitle: 'ICON Foundation — Ops Record',
-        backFooter: 'REDDIT · TELEGRAM · MEDIUM',
-        bullets: [
-          'Managed r/helloicon (34K subscribers, 3M+ peak monthly pageviews in early 2018) & 20K-member Telegram.',
-          'Handled crisis communications, community updates, AMAs, and Medium posts as dev-team liaison.',
-          'Sole paid US team member for over a year, bridging the Korea-based dev team with global English-speaking users.',
-          'Recruited, mentored, and led 10 volunteer moderators with near-24/7 coverage across time zones.'
-        ]
+        revLabel: 'ICON OPS · TIME ZONES',
+        revAnnounce: 'ICON Foundation reverse. Live Seoul and New York clocks.',
+        revMeta: 'SEOUL · NEW YORK'
       },
       {
+        id: 'community',
         grade: 'GRADED · 2015–PRESENT',
         serial: 'CERT #JH-003 · MODERATION',
         certShort: '#JH-003',
@@ -3970,16 +4534,12 @@
         stat1Lbl: 'Combined Members',
         stat2Val: '9K',
         stat2Lbl: 'Lorcana Discord',
-        backTitle: 'Community Leadership — Specs',
-        backFooter: 'YAML · REDDIT AUTOMATION',
-        bullets: [
-          'Lead moderator on r/MrRobot (264K) and r/Lorcana (96K), across subreddits totaling 460K+ members.',
-          'Built the 9K-member r/Lorcana community Discord server from scratch ahead of the official launch.',
-          'Helped coordinate AMAs and ran episode/rewatch discussion threads across TV & gaming subs.',
-          'Configured AutoModerator (YAML) rules alongside modern Reddit Rules & Automation.'
-        ]
+        revLabel: 'COMMUNITY · MODERATION',
+        revAnnounce: 'Community reverse. Interactive moderation dilemma.',
+        revMeta: 'R/LORCANA · R/MRROBOT'
       },
       {
+        id: 'nax',
         grade: 'GRADED · COMPETITIVE',
         serial: 'CERT #JH-004 · NAX',
         certShort: '#JH-004',
@@ -3992,18 +4552,241 @@
         stat1Lbl: 'Valorant Peak',
         stat2Val: 'Top 500',
         stat2Lbl: 'Overwatch Peak',
-        backTitle: 'nax — Competitive Record',
-        backFooter: 'CS · VALORANT · OVERWATCH',
-        bullets: [
-          'Counter-Strike 1.6: Competed in ESEA-Invite as "nax".',
-          'Valorant: Reached Radiant (top competitive tier).',
-          'Overwatch: Reached Top 500 on the competitive leaderboard.'
-        ]
+        revLabel: 'NAX · PLAYER RECORD',
+        revAnnounce: 'nax reverse. Competitive player record.',
+        revLink: { text: 'Review a match · Death Receipts ↗', href: '/receipts' }
       }
     ];
 
     let activeSlab = 0;
     let isFlipped = false;
+    let tzClockTimer = null;
+    const modState = {
+      current: null,
+      explored: new Set()
+    };
+
+    function getTzSnapshot(now) {
+      const timeFmt = (tz) => new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      }).format(now);
+
+      const daySerial = (tz) => {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: tz,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(now);
+        const y = Number(parts.find((p) => p.type === 'year').value);
+        const m = Number(parts.find((p) => p.type === 'month').value);
+        const d = Number(parts.find((p) => p.type === 'day').value);
+        return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+      };
+
+      const tzMinutes = (tz) => {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: tz,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23'
+        }).formatToParts(now);
+        const get = (t) => Number(parts.find((p) => p.type === t).value);
+        return Math.round(Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute')) / 60000);
+      };
+
+      const localSerial = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+      const labelDay = (serial) => {
+        const diff = serial - localSerial;
+        if (diff === 0) return 'Today';
+        if (diff === 1) return 'Next day';
+        if (diff === -1) return 'Previous day';
+        return diff > 1 ? '+' + diff + ' days' : diff + ' days';
+      };
+
+      const seoulSerial = daySerial('Asia/Seoul');
+      const nySerial = daySerial('America/New_York');
+      const gapHours = Math.round((tzMinutes('Asia/Seoul') - tzMinutes('America/New_York')) / 60);
+
+      return {
+        seoulTime: timeFmt('Asia/Seoul'),
+        seoulDay: labelDay(seoulSerial),
+        nyTime: timeFmt('America/New_York'),
+        nyDay: labelDay(nySerial),
+        gapLabel: Math.abs(gapHours) + 'h apart'
+      };
+    }
+
+    function updateTzClocks() {
+      const seoulTimeEl = document.getElementById('rev-tz-seoul-time');
+      if (!seoulTimeEl) return;
+      const snap = getTzSnapshot(new Date());
+      seoulTimeEl.textContent = snap.seoulTime;
+      const seoulDayEl = document.getElementById('rev-tz-seoul-day');
+      const nyTimeEl = document.getElementById('rev-tz-ny-time');
+      const nyDayEl = document.getElementById('rev-tz-ny-day');
+      const gapEl = document.getElementById('rev-tz-gap');
+      if (seoulDayEl) seoulDayEl.textContent = snap.seoulDay;
+      if (nyTimeEl) nyTimeEl.textContent = snap.nyTime;
+      if (nyDayEl) nyDayEl.textContent = snap.nyDay;
+      if (gapEl) gapEl.textContent = snap.gapLabel;
+    }
+
+    function stopTzClock() {
+      if (tzClockTimer !== null) {
+        clearInterval(tzClockTimer);
+        tzClockTimer = null;
+      }
+    }
+
+    function syncTzClock() {
+      stopTzClock();
+      if (SLABS[activeSlab] && SLABS[activeSlab].id === 'icon' && isFlipped) {
+        updateTzClocks();
+        tzClockTimer = setInterval(updateTzClocks, 15000);
+      }
+    }
+
+    function renderModDilemmaHtml() {
+      if (!modState.current) {
+        return `
+          <div class="rev-mod rev-interactive">
+            <h3 class="rev-mod-title">You’re the moderator.</h3>
+            <p class="rev-mod-prompt">Should members be allowed to share individual photos of the cards they pull from booster packs?</p>
+            <div class="rev-mod-actions" role="group" aria-label="Moderation policy options">
+              <button type="button" class="rev-mod-btn" data-mod-choice="allow">
+                <span>Allow individual posts</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="rev-mod-btn" data-mod-choice="megathread">
+                <span>Restrict to megathread</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const isAllow = modState.current === 'allow';
+      const otherChoice = isAllow ? 'megathread' : 'allow';
+      const eyebrow = isAllow ? 'Allowing individual posts' : 'Restricted to megathread';
+      const quote = isAllow
+        ? '“There are so many pull posts right now that it’s hard to find actual gameplay and deck discussion.”'
+        : '“Sharing lucky pulls is half the fun of opening packs—nobody really checks a buried megathread.”';
+      const exploredBoth = modState.explored.has('allow') && modState.explored.has('megathread');
+
+      return `
+        <div class="rev-mod rev-interactive">
+          <div class="rev-mod-eyebrow">${eyebrow}</div>
+          <blockquote class="rev-mod-quote">${quote}</blockquote>
+          <p class="rev-mod-note">Illustrative paraphrase based on real r/Lorcana threads.</p>
+          ${exploredBoth ? `
+            <div class="rev-mod-closing">
+              <p>Both happened. People happy with the current rule rarely spoke up.</p>
+              <p class="rev-mod-lesson">Silence doesn’t always mean consensus.</p>
+            </div>
+          ` : ''}
+          <div class="rev-mod-actions${exploredBoth ? ' is-split' : ''}">
+            <button type="button" class="rev-mod-btn is-secondary" data-mod-choice="${otherChoice}">
+              <span>${exploredBoth ? 'Other side ↻' : 'Try the other option ↻'}</span>
+            </button>
+            ${exploredBoth ? '<button type="button" class="rev-mod-btn is-reset" data-mod-choice="reset">Reset</button>' : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlabBack(idx) {
+      const s = SLABS[idx];
+      const backFace = document.querySelector('.slab-back');
+      const stage = document.getElementById('slab-back-stage');
+      const footLeft = document.getElementById('slab-back-foot-left');
+      if (!stage || !footLeft) return;
+
+      if (backFace) backFace.dataset.card = String(idx);
+      stage.style.removeProperty('--glint');
+
+      let bodyHtml = '';
+      if (s.id === 'n4ytcg') {
+        bodyHtml = `
+          <div class="rev-zero">
+            <h3><span class="rev-foil-figure">0</span> <span>available</span></h3>
+            <div class="rev-latent">ON PURPOSE</div>
+          </div>
+          <p>A supplier’s inventory sheet tells me what I can order. It doesn’t necessarily tell me what I can promise a customer.</p>
+          <p class="rev-fine">My catalog prototype creates unpublished drafts with zero inventory to prevent accidental sales before availability is confirmed.</p>
+        `;
+      } else if (s.id === 'icon') {
+        const snap = getTzSnapshot(new Date());
+        bodyHtml = `
+          <div class="rev-tz-block">
+            <div class="rev-tz-grid">
+              <div class="rev-tz-col">
+                <div class="rev-tz-city">SEOUL</div>
+                <div id="rev-tz-seoul-time" class="rev-tz-time rev-foil-text tabular">${snap.seoulTime}</div>
+                <div id="rev-tz-seoul-day" class="rev-tz-day">${snap.seoulDay}</div>
+              </div>
+              <div class="rev-tz-col is-right">
+                <div class="rev-tz-city">NEW YORK</div>
+                <div id="rev-tz-ny-time" class="rev-tz-time rev-foil-text tabular">${snap.nyTime}</div>
+                <div id="rev-tz-ny-day" class="rev-tz-day">${snap.nyDay}</div>
+              </div>
+            </div>
+            <div class="rev-tz-bridge" aria-hidden="true">
+              <span class="rev-tz-dot"></span>
+              <span class="rev-tz-line"></span>
+              <span id="rev-tz-gap" class="rev-tz-gap tabular">${snap.gapLabel}</span>
+              <span class="rev-tz-line"></span>
+              <span class="rev-tz-dot"></span>
+            </div>
+          </div>
+          <p>I worked with a Korea-based development team and an international English-speaking community.</p>
+          <p class="rev-fine">One of the more challenging parts of the role was responding to frustrated community members when I didn’t always have answers myself.</p>
+        `;
+      } else if (s.id === 'community') {
+        bodyHtml = renderModDilemmaHtml();
+      } else if (s.id === 'nax') {
+        bodyHtml = `
+          <div class="rev-cs-record">
+            <div class="rev-cs-bar">
+              <span class="rev-cs-bar-left"><span class="rev-cs-dot" aria-hidden="true"></span><span>PLAYER RECORD</span></span>
+              <span>ACTIVE</span>
+            </div>
+            <dl class="rev-cs-table">
+              <div class="rev-cs-row"><dt>Alias</dt><dd class="is-alias rev-foil-text">nax</dd></div>
+              <div class="rev-cs-row"><dt>ESEA member since</dt><dd class="tabular">October 8, 2005</dd></div>
+              <div class="rev-cs-row"><dt>Counter-Strike 1.6</dt><dd>ESEA-Invite</dd></div>
+              <div class="rev-cs-row"><dt>Counter-Strike 2</dt><dd>ESEA-Main</dd></div>
+              <div class="rev-cs-row"><dt>FACEIT</dt><dd>Volunteer Match Support</dd></div>
+            </dl>
+            <div class="rev-cs-foil-rule" aria-hidden="true"></div>
+          </div>
+        `;
+      }
+
+      stage.innerHTML = `
+        <div class="rev-edition">
+          <span>${s.revLabel}</span>
+          <span class="rev-edition-cert tabular">${s.certShort}</span>
+        </div>
+        <div class="rev-body">${bodyHtml}</div>
+      `;
+
+      if (s.revLink) {
+        footLeft.innerHTML = `<a href="${s.revLink.href}" class="rev-link">${s.revLink.text}</a>`;
+      } else {
+        footLeft.innerHTML = `<span class="rev-foot-meta">${s.revMeta || ''}</span>`;
+      }
+
+      const backFrame = backFace ? backFace.querySelector('.slab-inner-frame') : null;
+      if (backFrame) backFrame.scrollTop = 0;
+    }
 
     function syncSlabFaceState() {
       const frontFace = document.querySelector('.slab-front');
@@ -4012,8 +4795,14 @@
       const backFlipBtn = document.getElementById('slab-flip-back-btn');
       const liveStatus = document.getElementById('slab-live-status');
 
-      if (frontFace) frontFace.setAttribute('aria-hidden', isFlipped ? 'true' : 'false');
-      if (backFace) backFace.setAttribute('aria-hidden', isFlipped ? 'false' : 'true');
+      if (frontFace) {
+        frontFace.setAttribute('aria-hidden', isFlipped ? 'true' : 'false');
+        frontFace.inert = isFlipped;
+      }
+      if (backFace) {
+        backFace.setAttribute('aria-hidden', isFlipped ? 'false' : 'true');
+        backFace.inert = !isFlipped;
+      }
 
       if (frontFlipBtn) {
         frontFlipBtn.disabled = isFlipped;
@@ -4023,12 +4812,17 @@
         backFlipBtn.disabled = !isFlipped;
         backFlipBtn.setAttribute('tabindex', isFlipped ? '0' : '-1');
       }
-      if (liveStatus) liveStatus.textContent = isFlipped ? 'Showing back of card' : 'Showing front of card';
+      if (liveStatus) {
+        const s = SLABS[activeSlab];
+        liveStatus.textContent = isFlipped ? (s ? s.revAnnounce : 'Showing back of card') : 'Showing front of card';
+      }
+      syncTzClock();
     }
 
     function selectSlab(idx) {
       activeSlab = idx;
       isFlipped = false;
+      stopTzClock();
       const flipper = document.getElementById('slab-flipper');
       if (flipper) flipper.classList.remove('is-flipped');
 
@@ -4045,15 +4839,7 @@
       document.getElementById('slab-stat2-val').textContent = s.stat2Val;
       document.getElementById('slab-stat2-lbl').textContent = s.stat2Lbl;
 
-      document.getElementById('slab-back-title').textContent = s.backTitle;
-      document.getElementById('slab-back-cert').textContent = s.certShort;
-      document.getElementById('slab-back-footer').textContent = s.backFooter;
-
-      const bulletsEl = document.getElementById('slab-back-bullets');
-      bulletsEl.innerHTML = s.bullets
-        .map((b) => `<li class="slab-bullet-item"><span class="slab-bullet-dot"></span><span>${b}</span></li>`)
-        .join('');
-      bulletsEl.scrollTop = 0;
+      renderSlabBack(idx);
 
       SLABS.forEach((_, i) => {
         const btn = document.getElementById('slab-btn-' + i);
@@ -4072,11 +4858,22 @@
       if (flipper) {
         flipper.classList.toggle('is-flipped', isFlipped);
       }
+      if (isFlipped && SLABS[activeSlab] && SLABS[activeSlab].id === 'icon') {
+        updateTzClocks();
+      }
       syncSlabFaceState();
 
       if (moveFocusToActiveBtn) {
-        const nextBtn = document.getElementById(isFlipped ? 'slab-flip-back-btn' : 'slab-hint-right');
-        if (nextBtn) nextBtn.focus({ preventScroll: true });
+        if (isFlipped) {
+          const backFace = document.querySelector('.slab-back');
+          const primaryBackEl = backFace
+            ? (backFace.querySelector('.rev-stage button, .slab-back-foot a') || document.getElementById('slab-flip-back-btn'))
+            : document.getElementById('slab-flip-back-btn');
+          if (primaryBackEl) primaryBackEl.focus({ preventScroll: true });
+        } else {
+          const frontBtn = document.getElementById('slab-hint-right');
+          if (frontBtn) frontBtn.focus({ preventScroll: true });
+        }
       }
     }
 
@@ -4103,6 +4900,24 @@
       let start = null;
       let gesture = 'idle';
       let ignoreClickUntil = 0;
+      let tiltRaf = 0;
+      let pendingPointer = null;
+
+      function applyGlintFromPx(px) {
+        const stage = document.getElementById('slab-back-stage');
+        if (!stage) return;
+        if (isFlipped) {
+          const glint = Math.min(1, Math.max(0, Math.abs(px - 0.5) * 2));
+          stage.style.setProperty('--glint', glint.toFixed(3));
+        } else {
+          stage.style.removeProperty('--glint');
+        }
+      }
+
+      function clearGlint() {
+        const stage = document.getElementById('slab-back-stage');
+        if (stage) stage.style.removeProperty('--glint');
+      }
 
       function showTouchFoil(point) {
         const rect = slabScene.getBoundingClientRect();
@@ -4114,6 +4929,7 @@
         slabTilt.style.transform = reducedMotionMQ.matches ? '' : `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
         slabScene.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
         slabScene.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        applyGlintFromPx(px);
       }
 
       function resetTouchFoil() {
@@ -4121,6 +4937,7 @@
         slabTilt.style.transform = '';
         slabScene.style.removeProperty('--mx');
         slabScene.style.removeProperty('--my');
+        clearGlint();
       }
 
       function finishTouch(cancelled) {
@@ -4164,8 +4981,61 @@
       slabScene.addEventListener('touchend', () => finishTouch(false), { passive: true });
       slabScene.addEventListener('touchcancel', () => finishTouch(true), { passive: true });
 
+      // Suppress accidental clicks on reverse controls immediately after a touch drag
       slabScene.addEventListener('click', (e) => {
-        if (e.target && e.target.closest('.slab-flip-btn')) return;
+        if (e.detail && performance.now() < ignoreClickUntil) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
+      }, true);
+
+      // Handle interactive moderation dilemma choices on Card 03 back without flipping
+      const backStageEl = document.getElementById('slab-back-stage');
+      if (backStageEl) {
+        backStageEl.addEventListener('click', (e) => {
+          const modBtn = e.target && e.target.closest('[data-mod-choice]');
+          if (!modBtn) {
+            if (e.target && e.target.closest('.rev-interactive')) e.stopPropagation();
+            return;
+          }
+          e.stopPropagation();
+          const choice = modBtn.getAttribute('data-mod-choice');
+          if (choice === 'reset') {
+            modState.current = null;
+            modState.explored.clear();
+          } else if (choice === 'allow' || choice === 'megathread') {
+            modState.current = choice;
+            modState.explored.add(choice);
+          } else {
+            return;
+          }
+          const bodyEl = backStageEl.querySelector('.rev-body');
+          if (bodyEl) {
+            bodyEl.innerHTML = renderModDilemmaHtml();
+            const nextBtn = bodyEl.querySelector('[data-mod-choice]');
+            if (nextBtn) nextBtn.focus({ preventScroll: true });
+          }
+          const liveStatus = document.getElementById('slab-live-status');
+          if (liveStatus) {
+            liveStatus.textContent = choice === 'reset'
+              ? 'Reset moderation dilemma to initial question.'
+              : choice === 'allow'
+                ? 'Showing community reaction to allowing individual pull posts.'
+                : 'Showing community reaction to restricting pulls to a megathread.';
+          }
+        });
+      }
+
+      const backFootLeftEl = document.getElementById('slab-back-foot-left');
+      if (backFootLeftEl) {
+        backFootLeftEl.addEventListener('click', (e) => {
+          if (e.target && e.target.closest('a')) e.stopPropagation();
+        });
+      }
+
+      slabScene.addEventListener('click', (e) => {
+        if (e.target && e.target.closest('.slab-flip-btn, a, button, .rev-interactive')) return;
         if (e.detail && performance.now() < ignoreClickUntil) return;
         toggleSlabFlip(false);
       });
@@ -4181,25 +5051,45 @@
         });
       });
 
-      slabScene.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'touch') return;
+      function flushPointerTilt() {
+        tiltRaf = 0;
+        if (!pendingPointer) return;
+        const { clientX, clientY } = pendingPointer;
+        pendingPointer = null;
         const rect = slabScene.getBoundingClientRect();
-        const px = (e.clientX - rect.left) / rect.width;
-        const py = (e.clientY - rect.top) / rect.height;
+        if (!rect.width || !rect.height) return;
+        const px = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        const py = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
 
-        const rotateY = (px - 0.5) * 18;
-        const rotateX = (0.5 - py) * 18;
-
-        slabTilt.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        if (!reducedMotionMQ.matches) {
+          const rotateY = (px - 0.5) * 18;
+          const rotateX = (0.5 - py) * 18;
+          slabTilt.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        } else {
+          slabTilt.style.transform = '';
+        }
         slabScene.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
         slabScene.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        applyGlintFromPx(px);
+      }
+
+      slabScene.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        pendingPointer = { clientX: e.clientX, clientY: e.clientY };
+        if (!tiltRaf) tiltRaf = requestAnimationFrame(flushPointerTilt);
       });
 
       slabScene.addEventListener('pointerleave', (e) => {
         if (e.pointerType === 'touch') return;
-        slabTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        pendingPointer = null;
+        if (tiltRaf) {
+          cancelAnimationFrame(tiltRaf);
+          tiltRaf = 0;
+        }
+        slabTilt.style.transform = reducedMotionMQ.matches ? '' : 'rotateX(0deg) rotateY(0deg)';
         slabScene.style.setProperty('--mx', '50%');
         slabScene.style.setProperty('--my', '50%');
+        clearGlint();
       });
     }
 
@@ -4383,29 +5273,29 @@
       const trimmed = rawInput.trim();
       if (!trimmed) return;
 
-      appendConsoleLine('> ' + trimmed, 'console-line-cmd');
+      appendConsoleLine('] ' + trimmed, 'console-line-cmd');
       consoleHistory.unshift(trimmed);
       if (consoleHistory.length > 30) consoleHistory.pop();
       consoleHistoryIdx = -1;
 
       const parts = trimmed.split(/\s+/);
       const cmd = parts[0].toLowerCase();
-      const arg = parts.slice(1).join(' ').toLowerCase();
+      const arg = parts.slice(1).join(' ').trim().toLowerCase();
 
       switch (cmd) {
         case 'help':
           appendConsoleLine(
             'Commands:\n' +
-            '  help         List available commands\n' +
-            '  status       Show site & match status\n' +
-            '  demos        List browser prototype routes\n' +
-            '  open <demo>  Open /bufferbloat, /faceit, /receipts, or /catalog\n' +
-            '  resume       Open clean print-ready resume\n' +
-            '  contact      Jump to direct contact section\n' +
-            '  copy         Copy me@jonnyhwang.com to clipboard\n' +
-            '  nax          Competitive record note\n' +
-            '  clear        Clear console output\n' +
-            '  exit | quit  Close console'
+            '  help               List available commands\n' +
+            '  status             Show site & match status\n' +
+            '  demos              List browser prototype routes\n' +
+            '  startdemo <route>  Open /catalog, /receipts, /faceit, or /bufferbloat\n' +
+            '  resume             Open clean print-ready resume\n' +
+            '  contact            Jump to direct contact section\n' +
+            '  copy               Copy me@jonnyhwang.com to clipboard\n' +
+            '  nax                Competitive record note\n' +
+            '  clear              Clear console output\n' +
+            '  exit | quit        Close console'
           );
           break;
 
@@ -4420,21 +5310,26 @@
 
         case 'demos':
           appendConsoleLine(
-            '/bufferbloat  Bufferbloat & Latency Test (Cloudflare Edge)\n' +
-            '/faceit       FACEIT Connection Test (Chicago test node)\n' +
+            '/catalog      Shopify Catalog Intake (Supplier CSV importer)\n' +
             '/receipts     CS2 Death Receipts (29-round Anubis match)\n' +
-            '/catalog      Shopify Catalog Intake (Supplier CSV importer)'
+            '/faceit       FACEIT Connection Test (Chicago test node)\n' +
+            '/bufferbloat  Bufferbloat & Latency Test (Cloudflare Edge)\n' +
+            'Run: startdemo /catalog (or /receipts, /faceit, /bufferbloat)'
           );
           break;
 
-        case 'open': {
-          const key = arg.replace(/^\/+/, '');
+        case 'startdemo': {
+          const key = arg.replace(/^\/+|\/+$/g, '');
           const route = DEMO_ROUTES[key];
           if (route) {
-            appendConsoleLine('Navigating to ' + route + '...', 'console-line-ok');
+            appendConsoleLine('Starting demo ' + route + '...', 'console-line-ok');
             window.location.href = route;
           } else {
-            appendConsoleLine('Usage: open <bufferbloat | faceit | receipts | catalog>', 'console-line-dim');
+            appendConsoleLine(
+              'Usage: startdemo </catalog | /receipts | /faceit | /bufferbloat>\n' +
+              'Example: startdemo /receipts',
+              'console-line-dim'
+            );
           }
           break;
         }
@@ -4452,8 +5347,14 @@
         }
 
         case 'copy':
-          copyValue('me@jonnyhwang.com', 'Email copied: me@jonnyhwang.com');
-          appendConsoleLine('Copied me@jonnyhwang.com to clipboard.', 'console-line-ok');
+          copyValue('me@jonnyhwang.com', 'Email copied: me@jonnyhwang.com', (ok) => {
+            appendConsoleLine(
+              ok
+                ? 'Copied me@jonnyhwang.com to clipboard.'
+                : 'Clipboard copy failed — copy manually: me@jonnyhwang.com',
+              ok ? 'console-line-ok' : 'console-line-dim'
+            );
+          });
           break;
 
         case 'nax':

@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Convert 14-column supplier CSV price sheets into validated 61-column Shopify 2026 draft imports with exact integer-cent pricing, pack-to-box unit conversion, strict calendar cutoff checks, and draft safety locks. Runs locally in your browser." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090b0f'/%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='4.5' fill='none' stroke='%23252e3f' stroke-width='1.5'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1.2' fill='%23ff5500'/%3E%3Crect x='6' y='14' width='12' height='3.5' rx='1' fill='%23edf1f7'/%3E%3Crect x='20' y='14' width='6' height='3.5' rx='1' fill='%2334d399'/%3E%3Crect x='6' y='20.5' width='12' height='3.5' rx='1' fill='%23a0acc0'/%3E%3Crect x='20' y='20.5' width='6' height='3.5' rx='1' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <title>Catalog Intake — Supplier CSV to Shopify Draft Importer</title>
   <style>
     :root {
@@ -12,10 +14,10 @@
       --surface-2: #161c27;
       --surface-3: #1c2432;
       --border: #252e3f;
-      --border-soft: rgba(255, 255, 255, 0.06);
+      --border-soft: rgba(255, 255, 255, 0.07);
       --text: #edf1f7;
-      --muted: #8e99ad;
-      --dim: #606b7f;
+      --muted: #a0acc0;
+      --dim: #8592a8;
 
       --accent: #ff5500;
       --accent-hover: #ff6a1f;
@@ -30,12 +32,12 @@
       --warn-bd: rgba(245, 158, 11, 0.38);
 
       --err-bg: rgba(244, 63, 94, 0.14);
-      --err-fg: #fb7185;
-      --err-bd: rgba(244, 63, 94, 0.38);
+      --err-fg: #fc8194;
+      --err-bd: rgba(244, 63, 94, 0.42);
 
       --info-bg: rgba(56, 189, 248, 0.12);
       --info-fg: #38bdf8;
-      --info-bd: rgba(56, 189, 248, 0.32);
+      --info-bd: rgba(56, 189, 248, 0.34);
 
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -65,13 +67,18 @@
       cursor: pointer;
     }
 
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .mono { font-family: var(--mono); }
     .tabular { font-variant-numeric: tabular-nums; }
 
     .app {
       max-width: 1260px;
       margin: 0 auto;
-      padding: 16px 18px 56px;
+      padding: 16px 18px 76px;
     }
 
     /* Top Navigation Bar */
@@ -79,17 +86,25 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 8px 12px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 16px;
     }
 
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .nav-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
+      gap: 5px;
+      padding: 5px 10px;
       border-radius: 5px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -97,6 +112,8 @@
       font-size: 11.5px;
       color: var(--muted);
       text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
     }
 
@@ -112,6 +129,96 @@
       color: var(--dim);
       letter-spacing: 0.04em;
       text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* Demos Dropdown */
+    .demos-dropdown {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .demos-trigger[aria-expanded="true"] {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .demos-caret {
+      font-size: 10px;
+      transition: transform 0.12s ease;
+    }
+
+    .demos-trigger[aria-expanded="true"] .demos-caret {
+      transform: rotate(180deg);
+    }
+
+    .demos-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 80;
+      min-width: 224px;
+      padding: 5px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid #354259;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .demos-menu[hidden] {
+      display: none;
+    }
+
+    .demos-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 9px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: background 0.1s ease, color 0.1s ease;
+    }
+
+    .demos-item:hover,
+    .demos-item:focus-visible {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .demos-item.is-current {
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .demos-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 85, 0, 0.45);
+      color: #ffab82;
+    }
+
+    @media (max-width: 860px) {
+      .nav-center { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .app { padding: 12px 12px 76px; }
+      .topnav { gap: 6px; }
+      .nav-right { gap: 6px; }
+      .nav-link { padding: 4px 7px; font-size: 10.5px; }
+      .demos-menu { right: -4px; min-width: 204px; }
     }
 
     /* Hero & Operational Context Strip */
@@ -123,7 +230,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px 10px;
     }
 
     .brand-mark {
@@ -149,15 +256,22 @@
       padding: 2px 7px;
       border-radius: 4px;
       background: var(--accent-soft);
-      color: #ff9c6e;
+      color: #ffab82;
       border: 1px solid rgba(255, 85, 0, 0.35);
     }
 
     .subtitle {
-      margin: 5px 0 0;
+      margin: 6px 0 0;
       font-size: 13px;
       color: var(--muted);
-      max-width: 860px;
+      max-width: 880px;
+    }
+
+    .local-disclosure {
+      display: inline-block;
+      margin-left: 4px;
+      color: var(--text);
+      font-weight: 500;
     }
 
     .why-grid {
@@ -217,7 +331,7 @@
     .controls-top {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px 14px;
     }
@@ -226,7 +340,13 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px 12px;
+      gap: 8px 10px;
+    }
+
+    .markup-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .input-group {
@@ -242,8 +362,18 @@
       color: var(--muted);
     }
 
-    .input-group input[type="number"] {
-      width: 56px;
+    .input-group:focus-within {
+      border-color: var(--accent);
+    }
+
+    .input-group.is-invalid {
+      border-color: var(--err-fg);
+      background: rgba(244, 63, 94, 0.1);
+      color: var(--err-fg);
+    }
+
+    .input-group input[type="text"] {
+      width: 58px;
       padding: 2px 5px;
       border-radius: 4px;
       border: 1px solid #354259;
@@ -255,9 +385,19 @@
       text-align: right;
     }
 
-    .input-group input[type="number"]:focus {
-      outline: none;
-      border-color: var(--accent);
+    .input-group.is-invalid input[type="text"] {
+      border-color: var(--err-fg);
+    }
+
+    .markup-error {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--err-fg);
+      line-height: 1.3;
+    }
+
+    .markup-error:empty {
+      display: none;
     }
 
     .toggle-btn {
@@ -271,7 +411,7 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--muted);
-      transition: all 0.12s ease;
+      transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
       white-space: nowrap;
     }
 
@@ -305,7 +445,7 @@
       padding: 1px 5px;
       border-radius: 4px;
       background: rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
+      color: #dce4f0;
     }
 
     .export-actions {
@@ -329,7 +469,7 @@
       white-space: nowrap;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--accent-hover);
       transform: translateY(-1px);
     }
@@ -350,15 +490,25 @@
       border: 1px solid var(--border);
       font-family: var(--mono);
       font-size: 11.5px;
-      color: #cbd5e1;
-      transition: all 0.12s ease;
+      color: #dce4f0;
+      transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
       white-space: nowrap;
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       background: var(--surface-3);
       border-color: #3d4b64;
       color: #ffffff;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-compact {
+      padding: 4px 8px;
+      font-size: 10.5px;
     }
 
     /* Drop-zone & Search Row */
@@ -373,8 +523,8 @@
     }
 
     .dropzone {
-      flex: 1;
-      min-width: 280px;
+      flex: 1 1 260px;
+      min-width: 0;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -382,7 +532,7 @@
       gap: 8px;
       padding: 7px 11px;
       border-radius: 6px;
-      border: 1px dashed #344056;
+      border: 1px dashed #3a4760;
       background: #0d1118;
       font-size: 12px;
       color: var(--muted);
@@ -400,6 +550,7 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      min-width: 0;
     }
 
     .source-badge {
@@ -411,6 +562,7 @@
       background: var(--info-bg);
       color: var(--info-fg);
       border: 1px solid var(--info-bd);
+      flex-shrink: 0;
     }
 
     .source-badge.custom {
@@ -421,11 +573,14 @@
 
     .drop-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
     }
 
     .search-box {
+      flex: 0 1 240px;
+      min-width: 0;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -433,7 +588,10 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 5px 9px;
-      min-width: 220px;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--accent);
     }
 
     .search-box input {
@@ -443,9 +601,77 @@
       color: var(--text);
       font-size: 12px;
       width: 100%;
+      min-width: 0;
     }
 
     .search-box input::placeholder { color: var(--dim); }
+
+    @media (max-width: 640px) {
+      .search-box { flex: 1 1 100%; }
+    }
+
+    /* Pack-to-Box Unit Calculation Bridge */
+    .unit-bridge {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .unit-bridge.is-highlighted {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(255, 85, 0, 0.35);
+    }
+
+    .unit-bridge-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      min-width: 0;
+    }
+
+    .unit-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--info-bg);
+      color: var(--info-fg);
+      border: 1px solid var(--info-bd);
+      flex-shrink: 0;
+    }
+
+    .unit-formula {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .unit-formula .unit-price-out {
+      color: var(--ok-fg);
+    }
+
+    .unit-formula .unit-price-invalid {
+      color: var(--err-fg);
+    }
+
+    .unit-note {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+    }
 
     /* KPI Strip */
     .kpi-grid {
@@ -532,14 +758,21 @@
       border: 1px solid rgba(245, 158, 11, 0.45);
     }
 
+    .warn-tag.is-err {
+      background: rgba(244, 63, 94, 0.22);
+      color: var(--err-fg);
+      border-color: var(--err-bd);
+    }
+
     .warn-filter-btn {
       font-family: var(--mono);
       font-size: 11px;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: 4px;
       border: 1px solid rgba(245, 158, 11, 0.45);
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.28);
       color: #fde68a;
+      white-space: nowrap;
     }
 
     .warn-filter-btn:hover { background: rgba(245, 158, 11, 0.24); }
@@ -559,6 +792,13 @@
       margin-bottom: 8px;
     }
 
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+
     .toolbar-title {
       font-family: var(--mono);
       font-size: 11px;
@@ -568,8 +808,20 @@
       color: var(--muted);
     }
 
+    .toolbar-status {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    .toolbar-status.has-hidden {
+      color: var(--warn-fg);
+      font-weight: 600;
+    }
+
     .toolbar-right {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
       font-family: var(--mono);
@@ -577,11 +829,24 @@
       color: var(--dim);
     }
 
+    .scroll-hint {
+      display: none;
+      margin-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--dim);
+    }
+
+    .scroll-hint.is-visible {
+      display: block;
+    }
+
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 9px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     table.catalog-table {
@@ -611,7 +876,7 @@
 
     table.catalog-table thead th.chk-col,
     table.catalog-table tbody td.chk-col {
-      width: 36px;
+      width: 38px;
       padding-right: 4px;
       text-align: center;
       vertical-align: middle;
@@ -619,15 +884,19 @@
 
     .row-check,
     #select-all-visible {
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
       accent-color: var(--accent);
       cursor: pointer;
       vertical-align: middle;
     }
 
+    .row-check:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
     tr.item-row {
-      cursor: pointer;
       transition: background 0.1s ease;
     }
 
@@ -637,11 +906,13 @@
       vertical-align: top;
     }
 
-    tr.item-row:hover { background: rgba(255, 255, 255, 0.028); }
+    tr.item-row:hover { background: rgba(255, 255, 255, 0.025); }
     tr.item-row.is-open { background: var(--surface-2); }
     tr.item-row.is-open td { border-bottom-color: transparent; }
-    tr.item-row.is-expired { opacity: 0.65; }
-    tr.item-row.is-excluded { opacity: 0.42; }
+    tr.item-row.is-highlighted td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+    tr.item-row.is-expired { background: rgba(244, 63, 94, 0.04); }
+    tr.item-row.is-held { background: rgba(244, 63, 94, 0.07); }
+    tr.item-row.is-excluded { background: rgba(9, 11, 15, 0.55); }
     tr.item-row.is-excluded .price-main { color: var(--dim); }
 
     .sku-col {
@@ -649,13 +920,42 @@
       white-space: nowrap;
     }
 
-    .sku-main {
+    .inspect-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      padding: 1px 3px;
+      margin: -1px -3px;
+      border-radius: 4px;
+      font-family: var(--mono);
       font-weight: 700;
       color: var(--text);
       font-size: 12px;
+      text-align: left;
+      transition: color 0.1s ease, background 0.1s ease;
+    }
+
+    .inspect-btn:hover {
+      color: #ffab82;
+      background: rgba(255, 85, 0, 0.09);
+    }
+
+    .title-inspect-btn {
+      display: inline-block;
+      padding: 1px 3px;
+      margin: -1px -3px;
+      border-radius: 4px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+      max-width: 340px;
+      text-align: left;
+      transition: color 0.1s ease, background 0.1s ease;
+    }
+
+    .title-inspect-btn:hover {
+      color: #ffab82;
+      background: rgba(255, 85, 0, 0.08);
     }
 
     .chev {
@@ -671,7 +971,7 @@
     }
 
     .barcode-sub {
-      margin-top: 2px;
+      margin-top: 3px;
       font-size: 10.5px;
       color: var(--dim);
       padding-left: 16px;
@@ -679,22 +979,15 @@
 
     .barcode-sub.missing { color: var(--warn-fg); font-weight: 600; }
 
-    .title-main {
-      font-weight: 600;
-      color: var(--text);
-      line-height: 1.35;
-      max-width: 340px;
-    }
-
     .handle-sub {
-      margin-top: 2px;
+      margin-top: 3px;
       font-family: var(--mono);
       font-size: 10.5px;
       color: var(--dim);
       word-break: break-all;
     }
 
-    .vendor-main { color: #cbd5e1; font-weight: 500; white-space: nowrap; }
+    .vendor-main { color: #dce4f0; font-weight: 500; white-space: nowrap; }
     .type-sub {
       margin-top: 3px;
       display: inline-block;
@@ -713,6 +1006,10 @@
       color: var(--ok-fg);
       font-size: 13px;
       white-space: nowrap;
+    }
+
+    .price-main.is-na {
+      color: var(--err-fg);
     }
 
     .cost-sub {
@@ -734,7 +1031,7 @@
     .date-main {
       font-family: var(--mono);
       font-size: 11.5px;
-      color: #cbd5e1;
+      color: #dce4f0;
       white-space: nowrap;
     }
 
@@ -752,7 +1049,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      min-width: 140px;
+      min-width: 150px;
     }
 
     .badge {
@@ -769,8 +1066,8 @@
 
     .badge.b-draft {
       background: rgba(148, 163, 184, 0.12);
-      color: #cbd5e1;
-      border-color: rgba(148, 163, 184, 0.28);
+      color: #dce4f0;
+      border-color: rgba(148, 163, 184, 0.3);
     }
 
     .badge.b-box {
@@ -799,15 +1096,53 @@
     }
 
     .inspector-inner {
-      padding: 14px 16px 16px 26px;
+      padding: 14px 16px 16px 24px;
       border-left: 2px solid var(--accent);
+    }
+
+    .inspector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .inspector-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .inspector-bar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inspector-alert {
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--err-bg);
+      border: 1px solid var(--err-bd);
+      color: var(--err-fg);
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .inspector-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
       gap: 14px;
     }
 
     @media (max-width: 900px) {
-      .inspector-inner { grid-template-columns: 1fr; }
+      .inspector-grid { grid-template-columns: 1fr; }
     }
 
     .insp-box {
@@ -853,6 +1188,10 @@
       padding-right: 8px;
     }
 
+    @media (max-width: 480px) {
+      .kv-k { width: 105px; }
+    }
+
     .kv-v {
       color: var(--text);
       word-break: break-word;
@@ -861,7 +1200,22 @@
     .kv-v.stripped {
       color: var(--err-fg);
       text-decoration: line-through;
-      opacity: 0.85;
+    }
+
+    .kv-note-warn {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--warn-fg);
+    }
+
+    .kv-note-err {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--err-fg);
     }
 
     .desc-preview {
@@ -871,7 +1225,7 @@
       background: #0b0f15;
       border: 1px solid var(--border-soft);
       font-size: 11.5px;
-      color: #cbd5e1;
+      color: #dce4f0;
     }
 
     .desc-preview p { margin: 0 0 5px; }
@@ -904,6 +1258,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       user-select: none;
     }
 
@@ -961,9 +1316,10 @@
 
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 99;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      right: 16px;
+      max-width: calc(100vw - 32px);
+      z-index: 120;
       padding: 9px 14px;
       border-radius: 7px;
       background: #141c28;
@@ -971,11 +1327,12 @@
       color: var(--ok-fg);
       font-family: var(--mono);
       font-size: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
       opacity: 0;
       transform: translateY(8px);
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease;
+      word-break: break-word;
     }
 
     .toast.show {
@@ -987,18 +1344,53 @@
       border-color: var(--err-bd);
       color: var(--err-fg);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .btn-primary:hover:not(:disabled) {
+        transform: none;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <!-- Top Navigation Bar -->
-    <nav class="topnav" aria-label="Utility navigation">
-      <a href="/" class="nav-link">← Back to Resume</a>
-      <span class="nav-center">Client-Side · Zero Server · Shopify 2026 Schema</span>
-      <a id="github-nav-link" href="https://github.com/naxypoo/jonnyhwang.com/blob/main/catalog.html" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub ↗</a>
+    <nav class="topnav" aria-label="Site navigation">
+      <a href="/#tools" class="nav-link nav-back" aria-label="Back to jonnyhwang.com demos">← jonnyhwang.com</a>
+      <span class="nav-center">Runs locally · Shopify 2026 61-Col Draft Schema</span>
+      <div class="nav-right">
+        <div class="demos-dropdown">
+          <button id="demos-menu-btn" type="button" class="nav-link demos-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="demos-menu" aria-label="Switch demo tools">
+            <span>Demos</span>
+            <span class="demos-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="demos-menu" class="demos-menu" role="menu" aria-labelledby="demos-menu-btn" hidden>
+            <a href="/catalog" role="menuitem" aria-current="page" class="demos-item is-current">
+              <span>Shopify Catalog Intake</span>
+              <span class="demos-tag">Current</span>
+            </a>
+            <a href="/receipts" role="menuitem" class="demos-item">
+              <span>CS2 Death Receipts</span>
+            </a>
+            <a href="/faceit" role="menuitem" class="demos-item">
+              <span>FACEIT Connection Test</span>
+            </a>
+            <a href="/bufferbloat" role="menuitem" class="demos-item">
+              <span>Bufferbloat &amp; Latency</span>
+            </a>
+          </div>
+        </div>
+        <a id="github-nav-link" href="https://github.com/naxypoo/jonnyhwang.com/blob/main/catalog.html" target="_blank" rel="noopener noreferrer" class="nav-link" aria-label="View catalog.html source on GitHub">GitHub ↗</a>
+      </div>
     </nav>
 
-    <!-- Purpose & Why This Exists -->
+    <!-- Purpose & Operational Context -->
     <header class="header-block">
       <div class="title-row">
         <span class="brand-mark" aria-hidden="true"></span>
@@ -1006,21 +1398,22 @@
         <span class="schema-chip">14-COL SUPPLIER → 61-COL SHOPIFY DRAFT</span>
       </div>
       <p class="subtitle">
-        Automates supplier-to-Shopify product listing prep—turning messy B2B distributor sheets into validated 61-column Shopify draft imports in one click.
+        Converts 14-column B2B distributor sheets into validated 61-column Shopify 2026 draft CSV imports.
+        <span class="local-disclosure">Runs locally in your browser — no store connection or publishing.</span>
       </p>
 
       <div class="why-grid">
         <div class="why-card">
-          <div class="why-card-head"><span class="why-num">01</span> Streamlines Listing Creation</div>
-          <p>Maps 14 raw supplier columns into Shopify's exact 61-column product template (cleaned titles, deduplicated slugs, barcodes, tags, descriptions, and SEO fields) in seconds instead of manual spreadsheet cleanup.</p>
+          <div class="why-card-head"><span class="why-num">01</span> 14 Columns to 61 Draft Columns</div>
+          <p>Maps raw supplier rows into Shopify's 61-column template with cleaned titles, deterministic URL handles, 13-digit EAN barcodes, tags, descriptions, and SEO fields.</p>
         </div>
         <div class="why-card">
-          <div class="why-card-head"><span class="why-num">02</span> Fixes Pack-vs-Box Pricing Traps</div>
-          <p>Supplier sheets list per-pack wholesale costs alongside <span class="mono">Order Unit</span> (10–24 packs/box). Multiplying automatically prevents booster boxes from being listed at single-pack cost.</p>
+          <div class="why-card-head"><span class="why-num">02</span> Exact Pack-to-Box Unit Pricing</div>
+          <p>Distributor sheets quote per-pack wholesale costs alongside <span class="mono">Order Unit</span> (10–24 packs/box). Exact integer-cent multiplication prevents boxes from being priced at single-pack cost.</p>
         </div>
         <div class="why-card">
-          <div class="why-card-head"><span class="why-num">03</span> Blocks Incomplete Listings From Going Live</div>
-          <p>Automatically filters expired pre-order cutoffs, strips internal vendor URLs and carton notes, and locks every row to <span class="mono">Status: Draft</span> + unpublished because distributor CSVs lack images and shipping weights.</p>
+          <div class="why-card-head"><span class="why-num">03</span> Validation &amp; Draft Locks</div>
+          <p>Holds invalid costs, bad calendar cutoffs, and spreadsheet formula triggers out of export, strips vendor URLs and carton notes, and locks every exported row to <span class="mono">draft</span>, <span class="mono">FALSE</span>, <span class="mono">shopify</span>, qty <span class="mono">0</span>, and <span class="mono">deny</span>.</p>
         </div>
       </div>
     </header>
@@ -1029,31 +1422,37 @@
     <section class="control-panel" aria-label="Pricing controls and CSV import/export">
       <div class="controls-top">
         <div class="controls-left">
-          <label class="input-group" for="markup-input">
-            <span>Markup %</span>
-            <input id="markup-input" type="number" min="0" max="500" step="1" value="35" oninput="recomputeAndRender()" />
-          </label>
+          <div class="markup-wrap">
+            <label id="markup-group" class="input-group" for="markup-input">
+              <span>Markup %</span>
+              <input id="markup-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="35" aria-describedby="markup-error" aria-label="Markup percentage (integer 0 to 500)" />
+            </label>
+            <span id="markup-error" class="markup-error" role="alert"></span>
+          </div>
 
-          <button id="btn-round99" type="button" class="toggle-btn is-on" onclick="toggleOpt('round99')">
-            <span class="toggle-dot"></span>
+          <button id="btn-round99" type="button" class="toggle-btn is-on" aria-pressed="true" aria-label="Toggle .99 floor rounding">
+            <span class="toggle-dot" aria-hidden="true"></span>
             <span>Round to .99</span>
           </button>
 
-          <button id="btn-box-pricing" type="button" class="toggle-btn is-on" onclick="toggleOpt('boxPricing')">
-            <span class="toggle-dot"></span>
+          <button id="btn-box-pricing" type="button" class="toggle-btn is-on" aria-pressed="true" aria-label="Toggle box pricing multiplication by Order Unit">
+            <span class="toggle-dot" aria-hidden="true"></span>
             <span>Box Pricing (Cost × Unit)</span>
           </button>
 
-          <button id="btn-hide-expired" type="button" class="toggle-btn is-on" onclick="toggleOpt('hideExpired')">
-            <span class="toggle-dot"></span>
+          <button id="btn-hide-expired" type="button" class="toggle-btn is-on" aria-pressed="true" aria-label="Toggle hiding rows with expired pre-order cutoffs">
+            <span class="toggle-dot" aria-hidden="true"></span>
             <span>Hide Expired Cutoffs</span>
             <span id="expired-chip" class="count-chip tabular">0 hidden</span>
           </button>
         </div>
 
         <div class="export-actions">
-          <button id="btn-export" type="button" class="btn-primary" onclick="exportShopifyCsv()">
-            <span id="export-label">Export Shopify CSV (0 rows)</span>
+          <button id="btn-copy-csv" type="button" class="btn-secondary" aria-label="Copy validated Shopify draft CSV to clipboard">
+            <span>Copy CSV</span>
+          </button>
+          <button id="btn-export" type="button" class="btn-primary" aria-label="Download validated Shopify draft CSV">
+            <span id="export-label">Export Shopify CSV (0 drafts)</span>
           </button>
         </div>
       </div>
@@ -1065,42 +1464,58 @@
             <span id="source-label">Loaded <strong>sample-distributor.csv</strong> (100% synthetic USD dataset) — or drop any 14-column supplier CSV here</span>
           </div>
           <div class="drop-actions">
-            <input id="csv-file-input" type="file" accept=".csv,text/csv" style="display:none" onchange="handleFileInput(event)" />
-            <button type="button" class="btn-secondary" onclick="document.getElementById('csv-file-input').click()">Upload CSV</button>
-            <button type="button" class="btn-secondary" onclick="downloadSampleCsv()">Raw Sample</button>
-            <button id="btn-reset-sample" type="button" class="btn-secondary" style="display:none" onclick="loadSampleData()">Reset Sample</button>
+            <input id="csv-file-input" type="file" accept=".csv,text/csv" style="display:none" aria-label="Choose supplier CSV file to load locally" />
+            <button id="btn-upload-csv" type="button" class="btn-secondary" aria-label="Upload a local 14-column supplier CSV file">Upload CSV</button>
+            <button id="btn-raw-sample" type="button" class="btn-secondary" aria-label="Download the synthetic 14-column sample supplier CSV">Raw Sample</button>
+            <button id="btn-reset-sample" type="button" class="btn-secondary" style="display:none" aria-label="Reset back to the synthetic sample dataset">Reset Sample</button>
           </div>
         </div>
 
         <div class="search-box">
-          <input id="search-input" type="search" placeholder="Filter title, SKU, vendor..." oninput="renderTableOnly()" />
+          <input id="search-input" type="search" placeholder="Filter title, SKU, vendor..." aria-label="Filter rows by title, SKU, vendor, handle, or tags" />
         </div>
       </div>
+    </section>
+
+    <!-- Pack-to-Box Unit Calculation Bridge -->
+    <section id="unit-bridge" class="unit-bridge" aria-label="Pack-to-box unit pricing calculation">
+      <div class="unit-bridge-left">
+        <span class="unit-tag">Pack → Box</span>
+        <span id="unit-formula" class="unit-formula tabular">$2.85 / pack × 12 = $34.20 / box → <span class="unit-price-out">$46.99 draft</span></span>
+        <span id="unit-note" class="unit-note">35% markup · .99 floor · DIST-10001</span>
+      </div>
+      <button id="btn-inspect-unit" type="button" class="btn-secondary btn-compact" aria-label="Inspect pack-to-box example row in table">Inspect row</button>
     </section>
 
     <!-- Summary KPI Strip -->
     <section id="kpi-grid" class="kpi-grid" aria-label="Import summary metrics"></section>
 
     <!-- Sanity Warning Banner -->
-    <div id="warning-banner" class="warning-banner hidden" role="status">
+    <div id="warning-banner" class="warning-banner hidden" role="status" aria-live="polite">
       <div id="warning-list" class="warn-list"></div>
-      <button id="btn-warn-filter" type="button" class="warn-filter-btn" onclick="toggleWarningsOnly()">Show Flagged Rows Only</button>
+      <button id="btn-warn-filter" type="button" class="warn-filter-btn" aria-pressed="false" aria-label="Toggle showing flagged and held rows only">Show Flagged Rows Only</button>
     </div>
 
     <!-- Preview Table Toolbar -->
     <div class="table-toolbar">
-      <span id="table-title" class="toolbar-title">Validated Shopify Draft Output</span>
+      <div class="toolbar-left">
+        <span class="toolbar-title">Validated Shopify Draft Output</span>
+        <span id="table-status" class="toolbar-status tabular" aria-live="polite"></span>
+      </div>
       <div class="toolbar-right">
-        <span>Click any row to inspect Raw 14-Col Input vs. 61-Col Shopify Output</span>
+        <button id="btn-select-visible-only" type="button" class="btn-secondary btn-compact" hidden aria-label="Keep only currently visible valid rows selected for export">Select visible only</button>
+        <span>Click SKU or Title to inspect raw 14-col input vs. 61-col draft</span>
       </div>
     </div>
 
+    <div id="table-scroll-hint" class="scroll-hint" aria-hidden="true">← Scroll table horizontally to view pricing, cutoffs, and guards →</div>
+
     <!-- Live Preview Table -->
-    <div class="table-wrap">
+    <div id="table-wrap" class="table-wrap">
       <table class="catalog-table">
         <thead>
           <tr>
-            <th class="chk-col"><input id="select-all-visible" type="checkbox" checked aria-label="Select all visible rows" /></th>
+            <th class="chk-col"><input id="select-all-visible" type="checkbox" checked aria-label="Select all visible valid rows" /></th>
             <th>SKU / Barcode</th>
             <th>Cleaned Title &amp; Handle</th>
             <th>Vendor / Type</th>
@@ -1123,8 +1538,8 @@
     </details>
 
     <footer class="page-footer">
-      <span>100% browser-side processing — uploaded supplier CSVs never leave your device · Pre-loaded dataset is completely synthetic</span>
-      <span><a href="/">jonnyhwang.com</a> · <a id="github-footer-link" href="https://github.com/naxypoo/jonnyhwang.com/blob/main/catalog.html" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></span>
+      <span>Runs locally in your browser — no store connection or publishing · Uploaded CSVs never leave your device · Pre-loaded dataset is synthetic</span>
+      <span><a href="/#tools">jonnyhwang.com</a> · <a id="github-footer-link" href="https://github.com/naxypoo/jonnyhwang.com/blob/main/catalog.html" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></span>
     </footer>
   </div>
 
@@ -1300,20 +1715,35 @@
       rawRows: [],
       transformed: [],
       exportable: [],
+      selectedCandidates: [],
       expiredCount: 0,
-      warnings: { missingBarcode: 0, dedupedHandles: 0, badCost: 0 },
+      heldCount: 0,
+      highlightedRowId: null,
+      markupRaw: "35",
+      markupState: { valid: true, value: 35, error: "" },
+      warnings: {
+        heldRows: 0,
+        invalidCost: 0,
+        invalidUnit: 0,
+        invalidCutoff: 0,
+        formulaTriggers: 0,
+        missingBarcode: 0,
+        dedupedHandles: 0,
+        dedupedSuffixes: [],
+        releaseWarnings: 0,
+      },
       opts: {
-        markupPct: 35,
         round99: true,
         boxPricing: true,
         hideExpired: true,
         warningsOnly: false,
       },
       expandedIds: new Set(),
-      excludedIds: new Set(),
+      selectedIds: new Set(),
     };
 
     const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const FORMULA_TRIGGER_RE = /^[=+\-@\t\r]/;
 
     function esc(str) {
       return String(str ?? "")
@@ -1324,7 +1754,7 @@
         .replace(/'/g, "&#39;");
     }
 
-    // RFC 4180 compliant CSV parser (handles BOM, CRLF/LF, quoted commas, doubled quotes)
+    // RFC 4180 compliant CSV parser (handles BOM, CRLF/LF, quoted commas, doubled quotes, multiline fields)
     function parseCsv(text) {
       const clean = String(text || "").replace(/^\uFEFF/, "");
       const rows = [];
@@ -1414,54 +1844,6 @@
       return base || "product";
     }
 
-    function parseReleaseInfo(raw) {
-      const s = String(raw || "").trim();
-      if (!s) return { display: "TBA", monthTag: "" };
-
-      // Matches "2027/3/25" or "2027-03-25"
-      const full = s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-      if (full) {
-        const y = Number(full[1]);
-        const m = Number(full[2]);
-        const d = Number(full[3]);
-        const mName = MONTH_NAMES[m - 1] || "";
-        return {
-          display: mName ? mName + " " + d + ", " + y : s,
-          monthTag: mName ? mName + " " + y : "",
-        };
-      }
-
-      // Matches "Within 2027/2" or "2027/2"
-      const ym = s.match(/(\d{4})[\/\-](\d{1,2})/);
-      if (ym) {
-        const y = Number(ym[1]);
-        const m = Number(ym[2]);
-        const mName = MONTH_NAMES[m - 1] || "";
-        return {
-          display: mName ? mName + " " + y + " (Est.)" : s,
-          monthTag: mName ? mName + " " + y : "",
-        };
-      }
-
-      return { display: s, monthTag: "" };
-    }
-
-    function parseDeadlineDate(raw) {
-      const s = String(raw || "").trim();
-      if (!s) return null;
-      const m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-      if (!m) return null;
-      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59);
-    }
-
-    function isDeadlineExpired(raw) {
-      const dt = parseDeadlineDate(raw);
-      if (!dt) return false;
-      const now = new Date();
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      return dt < todayStart;
-    }
-
     function truncateClean(str, maxLen) {
       const s = String(str || "").trim();
       if (s.length <= maxLen) return s;
@@ -1470,78 +1852,350 @@
       return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut).trim() + "…";
     }
 
-    function computePrice(cost, markupPct, round99) {
-      if (!Number.isFinite(cost) || cost <= 0) return 0;
-      const raw = cost * (1 + markupPct / 100);
-      const exact = Math.round(raw * 100) / 100;
-      if (!round99) return exact;
-      return Math.max(0.99, Math.ceil(exact) - 0.01);
+    // Strict markup parser: integer 0-500%, blank NEVER silently falls back to 35
+    function parseMarkupInput(rawValue) {
+      const s = String(rawValue ?? "").trim();
+      if (!s) {
+        return { valid: false, value: null, error: "Markup % is required (enter an integer 0–500)." };
+      }
+      if (!/^[+-]?\d+$/.test(s)) {
+        if (/^[+-]?\d*\.\d+$/.test(s)) {
+          return { valid: false, value: null, error: "Markup % must be a whole number (0–500)." };
+        }
+        return { valid: false, value: null, error: "Enter a valid integer markup from 0 to 500." };
+      }
+      const n = Number(s);
+      if (!Number.isSafeInteger(n) || n < 0 || n > 500) {
+        return {
+          valid: false,
+          value: null,
+          error: n < 0 ? "Markup % cannot be negative (0–500)." : "Markup % cannot exceed 500%.",
+        };
+      }
+      return { valid: true, value: n, error: "" };
     }
 
-    function transformAllRows() {
-      const markupInput = document.getElementById("markup-input");
-      const parsedMarkup = parseFloat(markupInput.value);
-      state.opts.markupPct = Number.isFinite(parsedMarkup) && parsedMarkup >= 0 ? parsedMarkup : 35;
+    // Strict decimal parser -> exact integer cents (rejects blank, negative, zero, malformed decimals)
+    function parseStrictCostCents(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s) {
+        return { valid: false, cents: null, error: "Blank wholesale cost" };
+      }
+      const noDollar = s.startsWith("$") ? s.slice(1).trim() : s;
+      if (!noDollar) {
+        return { valid: false, cents: null, error: "Blank wholesale cost" };
+      }
+      if (/^-\s*(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)$/.test(noDollar)) {
+        return { valid: false, cents: null, error: "Negative wholesale cost (" + s + ")" };
+      }
+      if (!/^(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)$/.test(noDollar)) {
+        return { valid: false, cents: null, error: "Malformed wholesale cost (" + s + ")" };
+      }
+      const normalized = noDollar.replace(/,/g, "");
+      const parts = normalized.split(".");
+      const wholeStr = parts[0] || "0";
+      const fracStr = parts[1] || "";
+      const whole = Number(wholeStr);
+      if (!Number.isSafeInteger(whole)) {
+        return { valid: false, cents: null, error: "Wholesale cost out of range" };
+      }
+      const fracPadded = (fracStr + "00").slice(0, 2);
+      let cents = whole * 100 + Number(fracPadded);
+      if (fracStr.length > 2 && Number(fracStr[2]) >= 5) {
+        cents += 1;
+      }
+      if (!Number.isSafeInteger(cents) || cents <= 0) {
+        return { valid: false, cents: null, error: "Wholesale cost must be greater than $0.00" };
+      }
+      return { valid: true, cents, error: "" };
+    }
 
-      const { markupPct, round99, boxPricing, hideExpired } = state.opts;
-      const handleCounts = new Map();
+    // Strict positive integer parser for Order Unit
+    function parseStrictOrderUnit(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s) {
+        return { valid: false, unit: null, error: "Blank Order Unit" };
+      }
+      if (!/^\d+$/.test(s)) {
+        if (/^-\d+$/.test(s)) {
+          return { valid: false, unit: null, error: "Order Unit must be >= 1 (" + s + ")" };
+        }
+        if (/^[+-]?\d*\.\d+$/.test(s)) {
+          return { valid: false, unit: null, error: "Fractional Order Unit (" + s + ")" };
+        }
+        return { valid: false, unit: null, error: "Invalid Order Unit (" + s + ")" };
+      }
+      const unit = Number(s);
+      if (!Number.isSafeInteger(unit) || unit <= 0) {
+        return { valid: false, unit: null, error: "Order Unit must be at least 1" };
+      }
+      return { valid: true, unit, error: "" };
+    }
+
+    function formatCents(cents) {
+      if (!Number.isSafeInteger(cents)) return "";
+      const sign = cents < 0 ? "-" : "";
+      const abs = Math.abs(cents);
+      const dollars = Math.floor(abs / 100);
+      const rem = String(abs % 100).padStart(2, "0");
+      return sign + dollars + "." + rem;
+    }
+
+    // Exact integer pricing in hundredths-of-a-cent (1 dollar = 10,000 units)
+    function roundHundredthsOfCentToPriceCents(targetHundredthsOfCent, round99) {
+      if (!Number.isSafeInteger(targetHundredthsOfCent) || targetHundredthsOfCent <= 0) return null;
+      if (!round99) {
+        // Standard nearest-cent rounding (half-up)
+        return Math.floor((targetHundredthsOfCent + 50) / 100);
+      }
+      // Exact ceiling to whole cents, then smallest .99 at or above that floor
+      const wholeCentFloor = Math.floor((targetHundredthsOfCent + 99) / 100);
+      return wholeCentFloor % 100 === 99
+        ? wholeCentFloor
+        : Math.floor(wholeCentFloor / 100) * 100 + 99;
+    }
+
+    function computePriceCents(costCents, markupPct, round99) {
+      if (!Number.isSafeInteger(costCents) || costCents <= 0) return null;
+      if (!Number.isSafeInteger(markupPct) || markupPct < 0 || markupPct > 500) return null;
+      const targetHundredthsOfCent = costCents * (100 + markupPct);
+      if (!Number.isSafeInteger(targetHundredthsOfCent)) return null;
+      return roundHundredthsOfCentToPriceCents(targetHundredthsOfCent, round99);
+    }
+
+    function isValidCalendarDate(year, month, day) {
+      if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return false;
+      if (year < 1900 || year > 2100) return false;
+      if (month < 1 || month > 12) return false;
+      if (day < 1 || day > 31) return false;
+      const dt = new Date(year, month - 1, day);
+      return (
+        dt.getFullYear() === year &&
+        dt.getMonth() === month - 1 &&
+        dt.getDate() === day
+      );
+    }
+
+    function parseReleaseInfo(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return { display: "TBA", monthTag: "", warning: "" };
+
+      // Matches year-first full date: "2027/3/25" or "2027-03-25"
+      const full = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+      if (full) {
+        const y = Number(full[1]);
+        const m = Number(full[2]);
+        const d = Number(full[3]);
+        if (!isValidCalendarDate(y, m, d)) {
+          return { display: s, monthTag: "", warning: "Invalid Release Date (" + s + ")" };
+        }
+        const mName = MONTH_NAMES[m - 1];
+        return {
+          display: mName + " " + d + ", " + y,
+          monthTag: mName + " " + y,
+          warning: "",
+        };
+      }
+
+      // Matches "Within 2027/2" or "2027/2" or "2027-02"
+      const ym = s.match(/^(?:Within\s+)?(\d{4})[\/\-](\d{1,2})$/i);
+      if (ym) {
+        const y = Number(ym[1]);
+        const m = Number(ym[2]);
+        if (y < 1900 || y > 2100 || m < 1 || m > 12) {
+          return { display: s, monthTag: "", warning: "Invalid Release Date (" + s + ")" };
+        }
+        const mName = MONTH_NAMES[m - 1];
+        return {
+          display: mName + " " + y + " (Est.)",
+          monthTag: mName + " " + y,
+          warning: "",
+        };
+      }
+
+      return { display: s, monthTag: "", warning: "Unrecognized Release Date format (" + s + ")" };
+    }
+
+    // Strict YYYY-MM-DD calendar date parser with local end-of-day Date
+    function parseDeadlineDate(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s) {
+        return { status: "none", date: null, normalized: "", error: "" };
+      }
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (iso) {
+        const y = Number(iso[1]);
+        const m = Number(iso[2]);
+        const d = Number(iso[3]);
+        if (!isValidCalendarDate(y, m, d)) {
+          return { status: "invalid", date: null, normalized: "", error: "Impossible cutoff date (" + s + ")" };
+        }
+        // Local end of day: 23:59:59.999
+        const endOfDay = new Date(y, m - 1, d, 23, 59, 59, 999);
+        return { status: "valid", date: endOfDay, normalized: s, error: "" };
+      }
+      if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$/.test(s)) {
+        return { status: "ambiguous", date: null, normalized: "", error: "Ambiguous cutoff date format — use YYYY-MM-DD (" + s + ")" };
+      }
+      return { status: "ambiguous", date: null, normalized: "", error: "Unrecognized cutoff date format — use YYYY-MM-DD (" + s + ")" };
+    }
+
+    function evaluateDeadline(raw, now) {
+      const refNow = now instanceof Date ? now : new Date();
+      const parsed = parseDeadlineDate(raw);
+      const expired = parsed.status === "valid" && refNow.getTime() > parsed.date.getTime();
+      return {
+        status: parsed.status,
+        date: parsed.date,
+        normalized: parsed.normalized,
+        error: parsed.error,
+        expired,
+      };
+    }
+
+    function hasFormulaTrigger(val) {
+      const raw = String(val ?? "");
+      if (!raw) return false;
+      return FORMULA_TRIGGER_RE.test(raw) || FORMULA_TRIGGER_RE.test(raw.trimStart());
+    }
+
+    // Flag formula triggers on text and identifier fields WITHOUT mutating SKU/barcode values
+    function detectFormulaTriggerFields(raw, generatedTextFields) {
+      const flagged = [];
+      const add = (label) => {
+        if (!flagged.includes(label)) flagged.push(label);
+      };
+
+      const rawChecks = [
+        ["Product Name", raw["Product Name"]],
+        ["Manufacturers", raw["Manufacturers"]],
+        ["Categories", raw["Categories"]],
+        ["Product status", raw["Product status"]],
+        ["Release Date", raw["Release Date"]],
+        ["Pre-order Deadline", raw["Pre-order Deadline"]],
+        ["Product Code (SKU)", raw["Product Code"]],
+        ["JAN Code (Barcode)", raw["JAN Code"]],
+      ];
+      for (const [label, value] of rawChecks) {
+        if (hasFormulaTrigger(value)) add(label);
+      }
+
+      if (generatedTextFields) {
+        for (const [label, value] of Object.entries(generatedTextFields)) {
+          if (hasFormulaTrigger(value)) add(label);
+        }
+      }
+
+      return flagged;
+    }
+
+    // Two-pass deterministic handles across full dataset (independent of checkboxes/search/expired filters)
+    function assignDeterministicHandles(drafts) {
+      const naturalOwners = new Map();
+      for (const d of drafts) {
+        if (!naturalOwners.has(d.baseHandle)) {
+          naturalOwners.set(d.baseHandle, d.id);
+        }
+      }
+
+      const assigned = new Set(naturalOwners.keys());
+      const nextSuffixByBase = new Map();
+      const map = new Map();
+
+      for (const d of drafts) {
+        const ownerId = naturalOwners.get(d.baseHandle);
+        if (ownerId === d.id) {
+          map.set(d.id, {
+            handle: d.baseHandle,
+            baseHandle: d.baseHandle,
+            wasDeduped: false,
+            handleSuffix: null,
+            naturalOwnerId: ownerId,
+          });
+        } else {
+          let n = nextSuffixByBase.get(d.baseHandle) || 2;
+          let candidate = d.baseHandle + "-" + n;
+          while (assigned.has(candidate)) {
+            n += 1;
+            candidate = d.baseHandle + "-" + n;
+          }
+          assigned.add(candidate);
+          nextSuffixByBase.set(d.baseHandle, n + 1);
+          map.set(d.id, {
+            handle: candidate,
+            baseHandle: d.baseHandle,
+            wasDeduped: true,
+            handleSuffix: n,
+            naturalOwnerId: ownerId,
+          });
+        }
+      }
+
+      return map;
+    }
+
+    // Single validation & transformation pass producing one source of truth for preview, inspector, and CSV export
+    function transformDataset(rawRows, opts, markupState, selectedIds, now) {
+      const refNow = now instanceof Date ? now : new Date();
+      const { round99, boxPricing, hideExpired } = opts;
+      const markupValid = Boolean(markupState && markupState.valid);
+      const markupPct = markupValid ? markupState.value : null;
 
       let expiredCount = 0;
-      let missingBarcode = 0;
-      let dedupedHandles = 0;
-      let badCost = 0;
+      const drafts = [];
 
-      const results = [];
-
-      for (const raw of state.rawRows) {
-        const sku = String(raw["Product Code"] || "").trim();
-        const id = sku + "-" + raw._rowIdx;
-        const rawJan = String(raw["JAN Code"] || "").trim();
-        const vendor = String(raw["Manufacturers"] || "").trim() || "Unknown Vendor";
+      for (const raw of rawRows) {
+        const id = "row-" + raw._rowIdx;
+        const sku = String(raw["Product Code"] ?? "").trim();
+        const rawJan = String(raw["JAN Code"] ?? "").trim();
+        const vendor = String(raw["Manufacturers"] ?? "").trim() || "Unknown Vendor";
         const baseTitle = cleanTitleText(raw["Product Name"]);
-        const deadlineRaw = String(raw["Pre-order Deadline"] || "").trim();
+        const deadlineRaw = String(raw["Pre-order Deadline"] ?? "").trim();
+
+        const costCheck = parseStrictCostCents(raw["Wholesale Price"]);
+        const unitCheck = parseStrictOrderUnit(raw["Order Unit"]);
+        const deadlineInfo = evaluateDeadline(deadlineRaw, refNow);
         const releaseInfo = parseReleaseInfo(raw["Release Date"]);
-        const orderUnitRaw = parseInt(String(raw["Order Unit"] || "1").trim(), 10);
-        const orderUnit = Number.isFinite(orderUnitRaw) && orderUnitRaw > 0 ? orderUnitRaw : 1;
-        const wholesaleRaw = parseFloat(String(raw["Wholesale Price"] || "0").replace(/[^0-9.\-]/g, ""));
-        const unitWholesale = Number.isFinite(wholesaleRaw) ? wholesaleRaw : 0;
 
-        const expired = isDeadlineExpired(deadlineRaw);
-        if (expired) expiredCount++;
+        if (deadlineInfo.expired) expiredCount++;
 
-        const isBoxRow = boxPricing && orderUnit > 1;
-        const finalTitle = isBoxRow
-          ? baseTitle + " (Box of " + orderUnit + " Packs)"
-          : baseTitle;
+        const orderUnit = unitCheck.valid ? unitCheck.unit : null;
+        const isBoxRow = Boolean(boxPricing && unitCheck.valid && orderUnit > 1);
+        const finalTitle = baseTitle
+          ? (isBoxRow ? baseTitle + " (Box of " + orderUnit + " Packs)" : baseTitle)
+          : "";
 
-        const costPerItem = isBoxRow ? unitWholesale * orderUnit : unitWholesale;
-        const sellPrice = computePrice(costPerItem, markupPct, round99);
-        const marginPct = sellPrice > 0 ? ((sellPrice - costPerItem) / sellPrice) * 100 : 0;
+        let costCents = null;
+        let costOverflowError = "";
+        if (costCheck.valid && unitCheck.valid) {
+          const computedCost = isBoxRow ? costCheck.cents * orderUnit : costCheck.cents;
+          if (!Number.isSafeInteger(computedCost) || computedCost <= 0) {
+            costOverflowError = "Calculated box cost out of range";
+          } else {
+            costCents = computedCost;
+          }
+        }
+
+        const sellPriceCents = (costCents !== null && markupValid)
+          ? computePriceCents(costCents, markupPct, round99)
+          : null;
+
+        const marginPct = (sellPriceCents !== null && sellPriceCents > 0 && costCents !== null)
+          ? ((sellPriceCents - costCents) / sellPriceCents) * 100
+          : null;
 
         let productType = "Trading Card Game";
         if (isBoxRow) productType = "Booster Box";
         else if (/\bdeck\b/i.test(baseTitle)) productType = "Starter Deck";
 
-        // Barcode validation (13-digit numeric -> ean:<JAN>)
+        // Barcode validation (13-digit numeric -> ean:<JAN>, never mutated)
         const validBarcode = /^\d{13}$/.test(rawJan);
         const variantBarcode = validBarcode ? "ean:" + rawJan : "";
 
-        // Tags (deduplicated clean comma list)
+        // Tags (deduplicated comma list)
         const tagSet = new Set(["Pre-Order", vendor, productType]);
         if (releaseInfo.monthTag) tagSet.add(releaseInfo.monthTag);
         const tags = [...tagSet].filter(Boolean).join(", ");
-
-        // Clean HTML description (never leaks distributor URL, In-stock Date, or raw carton strings)
-        const descBullets = [
-          "<li><strong>Estimated Release:</strong> " + esc(releaseInfo.display) + "</li>",
-          deadlineRaw ? "<li><strong>Pre-order Cutoff:</strong> " + esc(deadlineRaw) + "</li>" : "",
-          isBoxRow ? "<li><strong>Configuration:</strong> Sealed Booster Box (" + orderUnit + " packs per box)</li>" : "",
-        ].filter(Boolean).join("");
-
-        const descriptionHtml =
-          "<p>" + esc(finalTitle) + " by " + esc(vendor) + ".</p>" +
-          "<ul>" + descBullets + "</ul>" +
-          "<p><em>Pre-order Policy:</em> Orders containing pre-order items ship together once all items arrive in stock. Release dates are manufacturer estimates and subject to change.</p>";
 
         const seoTitle = truncateClean(finalTitle, 70);
         const seoDesc = truncateClean(
@@ -1549,228 +2203,278 @@
           160
         );
 
-        const rowWarnings = [];
-        if (!validBarcode) rowWarnings.push("Missing/Invalid Barcode");
-        if (costPerItem <= 0) rowWarnings.push("Invalid Cost");
+        const formulaTriggerFields = detectFormulaTriggerFields(raw, {
+          Title: finalTitle,
+          Vendor: vendor,
+          Tags: tags,
+          "SEO title": seoTitle,
+          "SEO description": seoDesc,
+        });
 
-        const expiredHidden = hideExpired && expired;
-        const manuallyExcluded = state.excludedIds.has(id);
-        const excluded = expiredHidden || manuallyExcluded;
-
-        // Deduplicate handles only among rows that are included in export (checked & not hidden-expired)
-        let handle = slugify(finalTitle);
-        let wasDeduped = false;
-        if (!excluded) {
-          const prevCount = handleCounts.get(handle) || 0;
-          handleCounts.set(handle, prevCount + 1);
-          if (prevCount > 0) {
-            handle = handle + "-" + (prevCount + 1);
-            wasDeduped = true;
-            rowWarnings.push("Handle Deduplicated");
-          }
-          if (!validBarcode) missingBarcode++;
-          if (wasDeduped) dedupedHandles++;
-          if (costPerItem <= 0) badCost++;
+        const blockingErrors = [];
+        if (!baseTitle) blockingErrors.push("Blank Product Name");
+        if (!costCheck.valid) blockingErrors.push(costCheck.error);
+        if (costOverflowError) blockingErrors.push(costOverflowError);
+        if (!unitCheck.valid) blockingErrors.push(unitCheck.error);
+        if (deadlineInfo.status === "invalid" || deadlineInfo.status === "ambiguous") {
+          blockingErrors.push(deadlineInfo.error);
+        }
+        if (formulaTriggerFields.length > 0) {
+          blockingErrors.push("Formula trigger in " + formulaTriggerFields.join(", "));
         }
 
-        // Build exact 61-column Shopify row map
-        const shopify = {};
-        for (const h of SHOPIFY_HEADERS) shopify[h] = "";
+        const canExport = blockingErrors.length === 0;
 
-        shopify["Title"] = finalTitle;
-        shopify["URL handle"] = handle;
-        shopify["Description"] = descriptionHtml;
-        shopify["Vendor"] = vendor;
-        shopify["Product category"] = "Toys & Games > Games > Card Games > Trading Card Games";
-        shopify["Type"] = productType;
-        shopify["Tags"] = tags;
-        shopify["Published on online store"] = "FALSE";
-        shopify["Status"] = "Draft";
-        shopify["SKU"] = sku;
-        shopify["Variant Barcodes"] = variantBarcode;
-        shopify["Option1 name"] = "Title";
-        shopify["Option1 value"] = "Default Title";
-        shopify["Price"] = sellPrice > 0 ? sellPrice.toFixed(2) : "";
-        shopify["Compare-at price"] = "";
-        shopify["Cost per item"] = costPerItem > 0 ? costPerItem.toFixed(2) : "";
-        shopify["Charge tax"] = "TRUE";
-        shopify["Inventory tracker"] = "shopify";
-        shopify["Inventory quantity"] = "0";
-        shopify["Continue selling when out of stock"] = "DENY";
-        shopify["Requires shipping"] = "TRUE";
-        shopify["Fulfillment service"] = "manual";
-        shopify["Gift card"] = "FALSE";
-        shopify["SEO title"] = seoTitle;
-        shopify["SEO description"] = seoDesc;
-
-        results.push({
+        drafts.push({
           id,
           raw,
-          shopify,
-          meta: {
-            sku,
-            unitWholesale,
-            orderUnit,
-            isBoxRow,
-            costPerItem,
-            sellPrice,
-            marginPct,
-            releaseDisplay: releaseInfo.display,
-            deadlineRaw,
-            expired,
-            expiredHidden,
-            manuallyExcluded,
-            excluded,
-            validBarcode,
-            wasDeduped,
-            warnings: rowWarnings,
-          },
+          sku,
+          rawJan,
+          vendor,
+          baseTitle,
+          finalTitle,
+          baseHandle: slugify(finalTitle || sku || id),
+          productType,
+          tags,
+          validBarcode,
+          variantBarcode,
+          seoTitle,
+          seoDesc,
+          costCheck,
+          unitCheck,
+          orderUnit,
+          isBoxRow,
+          costCents,
+          sellPriceCents,
+          marginPct,
+          deadlineRaw,
+          deadlineInfo,
+          releaseInfo,
+          formulaTriggerFields,
+          blockingErrors,
+          canExport,
         });
       }
 
-      state.transformed = results;
-      state.exportable = results.filter((r) => !r.meta.excluded);
-      state.expiredCount = expiredCount;
-      state.warnings = { missingBarcode, dedupedHandles, badCost };
+      const handleMap = assignDeterministicHandles(drafts);
+      const results = [];
+      const rowById = new Map();
+
+      for (const d of drafts) {
+        const hInfo = handleMap.get(d.id);
+        const expired = d.deadlineInfo.expired;
+        const expiredHidden = Boolean(hideExpired && expired);
+        const selected = Boolean(d.canExport && !expiredHidden && selectedIds && selectedIds.has(d.id));
+        const includedInExport = Boolean(selected && markupValid);
+
+        const descBullets = [
+          "<li><strong>Estimated Release:</strong> " + esc(d.releaseInfo.display) + "</li>",
+          d.deadlineRaw ? "<li><strong>Pre-order Cutoff:</strong> " + esc(d.deadlineRaw) + "</li>" : "",
+          d.isBoxRow ? "<li><strong>Configuration:</strong> Sealed Booster Box (" + d.orderUnit + " packs per box)</li>" : "",
+        ].filter(Boolean).join("");
+
+        const descriptionHtml =
+          "<p>" + esc(d.finalTitle) + " by " + esc(d.vendor) + ".</p>" +
+          "<ul>" + descBullets + "</ul>" +
+          "<p><em>Pre-order Policy:</em> Orders containing pre-order items ship together once all items arrive in stock. Release dates are manufacturer estimates and subject to change.</p>";
+
+        // Build exact 61-column Shopify 2026 row map with all 4 draft locks enforced
+        const shopify = {};
+        for (const h of SHOPIFY_HEADERS) shopify[h] = "";
+
+        shopify["Title"] = d.finalTitle;
+        shopify["URL handle"] = hInfo.handle;
+        shopify["Description"] = descriptionHtml;
+        shopify["Vendor"] = d.vendor;
+        shopify["Product category"] = "Toys & Games > Games > Card Games > Trading Card Games";
+        shopify["Type"] = d.productType;
+        shopify["Tags"] = d.tags;
+        shopify["Published on online store"] = "FALSE";
+        shopify["Status"] = "draft";
+        shopify["SKU"] = d.sku;
+        shopify["Variant Barcodes"] = d.variantBarcode;
+        shopify["Option1 name"] = "Title";
+        shopify["Option1 value"] = "Default Title";
+        shopify["Price"] = d.sellPriceCents !== null ? formatCents(d.sellPriceCents) : "";
+        shopify["Compare-at price"] = "";
+        shopify["Cost per item"] = d.costCents !== null ? formatCents(d.costCents) : "";
+        shopify["Charge tax"] = "TRUE";
+        shopify["Inventory tracker"] = "shopify";
+        shopify["Inventory quantity"] = "0";
+        shopify["Continue selling when out of stock"] = "deny";
+        shopify["Requires shipping"] = "TRUE";
+        shopify["Fulfillment service"] = "manual";
+        shopify["Gift card"] = "FALSE";
+        shopify["SEO title"] = d.seoTitle;
+        shopify["SEO description"] = d.seoDesc;
+
+        const rowWarnings = [];
+        if (!d.validBarcode) rowWarnings.push("Missing/Invalid Barcode");
+        if (hInfo.wasDeduped) rowWarnings.push("Handle Suffixed (-" + hInfo.handleSuffix + ")");
+        if (d.releaseInfo.warning) rowWarnings.push(d.releaseInfo.warning);
+
+        const rec = {
+          id: d.id,
+          raw: d.raw,
+          shopify,
+          validation: {
+            canExport: d.canExport,
+            blockingErrors: d.blockingErrors,
+            costCheck: d.costCheck,
+            unitCheck: d.unitCheck,
+            deadlineInfo: d.deadlineInfo,
+            formulaTriggerFields: d.formulaTriggerFields,
+          },
+          meta: {
+            sku: d.sku,
+            unitCostCents: d.costCheck.valid ? d.costCheck.cents : null,
+            orderUnit: d.orderUnit,
+            isBoxRow: d.isBoxRow,
+            costCents: d.costCents,
+            sellPriceCents: d.sellPriceCents,
+            marginPct: d.marginPct,
+            releaseDisplay: d.releaseInfo.display,
+            releaseWarning: d.releaseInfo.warning,
+            deadlineRaw: d.deadlineRaw,
+            deadlineStatus: d.deadlineInfo.status,
+            expired,
+            expiredHidden,
+            selected,
+            includedInExport,
+            manuallyExcluded: d.canExport && !expiredHidden && !selected,
+            validBarcode: d.validBarcode,
+            baseHandle: hInfo.baseHandle,
+            wasDeduped: hInfo.wasDeduped,
+            handleSuffix: hInfo.handleSuffix,
+            naturalOwnerId: hInfo.naturalOwnerId,
+            naturalOwnerSku: "",
+            baseReservedByExcluded: false,
+            warnings: rowWarnings,
+            isFlagged: false,
+          },
+        };
+
+        results.push(rec);
+        rowById.set(rec.id, rec);
+      }
+
+      // Second pass on meta: mark rows whose natural base handle is held by an excluded/hidden/expired/invalid row
+      let heldCount = 0;
+      let heldRowsVisible = 0;
+      let invalidCost = 0;
+      let invalidUnit = 0;
+      let invalidCutoff = 0;
+      let formulaTriggers = 0;
+      let missingBarcode = 0;
+      let dedupedHandles = 0;
+      let releaseWarnings = 0;
+      const dedupedSuffixSet = new Set();
+
+      for (const r of results) {
+        if (!r.validation.canExport) heldCount++;
+
+        if (r.meta.wasDeduped) {
+          const owner = rowById.get(r.meta.naturalOwnerId);
+          if (owner) {
+            r.meta.naturalOwnerSku = owner.meta.sku || owner.id;
+            if (!owner.validation.canExport || owner.meta.expiredHidden || !owner.meta.selected) {
+              r.meta.baseReservedByExcluded = true;
+              r.meta.warnings.push("Base handle reserved by excluded row");
+            }
+          }
+        }
+
+        if (!r.meta.expiredHidden) {
+          if (!r.validation.canExport) {
+            heldRowsVisible++;
+            if (!r.validation.costCheck.valid) invalidCost++;
+            if (!r.validation.unitCheck.valid) invalidUnit++;
+            if (r.validation.deadlineInfo.status === "invalid" || r.validation.deadlineInfo.status === "ambiguous") invalidCutoff++;
+            if (r.validation.formulaTriggerFields.length > 0) formulaTriggers++;
+          } else if (r.meta.selected) {
+            if (!r.meta.validBarcode) missingBarcode++;
+            if (r.meta.wasDeduped) {
+              dedupedHandles++;
+              dedupedSuffixSet.add(r.meta.handleSuffix);
+            }
+            if (r.meta.releaseWarning) releaseWarnings++;
+          }
+        }
+
+        r.meta.isFlagged = !r.validation.canExport || (r.meta.selected && r.meta.warnings.length > 0);
+      }
+
+      const selectedCandidates = results.filter((r) => r.meta.selected);
+      const exportable = markupValid ? selectedCandidates : [];
+
+      return {
+        transformed: results,
+        selectedCandidates,
+        exportable,
+        expiredCount,
+        heldCount,
+        warnings: {
+          heldRows: heldRowsVisible,
+          invalidCost,
+          invalidUnit,
+          invalidCutoff,
+          formulaTriggers,
+          missingBarcode,
+          dedupedHandles,
+          dedupedSuffixes: [...dedupedSuffixSet].sort((a, b) => a - b),
+          releaseWarnings,
+        },
+      };
     }
 
-    function renderControls() {
-      document.getElementById("btn-round99").classList.toggle("is-on", state.opts.round99);
-      document.getElementById("btn-box-pricing").classList.toggle("is-on", state.opts.boxPricing);
-      document.getElementById("btn-hide-expired").classList.toggle("is-on", state.opts.hideExpired);
-      document.getElementById("expired-chip").textContent = state.opts.hideExpired
-        ? state.expiredCount + " hidden"
-        : state.expiredCount + " shown";
-
-      const expBtn = document.getElementById("btn-export");
-      expBtn.disabled = state.exportable.length === 0;
-      document.getElementById("export-label").textContent =
-        "Export Shopify CSV (" + state.exportable.length + " draft" + (state.exportable.length === 1 ? "" : "s") + ")";
-
-      const badge = document.getElementById("source-badge");
-      const label = document.getElementById("source-label");
-      const resetBtn = document.getElementById("btn-reset-sample");
-
-      if (state.isCustom) {
-        badge.textContent = "CUSTOM CSV";
-        badge.className = "source-badge custom";
-        label.innerHTML = "Loaded <strong>" + esc(state.sourceName) + "</strong> (" + state.rawRows.length + " rows · processed locally)";
-        resetBtn.style.display = "inline-flex";
-      } else {
-        badge.textContent = "SYNTHETIC DEMO";
-        badge.className = "source-badge";
-        label.innerHTML = "Loaded <strong>sample-distributor.csv</strong> (100% synthetic USD dataset) — or drop any 14-column supplier CSV here";
-        resetBtn.style.display = "none";
+    function buildShopifyCsvString(exportableRows, markupState) {
+      if (!markupState || !markupState.valid) return "";
+      const safeRows = (exportableRows || []).filter((r) => r.validation.canExport && r.meta.includedInExport);
+      const lines = [SHOPIFY_HEADERS.map(csvEscape).join(",")];
+      for (const r of safeRows) {
+        const line = SHOPIFY_HEADERS.map((h) => csvEscape(r.shopify[h])).join(",");
+        lines.push(line);
       }
+      return lines.join("\r\n") + "\r\n";
     }
 
-    function renderKpis() {
-      const total = state.rawRows.length;
-      const ready = state.exportable.length;
-      const boxCount = state.exportable.filter((r) => r.meta.isBoxRow).length;
-      const validMargins = state.exportable.filter((r) => r.meta.sellPrice > 0);
-      const avgMargin = validMargins.length
-        ? validMargins.reduce((sum, r) => sum + r.meta.marginPct, 0) / validMargins.length
-        : 0;
+    function buildUnitBridgeModel(transformed, opts, markupState, isCustom) {
+      const targetRow = (transformed || []).find(
+        (r) => r.validation.canExport && r.meta.orderUnit && r.meta.orderUnit > 1 && !r.meta.expiredHidden
+      ) || (transformed || []).find(
+        (r) => r.validation.canExport && r.meta.orderUnit && r.meta.orderUnit > 1
+      ) || null;
 
-      document.getElementById("kpi-grid").innerHTML = [
-        '<div class="kpi-card"><div class="kpi-label">Input Supplier Rows</div><div class="kpi-val tabular">' + total + '</div><div class="kpi-sub">14 raw columns parsed</div></div>',
-        '<div class="kpi-card"><div class="kpi-label">Ready Draft Rows</div><div class="kpi-val tabular" style="color:var(--ok-fg)">' + ready + '</div><div class="kpi-sub">Status: Draft · Unpublished</div></div>',
-        '<div class="kpi-card"><div class="kpi-label">Box-Multiplied SKUs</div><div class="kpi-val tabular" style="color:var(--info-fg)">' + boxCount + '</div><div class="kpi-sub">' + (state.opts.boxPricing ? "Cost x Order Unit ON" : "Single-pack mode") + '</div></div>',
-        '<div class="kpi-card"><div class="kpi-label">Expired Cutoffs</div><div class="kpi-val tabular" style="color:' + (state.expiredCount ? "var(--err-fg)" : "var(--muted)") + '">' + state.expiredCount + '</div><div class="kpi-sub">' + (state.opts.hideExpired ? "Auto-excluded from export" : "Included in export") + '</div></div>',
-        '<div class="kpi-card"><div class="kpi-label">Avg Gross Margin</div><div class="kpi-val tabular">' + avgMargin.toFixed(1) + '%</div><div class="kpi-sub">' + state.opts.markupPct + "% markup" + (state.opts.round99 ? " · .99" : "") + '</div></div>',
-      ].join("");
-    }
+      const unitCostCents = targetRow ? targetRow.meta.unitCostCents : 285;
+      const orderUnit = targetRow ? targetRow.meta.orderUnit : 12;
+      const sku = targetRow ? targetRow.meta.sku : "DIST-10001";
+      const effectiveCostCents = opts.boxPricing ? unitCostCents * orderUnit : unitCostCents;
+      const sellPriceCents = markupState.valid
+        ? computePriceCents(effectiveCostCents, markupState.value, opts.round99)
+        : null;
 
-    function renderWarnings() {
-      const { missingBarcode, dedupedHandles, badCost } = state.warnings;
-      const totalWarnTypes = (missingBarcode > 0 ? 1 : 0) + (dedupedHandles > 0 ? 1 : 0) + (badCost > 0 ? 1 : 0);
-      const banner = document.getElementById("warning-banner");
-      const list = document.getElementById("warning-list");
-      const filterBtn = document.getElementById("btn-warn-filter");
-
-      if (totalWarnTypes === 0) {
-        banner.classList.add("hidden");
-        state.opts.warningsOnly = false;
-        return;
-      }
-
-      const items = [];
-      if (missingBarcode > 0) {
-        items.push('<span class="warn-item"><span class="warn-tag">BARCODE</span> ' + missingBarcode + " row" + (missingBarcode === 1 ? "" : "s") + " missing a valid 13-digit EAN barcode</span>");
-      }
-      if (dedupedHandles > 0) {
-        items.push('<span class="warn-item"><span class="warn-tag">SLUG COLLISION</span> ' + dedupedHandles + " duplicate URL handle" + (dedupedHandles === 1 ? "" : "s") + " auto-suffixed (-2)</span>");
-      }
-      if (badCost > 0) {
-        items.push('<span class="warn-item"><span class="warn-tag">COST</span> ' + badCost + " row" + (badCost === 1 ? "" : "s") + " with missing/zero wholesale cost</span>");
-      }
-
-      list.innerHTML = items.join("");
-      filterBtn.classList.toggle("active", state.opts.warningsOnly);
-      filterBtn.textContent = state.opts.warningsOnly ? "Showing Flagged Rows (Reset)" : "Show Flagged Rows Only";
-      banner.classList.remove("hidden");
-    }
-
-    function renderInspector(r) {
-      const raw = r.raw;
-      const s = r.shopify;
-      const m = r.meta;
-
-      const rawRows = [
-        ["Product Name", esc(raw["Product Name"])],
-        ["Manufacturers", '<code>"' + esc(raw["Manufacturers"]) + '"</code>'],
-        ["Product status", esc(raw["Product status"]) + ' <span style="color:var(--dim)">(treated as orderable)</span>'],
-        ["Order Unit", '<span class="mono">' + m.orderUnit + "</span>"],
-        ["Wholesale Price", '<span class="mono">$' + m.unitWholesale.toFixed(2) + "</span> / unit"],
-        ["Release Date", '<code>"' + esc(raw["Release Date"]) + '"</code>'],
-        ["Pre-order Deadline", '<span class="mono">' + esc(m.deadlineRaw || "—") + "</span>"],
-        ["JAN Code", '<span class="mono">' + esc(raw["JAN Code"] || "(missing)") + "</span>"],
-        ["In-stock Date", '<span class="kv-v stripped">' + esc(raw["In-stock Date"] || "(blank)") + '</span> <span style="color:var(--dim)">stripped</span>'],
-        ["Number of Pieces", '<span class="kv-v stripped">' + esc(raw["Number of Pieces"] || "(blank)") + '</span> <span style="color:var(--dim)">stripped</span>'],
-        ["Vendor URL", '<span class="kv-v stripped">' + esc(raw["URL"] || "(blank)") + '</span> <span style="color:var(--dim)">stripped</span>'],
-      ]
-        .map(([k, v]) => '<tr><td class="kv-k">' + k + '</td><td class="kv-v">' + v + "</td></tr>")
-        .join("");
-
-      const outRows = [
-        ["Title", "<strong>" + esc(s["Title"]) + "</strong>"],
-        ["URL handle", '<span class="mono">' + esc(s["URL handle"]) + "</span>"],
-        ["Vendor / Type", esc(s["Vendor"]) + " · " + esc(s["Type"])],
-        ["Product category", esc(s["Product category"])],
-        ["Tags", '<span class="mono">' + esc(s["Tags"]) + "</span>"],
-        ["Status / Published", '<span class="mono">Draft</span> · <span class="mono">Published: FALSE</span>'],
-        ["SKU / Barcode", '<span class="mono">' + esc(s["SKU"]) + "</span> · <span class=\"mono\">" + esc(s["Variant Barcodes"] || "(blank)") + "</span>"],
-        ["Cost → Price", '<span class="mono">$' + s["Cost per item"] + " → $" + s["Price"] + "</span> (" + m.marginPct.toFixed(1) + '% gross · Compare-at: blank)'],
-        ["Inventory / Shipping", '<span class="mono">shopify · qty 0 · DENY · shipping TRUE · manual</span>'],
-        ["SEO title", esc(s["SEO title"]) + '<span class="char-pill">' + s["SEO title"].length + "/70</span>"],
-        ["SEO description", esc(s["SEO description"]) + '<span class="char-pill">' + s["SEO description"].length + "/160</span>"],
-      ]
-        .map(([k, v]) => '<tr><td class="kv-k">' + k + '</td><td class="kv-v">' + v + "</td></tr>")
-        .join("");
-
-      return (
-        '<div class="inspector-inner">' +
-          '<div class="insp-box">' +
-            '<div class="insp-head"><span>Raw Supplier Row (14 cols)</span><span>3 internal fields stripped</span></div>' +
-            '<table class="kv-table"><tbody>' + rawRows + "</tbody></table>" +
-          "</div>" +
-          '<div class="insp-box">' +
-            '<div class="insp-head"><span>Shopify 2026 Draft Row (61 cols)</span><span>' + (SHOPIFY_HEADERS.length - POPULATED_COLUMNS.size) + ' unused cols preserved blank</span></div>' +
-            '<table class="kv-table"><tbody>' + outRows + "</tbody></table>" +
-            '<div class="insp-head" style="margin-top:10px;margin-bottom:4px"><span>Generated Description HTML</span></div>' +
-            '<div class="desc-preview">' + s["Description"] + "</div>" +
-          "</div>" +
-        "</div>"
-      );
+      return {
+        rowId: targetRow ? targetRow.id : null,
+        sku,
+        isReference: !targetRow && isCustom,
+        unitCostCents,
+        orderUnit,
+        boxPricing: opts.boxPricing,
+        round99: opts.round99,
+        effectiveCostCents,
+        sellPriceCents,
+        markupValid: markupState.valid,
+        markupPct: markupState.value,
+      };
     }
 
     function getVisibleRows() {
-      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const searchEl = document.getElementById("search-input");
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : "";
       let rows = state.transformed.filter((r) => !r.meta.expiredHidden);
 
       if (state.opts.warningsOnly) {
-        rows = rows.filter((r) => !r.meta.manuallyExcluded && r.meta.warnings.length > 0);
+        rows = rows.filter((r) => r.meta.isFlagged);
       }
 
       if (q) {
@@ -1789,31 +2493,363 @@
       return rows;
     }
 
-    function renderTableOnly() {
-      const totalVisibleBase = state.transformed.filter((r) => !r.meta.expiredHidden).length;
+    function getSelectionSummary(visibleRows) {
+      const visibleIdSet = new Set(visibleRows.map((r) => r.id));
+      const totalSelected = state.selectedCandidates.length;
+      const visibleSelected = state.selectedCandidates.filter((r) => visibleIdSet.has(r.id)).length;
+      const hiddenSelected = totalSelected - visibleSelected;
+      const visibleHeld = visibleRows.filter((r) => !r.validation.canExport).length;
+      return {
+        visibleCount: visibleRows.length,
+        totalSelected,
+        visibleSelected,
+        hiddenSelected,
+        visibleHeld,
+      };
+    }
+
+    function transformAllRows() {
+      const markupInput = document.getElementById("markup-input");
+      if (markupInput) {
+        state.markupRaw = markupInput.value;
+      }
+      state.markupState = parseMarkupInput(state.markupRaw);
+
+      const res = transformDataset(state.rawRows, state.opts, state.markupState, state.selectedIds, new Date());
+      state.transformed = res.transformed;
+      state.selectedCandidates = res.selectedCandidates;
+      state.exportable = res.exportable;
+      state.expiredCount = res.expiredCount;
+      state.heldCount = res.heldCount;
+      state.warnings = res.warnings;
+    }
+
+    function updateMarkupValidationUi() {
+      const input = document.getElementById("markup-input");
+      const group = document.getElementById("markup-group");
+      const errEl = document.getElementById("markup-error");
+      if (!input || !group || !errEl) return;
+
+      const invalid = !state.markupState.valid;
+      group.classList.toggle("is-invalid", invalid);
+      input.setAttribute("aria-invalid", invalid ? "true" : "false");
+      errEl.textContent = invalid ? state.markupState.error : "";
+    }
+
+    function updateExportButtons(summary) {
+      const expBtn = document.getElementById("btn-export");
+      const expLabel = document.getElementById("export-label");
+      const copyBtn = document.getElementById("btn-copy-csv");
+      if (!expBtn || !expLabel || !copyBtn) return;
+
+      if (!state.markupState.valid) {
+        expBtn.disabled = true;
+        copyBtn.disabled = true;
+        expLabel.textContent = "Fix Markup % to Export";
+        return;
+      }
+
+      const count = summary.totalSelected;
+      const disabled = count === 0;
+      expBtn.disabled = disabled;
+      copyBtn.disabled = disabled;
+
+      let label = "Export Shopify CSV (" + count + " draft" + (count === 1 ? "" : "s");
+      if (summary.hiddenSelected > 0) {
+        label += " · " + summary.hiddenSelected + " hidden";
+      }
+      label += ")";
+      expLabel.textContent = label;
+    }
+
+    function renderControls() {
+      updateMarkupValidationUi();
+
+      const btn99 = document.getElementById("btn-round99");
+      const btnBox = document.getElementById("btn-box-pricing");
+      const btnExp = document.getElementById("btn-hide-expired");
+      btn99.classList.toggle("is-on", state.opts.round99);
+      btn99.setAttribute("aria-pressed", String(state.opts.round99));
+      btnBox.classList.toggle("is-on", state.opts.boxPricing);
+      btnBox.setAttribute("aria-pressed", String(state.opts.boxPricing));
+      btnExp.classList.toggle("is-on", state.opts.hideExpired);
+      btnExp.setAttribute("aria-pressed", String(state.opts.hideExpired));
+
+      document.getElementById("expired-chip").textContent = state.opts.hideExpired
+        ? state.expiredCount + " hidden"
+        : state.expiredCount + " shown";
+
+      const badge = document.getElementById("source-badge");
+      const label = document.getElementById("source-label");
+      const resetBtn = document.getElementById("btn-reset-sample");
+
+      if (state.isCustom) {
+        badge.textContent = "CUSTOM CSV";
+        badge.className = "source-badge custom";
+        label.innerHTML = "Loaded <strong>" + esc(state.sourceName) + "</strong> (" + state.rawRows.length + " rows · processed locally)";
+        resetBtn.style.display = "inline-flex";
+      } else {
+        badge.textContent = "SYNTHETIC DEMO";
+        badge.className = "source-badge";
+        label.innerHTML = "Loaded <strong>sample-distributor.csv</strong> (100% synthetic USD dataset) — or drop any 14-column supplier CSV here";
+        resetBtn.style.display = "none";
+      }
+    }
+
+    function renderUnitBridge() {
+      const m = buildUnitBridgeModel(state.transformed, state.opts, state.markupState, state.isCustom);
+      const formulaEl = document.getElementById("unit-formula");
+      const noteEl = document.getElementById("unit-note");
+      const btn = document.getElementById("btn-inspect-unit");
+      if (!formulaEl || !noteEl || !btn) return;
+
+      const unitPriceStr = "$" + formatCents(m.unitCostCents);
+      const effCostStr = "$" + formatCents(m.effectiveCostCents);
+      const outSpan = m.sellPriceCents !== null
+        ? '<span class="unit-price-out">$' + formatCents(m.sellPriceCents) + " draft</span>"
+        : '<span class="unit-price-invalid">blocked (invalid markup)</span>';
+
+      if (m.boxPricing) {
+        formulaEl.innerHTML =
+          unitPriceStr + " / pack × " + m.orderUnit + " = " + effCostStr + " / box → " + outSpan;
+      } else {
+        formulaEl.innerHTML =
+          unitPriceStr + " / pack × 1 (box off) = " + effCostStr + " / unit → " + outSpan;
+      }
+
+      const modeText = m.markupValid
+        ? m.markupPct + "% markup · " + (m.round99 ? ".99 floor" : "nearest cent")
+        : "enter 0–500% integer markup";
+      const srcText = m.isReference ? "synthetic 12-pack reference" : m.sku;
+      noteEl.textContent = modeText + " · " + srcText;
+
+      btn.disabled = !m.rowId;
+      btn.dataset.targetRowId = m.rowId || "";
+      btn.setAttribute("aria-label", m.rowId ? "Inspect " + m.sku + " pack-to-box row" : "No box-priced row in current CSV");
+    }
+
+    function renderKpis() {
+      const total = state.rawRows.length;
+      const ready = state.exportable.length;
+      const boxCount = state.selectedCandidates.filter((r) => r.meta.isBoxRow).length;
+      const validMargins = state.exportable.filter((r) => r.meta.marginPct !== null);
+      const avgMargin = validMargins.length
+        ? (validMargins.reduce((sum, r) => sum + r.meta.marginPct, 0) / validMargins.length).toFixed(1) + "%"
+        : "—";
+
+      const expiredSub = state.opts.hideExpired
+        ? "Hidden & excluded"
+        : "Visible (opt-in unchecked)";
+      const marginSub = state.markupState.valid
+        ? state.markupState.value + "% markup" + (state.opts.round99 ? " · .99 floor" : " · exact cent")
+        : "Markup invalid — export blocked";
+
+      const readySub = state.heldCount > 0
+        ? "draft · FALSE · " + state.heldCount + " held"
+        : "draft · unpublished · qty 0";
+
+      document.getElementById("kpi-grid").innerHTML = [
+        '<div class="kpi-card"><div class="kpi-label">Input Supplier Rows</div><div class="kpi-val tabular">' + total + '</div><div class="kpi-sub">14 raw columns parsed</div></div>',
+        '<div class="kpi-card"><div class="kpi-label">Ready Draft Rows</div><div class="kpi-val tabular" style="color:' + (state.markupState.valid ? "var(--ok-fg)" : "var(--err-fg)") + '">' + ready + '</div><div class="kpi-sub">' + esc(readySub) + "</div></div>",
+        '<div class="kpi-card"><div class="kpi-label">Box-Multiplied SKUs</div><div class="kpi-val tabular" style="color:var(--info-fg)">' + boxCount + '</div><div class="kpi-sub">' + (state.opts.boxPricing ? "Cost × Order Unit ON" : "Single-pack mode") + "</div></div>",
+        '<div class="kpi-card"><div class="kpi-label">Expired Cutoffs</div><div class="kpi-val tabular" style="color:' + (state.expiredCount ? "var(--err-fg)" : "var(--muted)") + '">' + state.expiredCount + '</div><div class="kpi-sub">' + expiredSub + "</div></div>",
+        '<div class="kpi-card"><div class="kpi-label">Avg Gross Margin</div><div class="kpi-val tabular">' + avgMargin + '</div><div class="kpi-sub">' + esc(marginSub) + "</div></div>",
+      ].join("");
+    }
+
+    function renderWarnings() {
+      const w = state.warnings;
+      const items = [];
+
+      if (w.heldRows > 0) {
+        const parts = [];
+        if (w.invalidCost > 0) parts.push(w.invalidCost + " cost");
+        if (w.invalidUnit > 0) parts.push(w.invalidUnit + " unit");
+        if (w.invalidCutoff > 0) parts.push(w.invalidCutoff + " cutoff date");
+        if (w.formulaTriggers > 0) parts.push(w.formulaTriggers + " formula trigger");
+        items.push(
+          '<span class="warn-item"><span class="warn-tag is-err">HELD</span> ' +
+          w.heldRows + " invalid row" + (w.heldRows === 1 ? "" : "s") +
+          " excluded from export" + (parts.length ? " (" + parts.join(", ") + ")" : "") + "</span>"
+        );
+      }
+      if (w.missingBarcode > 0) {
+        items.push(
+          '<span class="warn-item"><span class="warn-tag">BARCODE</span> ' +
+          w.missingBarcode + " selected row" + (w.missingBarcode === 1 ? "" : "s") + " missing a valid 13-digit EAN</span>"
+        );
+      }
+      if (w.dedupedHandles > 0) {
+        const suffixLabel = w.dedupedSuffixes.map((n) => "-" + n).join(", ");
+        items.push(
+          '<span class="warn-item"><span class="warn-tag">HANDLE</span> ' +
+          w.dedupedHandles + " suffixed URL handle" + (w.dedupedHandles === 1 ? "" : "s") +
+          (suffixLabel ? " (" + suffixLabel + ")" : "") + "</span>"
+        );
+      }
+      if (w.releaseWarnings > 0) {
+        items.push(
+          '<span class="warn-item"><span class="warn-tag">RELEASE DATE</span> ' +
+          w.releaseWarnings + " row" + (w.releaseWarnings === 1 ? "" : "s") + " with unrecognized/invalid release date</span>"
+        );
+      }
+
+      const banner = document.getElementById("warning-banner");
+      const list = document.getElementById("warning-list");
+      const filterBtn = document.getElementById("btn-warn-filter");
+
+      if (!items.length) {
+        banner.classList.add("hidden");
+        state.opts.warningsOnly = false;
+        filterBtn.classList.remove("active");
+        filterBtn.setAttribute("aria-pressed", "false");
+        return;
+      }
+
+      list.innerHTML = items.join("");
+      filterBtn.classList.toggle("active", state.opts.warningsOnly);
+      filterBtn.setAttribute("aria-pressed", String(state.opts.warningsOnly));
+      filterBtn.textContent = state.opts.warningsOnly ? "Showing Flagged Rows (Reset)" : "Show Flagged Rows Only";
+      banner.classList.remove("hidden");
+    }
+
+    function renderInspector(r) {
+      const raw = r.raw;
+      const s = r.shopify;
+      const m = r.meta;
+      const v = r.validation;
+
+      const unitRawText = esc(String(raw["Order Unit"] ?? "").trim() || "(blank)");
+      const costRawText = esc(String(raw["Wholesale Price"] ?? "").trim() || "(blank)");
+      const deadlineNote = v.deadlineInfo.error
+        ? '<span class="kv-note-err">' + esc(v.deadlineInfo.error) + "</span>"
+        : (m.expired ? '<span class="kv-note-err">Expired (local end-of-day cutoff passed)</span>' : "");
+      const releaseNote = m.releaseWarning
+        ? '<span class="kv-note-warn">' + esc(m.releaseWarning) + "</span>"
+        : "";
+
+      const rawRows = [
+        ["Product Name", esc(raw["Product Name"] || "(blank)")],
+        ["Manufacturers", '<code>"' + esc(raw["Manufacturers"] || "") + '"</code>'],
+        ["Product status", esc(raw["Product status"] || "(blank)")],
+        ["Order Unit", '<span class="mono">' + unitRawText + "</span>" + (v.unitCheck.valid ? "" : '<span class="kv-note-err">' + esc(v.unitCheck.error) + "</span>")],
+        ["Wholesale Price", '<span class="mono">' + costRawText + "</span>" + (v.costCheck.valid ? ' <span style="color:var(--dim)">(' + formatCents(v.costCheck.cents) + " exact cents)</span>" : '<span class="kv-note-err">' + esc(v.costCheck.error) + "</span>")],
+        ["Release Date", '<code>"' + esc(raw["Release Date"] || "") + '"</code>' + releaseNote],
+        ["Pre-order Deadline", '<span class="mono">' + esc(m.deadlineRaw || "—") + "</span>" + deadlineNote],
+        ["Product Code (SKU)", '<span class="mono">' + esc(raw["Product Code"] || "(blank)") + '</span> <span style="color:var(--dim)">preserved verbatim</span>'],
+        ["JAN Code", '<span class="mono">' + esc(raw["JAN Code"] || "(missing)") + '</span> <span style="color:var(--dim)">preserved verbatim</span>'],
+        ["In-stock Date", '<span class="kv-v stripped">' + esc(raw["In-stock Date"] || "(blank)") + '</span> <span style="color:var(--dim)">stripped</span>'],
+        ["Number of Pieces", '<span class="kv-v stripped">' + esc(raw["Number of Pieces"] || "(blank)") + '</span> <span style="color:var(--dim)">stripped</span>'],
+        ["Vendor URL", '<span class="kv-v stripped">' + esc(raw["URL"] || "(blank)") + '</span> <span style="color:var(--dim)">stripped</span>'],
+      ]
+        .map(([k, val]) => '<tr><td class="kv-k">' + k + '</td><td class="kv-v">' + val + "</td></tr>")
+        .join("");
+
+      const handleNote = m.baseReservedByExcluded
+        ? '<span class="kv-note-warn">Base handle reserved by excluded row (' + esc(m.naturalOwnerSku) + ")</span>"
+        : (m.wasDeduped ? '<span class="kv-note-warn">Deterministic suffix (-' + m.handleSuffix + ") — base held by " + esc(m.naturalOwnerSku) + "</span>" : "");
+
+      const priceDisplay = s["Price"]
+        ? '<span class="mono">$' + esc(s["Cost per item"]) + " → $" + esc(s["Price"]) + "</span> (" + (m.marginPct !== null ? m.marginPct.toFixed(1) + "% gross · " : "") + "Compare-at: blank)"
+        : '<span class="kv-note-err" style="display:inline">' + (state.markupState.valid ? "Blocked — invalid cost/unit" : "Blocked — fix Markup %") + "</span>";
+
+      const outRows = [
+        ["Title", "<strong>" + esc(s["Title"] || "(blank)") + "</strong>"],
+        [
+          "URL handle",
+          '<span class="mono">' + esc(s["URL handle"]) + "</span> " +
+          '<button type="button" class="btn-secondary btn-compact copy-handle-btn" data-copy-handle="' + esc(s["URL handle"]) + '" aria-label="Copy URL handle ' + esc(s["URL handle"]) + '">Copy</button>' +
+          handleNote,
+        ],
+        ["Vendor / Type", esc(s["Vendor"]) + " · " + esc(s["Type"])],
+        ["Product category", esc(s["Product category"])],
+        ["Tags", '<span class="mono">' + esc(s["Tags"]) + "</span>"],
+        ["Status / Published", '<span class="mono">Status: ' + esc(s["Status"]) + '</span> · <span class="mono">Published: ' + esc(s["Published on online store"]) + "</span>"],
+        ["SKU / Barcode", '<span class="mono">' + esc(s["SKU"] || "(blank)") + '</span> · <span class="mono">' + esc(s["Variant Barcodes"] || "(blank)") + "</span>"],
+        ["Cost → Price", priceDisplay],
+        ["Inventory / Shipping", '<span class="mono">' + esc(s["Inventory tracker"]) + " · qty " + esc(s["Inventory quantity"]) + " · " + esc(s["Continue selling when out of stock"]) + " · shipping TRUE · manual</span>"],
+        ["SEO title", esc(s["SEO title"]) + '<span class="char-pill">' + s["SEO title"].length + "/70</span>"],
+        ["SEO description", esc(s["SEO description"]) + '<span class="char-pill">' + s["SEO description"].length + "/160</span>"],
+      ]
+        .map(([k, val]) => '<tr><td class="kv-k">' + k + '</td><td class="kv-v">' + val + "</td></tr>")
+        .join("");
+
+      const holdBanner = !v.canExport
+        ? '<div class="inspector-alert"><strong>HELD OUT OF EXPORT:</strong> ' + esc(v.blockingErrors.join(" · ")) +
+          (v.formulaTriggerFields.length ? " — raw SKU/barcode identifiers preserved without silent mutation." : "") +
+          "</div>"
+        : "";
+
+      return (
+        '<div id="inspector-' + esc(r.id) + '" class="inspector-inner" role="region" aria-label="Row inspector for ' + esc(m.sku || r.id) + '">' +
+          '<div class="inspector-bar">' +
+            '<span class="inspector-title">Row Inspector · ' + esc(m.sku || r.id) + (v.canExport ? (m.includedInExport ? " · Included in export" : " · Excluded from export") : " · Held (validation error)") + "</span>" +
+            '<div class="inspector-bar-actions">' +
+              '<button type="button" class="btn-secondary btn-compact insp-close-btn" data-close-inspector="' + esc(r.id) + '" aria-label="Close inspector for ' + esc(m.sku || r.id) + '">Close ✕</button>' +
+            "</div>" +
+          "</div>" +
+          holdBanner +
+          '<div class="inspector-grid">' +
+            '<div class="insp-box">' +
+              '<div class="insp-head"><span>Raw Supplier Row (14 cols)</span><span>3 internal fields stripped</span></div>' +
+              '<table class="kv-table"><tbody>' + rawRows + "</tbody></table>" +
+            "</div>" +
+            '<div class="insp-box">' +
+              '<div class="insp-head"><span>Shopify 2026 Draft Row (61 cols)</span><span>' + (SHOPIFY_HEADERS.length - POPULATED_COLUMNS.size) + " unused cols preserved blank</span></div>" +
+              '<table class="kv-table"><tbody>' + outRows + "</tbody></table>" +
+              '<div class="insp-head" style="margin-top:10px;margin-bottom:4px"><span>Generated Description HTML</span></div>' +
+              '<div class="desc-preview">' + s["Description"] + "</div>" +
+            "</div>" +
+          "</div>" +
+        "</div>"
+      );
+    }
+
+    function renderTableOnly(restoreFocus) {
       const rows = getVisibleRows();
+      const summary = getSelectionSummary(rows);
+
+      // Keep Export button label synced when search/filter hides selected rows
+      updateExportButtons(summary);
 
       const selectAll = document.getElementById("select-all-visible");
       if (selectAll) {
-        if (!rows.length) {
+        const selectableVisible = rows.filter((r) => r.validation.canExport);
+        if (!selectableVisible.length) {
           selectAll.checked = false;
           selectAll.indeterminate = false;
           selectAll.disabled = true;
         } else {
-          const selectedVisible = rows.filter((r) => !state.excludedIds.has(r.id)).length;
+          const checkedVisible = selectableVisible.filter((r) => state.selectedIds.has(r.id)).length;
           selectAll.disabled = false;
-          selectAll.checked = selectedVisible === rows.length;
-          selectAll.indeterminate = selectedVisible > 0 && selectedVisible < rows.length;
+          selectAll.checked = checkedVisible === selectableVisible.length;
+          selectAll.indeterminate = checkedVisible > 0 && checkedVisible < selectableVisible.length;
         }
       }
 
-      document.getElementById("table-title").textContent =
-        "Validated Shopify Draft Output · Showing " + rows.length + " of " + totalVisibleBase + " rows (" + state.exportable.length + " selected)";
+      const statusEl = document.getElementById("table-status");
+      if (statusEl) {
+        let statusText = summary.visibleCount + " shown · " + summary.totalSelected + " selected";
+        if (summary.hiddenSelected > 0) {
+          statusText += " · " + summary.hiddenSelected + " hidden";
+        }
+        if (summary.visibleHeld > 0) {
+          statusText += " · " + summary.visibleHeld + " held";
+        }
+        statusEl.textContent = statusText;
+        statusEl.classList.toggle("has-hidden", summary.hiddenSelected > 0);
+      }
+
+      const selVisBtn = document.getElementById("btn-select-visible-only");
+      if (selVisBtn) {
+        selVisBtn.hidden = summary.hiddenSelected === 0;
+      }
 
       const tbody = document.getElementById("catalog-tbody");
       if (!rows.length) {
         tbody.innerHTML =
           '<tr><td colspan="7" style="padding:26px;text-align:center;font-family:var(--mono);color:var(--muted)">No rows match current filters.</td></tr>';
+        updateTableScrollHint();
         return;
       }
 
@@ -1821,29 +2857,77 @@
       for (const r of rows) {
         const s = r.shopify;
         const m = r.meta;
+        const v = r.validation;
         const isOpen = state.expandedIds.has(r.id);
+        const isHighlighted = state.highlightedRowId === r.id;
 
-        const badges = ['<span class="badge b-draft">Draft</span>'];
+        const badges = [];
+        if (v.canExport) {
+          badges.push('<span class="badge b-draft">draft</span>');
+        } else {
+          badges.push('<span class="badge b-err">Held</span>');
+        }
         if (m.isBoxRow) badges.push('<span class="badge b-box">Box ×' + m.orderUnit + "</span>");
+        if (!v.costCheck.valid) badges.push('<span class="badge b-err" title="' + esc(v.costCheck.error) + '">Invalid Cost</span>');
+        if (!v.unitCheck.valid) badges.push('<span class="badge b-err" title="' + esc(v.unitCheck.error) + '">Invalid Unit</span>');
+        if (v.deadlineInfo.status === "invalid" || v.deadlineInfo.status === "ambiguous") {
+          badges.push('<span class="badge b-err" title="' + esc(v.deadlineInfo.error) + '">Invalid Cutoff</span>');
+        }
+        if (v.formulaTriggerFields.length > 0) {
+          badges.push('<span class="badge b-err" title="Formula trigger in ' + esc(v.formulaTriggerFields.join(", ")) + '">Formula Trigger</span>');
+        }
         if (!m.validBarcode) badges.push('<span class="badge b-warn">No Barcode</span>');
-        if (m.wasDeduped) badges.push('<span class="badge b-warn">Slug -2</span>');
+        if (m.wasDeduped) badges.push('<span class="badge b-warn">Slug -' + m.handleSuffix + "</span>");
+        if (m.baseReservedByExcluded) {
+          badges.push('<span class="badge b-warn" title="Natural handle reserved by excluded row ' + esc(m.naturalOwnerSku) + '">Base handle reserved by excluded row</span>');
+        }
+        if (m.releaseWarning) badges.push('<span class="badge b-warn" title="' + esc(m.releaseWarning) + '">Check Release Date</span>');
         if (m.expired) badges.push('<span class="badge b-err">Expired Cutoff</span>');
+        if (m.manuallyExcluded) badges.push('<span class="badge b-draft">Unselected</span>');
 
-        const costFormula = m.isBoxRow
-          ? "$" + m.unitWholesale.toFixed(2) + " × " + m.orderUnit + " = $" + m.costPerItem.toFixed(2)
-          : "Cost $" + m.costPerItem.toFixed(2);
+        let costFormula = "";
+        if (!v.costCheck.valid) {
+          costFormula = v.costCheck.error;
+        } else if (!v.unitCheck.valid) {
+          costFormula = v.unitCheck.error;
+        } else if (m.isBoxRow) {
+          costFormula = "$" + formatCents(m.unitCostCents) + " × " + m.orderUnit + " = $" + formatCents(m.costCents);
+        } else {
+          costFormula = "Cost $" + formatCents(m.costCents);
+        }
+
+        const priceText = s["Price"] ? "$" + s["Price"] : "—";
+        const marginText = m.marginPct !== null ? m.marginPct.toFixed(1) + "% gross" : (v.canExport ? "Markup invalid" : "Held out");
+
+        const rowClasses = [
+          "item-row",
+          isOpen ? "is-open" : "",
+          isHighlighted ? "is-highlighted" : "",
+          m.expired ? "is-expired" : "",
+          !v.canExport ? "is-held" : "",
+          m.manuallyExcluded ? "is-excluded" : "",
+        ].filter(Boolean).join(" ");
+
+        const chkLabel = v.canExport
+          ? "Include " + (s["SKU"] || s["Title"]) + " in Shopify CSV export"
+          : "Cannot include " + (s["SKU"] || r.id) + " — held for validation errors";
 
         html +=
-          '<tr class="item-row' + (isOpen ? " is-open" : "") + (m.expired ? " is-expired" : "") + (m.manuallyExcluded ? " is-excluded" : "") + '" data-row-id="' + esc(r.id) + '">' +
+          '<tr class="' + rowClasses + '" data-row-id="' + esc(r.id) + '">' +
             '<td class="chk-col">' +
-              '<input type="checkbox" class="row-check" data-row-id="' + esc(r.id) + '" aria-label="Include ' + esc(s["SKU"] || s["Title"]) + '" onclick="event.stopPropagation()"' + (m.manuallyExcluded ? "" : " checked") + " />" +
+              '<input type="checkbox" class="row-check" data-row-id="' + esc(r.id) + '" aria-label="' + esc(chkLabel) + '"' +
+              (m.selected ? " checked" : "") + (v.canExport ? "" : " disabled") + " />" +
             "</td>" +
             '<td class="sku-col">' +
-              '<div class="sku-main"><span class="chev">▸</span><span>' + esc(s["SKU"]) + "</span></div>" +
+              '<button type="button" class="inspect-btn" data-inspect-id="' + esc(r.id) + '" data-inspect-col="sku" aria-expanded="' + (isOpen ? "true" : "false") + '" aria-controls="inspector-' + esc(r.id) + '" aria-label="Inspect row ' + esc(s["SKU"] || r.id) + '">' +
+                '<span class="chev" aria-hidden="true">▸</span><span>' + esc(s["SKU"] || "(no SKU)") + "</span>" +
+              "</button>" +
               '<div class="barcode-sub' + (m.validBarcode ? "" : " missing") + '">' + esc(s["Variant Barcodes"] || "Missing EAN") + "</div>" +
             "</td>" +
             "<td>" +
-              '<div class="title-main">' + esc(s["Title"]) + "</div>" +
+              '<button type="button" class="title-inspect-btn" data-inspect-id="' + esc(r.id) + '" data-inspect-col="title" aria-expanded="' + (isOpen ? "true" : "false") + '" aria-controls="inspector-' + esc(r.id) + '" aria-label="Inspect ' + esc(s["Title"] || r.id) + '">' +
+                esc(s["Title"] || "(blank title)") +
+              "</button>" +
               '<div class="handle-sub">/' + esc(s["URL handle"]) + "</div>" +
             "</td>" +
             "<td>" +
@@ -1851,35 +2935,51 @@
               '<span class="type-sub">' + esc(s["Type"]) + "</span>" +
             "</td>" +
             '<td class="num">' +
-              '<div class="price-main tabular">$' + esc(s["Price"] || "0.00") + "</div>" +
-              '<div class="cost-sub tabular">' + costFormula + "</div>" +
-              '<div class="margin-sub tabular">' + m.marginPct.toFixed(1) + "% gross</div>" +
+              '<div class="price-main tabular' + (s["Price"] ? "" : " is-na") + '">' + esc(priceText) + "</div>" +
+              '<div class="cost-sub tabular">' + esc(costFormula) + "</div>" +
+              '<div class="margin-sub tabular">' + esc(marginText) + "</div>" +
             "</td>" +
             "<td>" +
               '<div class="date-main">' + esc(m.releaseDisplay) + "</div>" +
-              '<div class="date-sub' + (m.expired ? " expired" : "") + '">Cutoff: ' + esc(m.deadlineRaw || "None") + "</div>" +
+              '<div class="date-sub' + (m.expired || v.deadlineInfo.error ? " expired" : "") + '">Cutoff: ' + esc(m.deadlineRaw || "None") + "</div>" +
             "</td>" +
             '<td><div class="badges-col">' + badges.join("") + "</div></td>" +
           "</tr>";
 
         if (isOpen) {
-          html += '<tr class="inspector-row"><td colspan="7">' + renderInspector(r) + "</td></tr>";
+          html += '<tr class="inspector-row" data-inspector-for="' + esc(r.id) + '"><td colspan="7">' + renderInspector(r) + "</td></tr>";
         }
       }
 
       tbody.innerHTML = html;
+      updateTableScrollHint();
+
+      if (restoreFocus) {
+        const target = tbody.querySelector(restoreFocus);
+        if (target && typeof target.focus === "function") {
+          target.focus();
+        }
+      }
     }
 
-    function recomputeAndRender() {
+    function recomputeAndRender(restoreFocus) {
       transformAllRows();
       renderControls();
+      renderUnitBridge();
       renderKpis();
       renderWarnings();
-      renderTableOnly();
+      renderTableOnly(restoreFocus);
     }
 
     function toggleOpt(key) {
-      state.opts[key] = !state.opts[key];
+      const nextVal = !state.opts[key];
+      state.opts[key] = nextVal;
+      if (key === "hideExpired" && nextVal) {
+        // Re-hiding expired rows removes expired rows from export selection so they never export silently
+        for (const r of state.transformed) {
+          if (r.meta.expired) state.selectedIds.delete(r.id);
+        }
+      }
       recomputeAndRender();
     }
 
@@ -1889,35 +2989,43 @@
       renderTableOnly();
     }
 
-    function toggleRow(id) {
+    function toggleRowInspect(id, focusCol) {
       const wasOpen = state.expandedIds.has(id);
       state.expandedIds.clear();
       if (!wasOpen) state.expandedIds.add(id);
-      renderTableOnly();
+      const selector = focusCol
+        ? 'button[data-inspect-id="' + id + '"][data-inspect-col="' + focusCol + '"]'
+        : 'button[data-inspect-id="' + id + '"][data-inspect-col="sku"]';
+      renderTableOnly(selector);
     }
 
-    function toggleRowExcluded(id, included) {
-      if (included) state.excludedIds.delete(id);
-      else state.excludedIds.add(id);
-      recomputeAndRender();
+    function toggleRowSelected(id, included) {
+      const row = state.transformed.find((r) => r.id === id);
+      if (!row || !row.validation.canExport) return;
+      if (included) state.selectedIds.add(id);
+      else state.selectedIds.delete(id);
+      recomputeAndRender('input.row-check[data-row-id="' + id + '"]');
     }
 
     function toggleSelectAllVisible(checked) {
       const visible = getVisibleRows();
       for (const r of visible) {
-        if (checked) state.excludedIds.delete(r.id);
-        else state.excludedIds.add(r.id);
+        if (!r.validation.canExport) continue;
+        if (checked) state.selectedIds.add(r.id);
+        else state.selectedIds.delete(r.id);
       }
       recomputeAndRender();
     }
 
-    function buildShopifyCsvString() {
-      const lines = [SHOPIFY_HEADERS.map(csvEscape).join(",")];
-      for (const r of state.exportable) {
-        const line = SHOPIFY_HEADERS.map((h) => csvEscape(r.shopify[h])).join(",");
-        lines.push(line);
-      }
-      return lines.join("\r\n") + "\r\n";
+    function selectVisibleOnly() {
+      const visible = getVisibleRows();
+      const visibleAlreadySelected = visible.filter((r) => r.validation.canExport && state.selectedIds.has(r.id));
+      const nextSelected = visibleAlreadySelected.length > 0
+        ? visibleAlreadySelected
+        : visible.filter((r) => r.validation.canExport && !r.meta.expired);
+      state.selectedIds = new Set(nextSelected.map((r) => r.id));
+      recomputeAndRender();
+      showToast("Selection narrowed to " + nextSelected.length + " visible valid row" + (nextSelected.length === 1 ? "" : "s"));
     }
 
     function triggerDownload(filename, content) {
@@ -1933,17 +3041,99 @@
     }
 
     function exportShopifyCsv() {
-      if (!state.exportable.length) return;
-      const csv = buildShopifyCsvString();
+      if (!state.markupState.valid) {
+        showToast(state.markupState.error || "Fix Markup % before exporting.", true);
+        return;
+      }
+      if (!state.exportable.length) {
+        showToast("No valid selected rows to export.", true);
+        return;
+      }
+      const csv = buildShopifyCsvString(state.exportable, state.markupState);
       const base = state.sourceName.replace(/\.csv$/i, "");
       const outName = base + "-shopify-drafts.csv";
       triggerDownload(outName, csv);
-      showToast("Exported " + state.exportable.length + " draft rows (" + SHOPIFY_HEADERS.length + " Shopify columns)");
+      showToast("Exported " + state.exportable.length + " draft row" + (state.exportable.length === 1 ? "" : "s") + " (" + SHOPIFY_HEADERS.length + " Shopify columns)");
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+        showToast("Clipboard unavailable in this browser context — use Export Shopify CSV instead.", true);
+        return;
+      }
+      navigator.clipboard.writeText(text).then(
+        () => showToast(successMsg),
+        () => showToast("Clipboard write blocked by browser permissions — use Export Shopify CSV instead.", true)
+      );
+    }
+
+    function copyShopifyCsv() {
+      if (!state.markupState.valid) {
+        showToast(state.markupState.error || "Fix Markup % before copying.", true);
+        return;
+      }
+      if (!state.exportable.length) {
+        showToast("No valid selected rows to copy.", true);
+        return;
+      }
+      const csv = buildShopifyCsvString(state.exportable, state.markupState);
+      copyTextToClipboard(
+        csv,
+        "Copied " + state.exportable.length + " draft row" + (state.exportable.length === 1 ? "" : "s") + " (" + SHOPIFY_HEADERS.length + " Shopify columns)"
+      );
     }
 
     function downloadSampleCsv() {
       triggerDownload("sample-distributor.csv", buildSampleCsv() + "\r\n");
       showToast("Downloaded synthetic sample-distributor.csv");
+    }
+
+    function inspectAndFocusRow(rowId, shouldScroll) {
+      if (!rowId) return;
+      const target = state.transformed.find((r) => r.id === rowId);
+      if (!target) return;
+
+      // Ensure target row is visible if search or warnings filter hides it
+      const visibleNow = getVisibleRows();
+      if (!visibleNow.some((r) => r.id === rowId)) {
+        const searchEl = document.getElementById("search-input");
+        if (searchEl && searchEl.value) searchEl.value = "";
+        if (state.opts.warningsOnly) state.opts.warningsOnly = false;
+        if (target.meta.expiredHidden) state.opts.hideExpired = false;
+        recomputeAndRender();
+      }
+
+      state.highlightedRowId = rowId;
+      state.expandedIds.clear();
+      state.expandedIds.add(rowId);
+      renderTableOnly();
+
+      if (shouldScroll) {
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const rowEl = document.querySelector('tr.item-row[data-row-id="' + rowId + '"]');
+        if (rowEl && typeof rowEl.scrollIntoView === "function") {
+          rowEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+        }
+      }
+    }
+
+    function applyHashTarget() {
+      if (typeof window === "undefined") return;
+      if (window.location.hash.toLowerCase() !== "#unit") return;
+
+      const bridgeEl = document.getElementById("unit-bridge");
+      if (bridgeEl) bridgeEl.classList.add("is-highlighted");
+
+      // Never replace a user-uploaded CSV; open first box-priced row from the active dataset
+      const boxRow = state.transformed.find(
+        (r) => r.validation.canExport && r.meta.orderUnit && r.meta.orderUnit > 1 && !r.meta.expiredHidden
+      );
+      if (boxRow) {
+        inspectAndFocusRow(boxRow.id, true);
+      } else if (bridgeEl && typeof bridgeEl.scrollIntoView === "function") {
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        bridgeEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      }
     }
 
     function loadCsvText(text, filename, isCustom) {
@@ -1962,15 +3152,27 @@
         showToast("Could not parse CSV rows — no data rows found.", true);
         return false;
       }
+
       state.rawRows = parsed;
       state.sourceName = filename;
       state.isCustom = isCustom;
       state.opts.warningsOnly = false;
       state.expandedIds = new Set();
-      state.excludedIds = new Set();
+      state.highlightedRowId = null;
+
+      // Single validation pass to initialize selection: valid & non-expired rows only (never auto-select expired or invalid)
+      const initial = transformDataset(parsed, state.opts, state.markupState, new Set(), new Date());
+      state.selectedIds = new Set(
+        initial.transformed
+          .filter((r) => r.validation.canExport && !r.meta.expired)
+          .map((r) => r.id)
+      );
+
       recomputeAndRender();
-      // Auto-expand the first box-priced row on initial sample load so reviewers see the transformation immediately
-      const firstBox = state.exportable.find((r) => r.meta.isBoxRow) || state.exportable[0];
+
+      // Auto-expand the first valid box-priced row so reviewers see the pack-to-box transformation immediately
+      const firstBox = state.selectedCandidates.find((r) => r.meta.isBoxRow)
+        || state.transformed.find((r) => !r.meta.expiredHidden);
       if (firstBox) {
         state.expandedIds.add(firstBox.id);
         renderTableOnly();
@@ -2002,11 +3204,12 @@
 
     function showToast(msg, isError) {
       const el = document.getElementById("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.toggle("is-error", Boolean(isError));
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), isError ? 4200 : 2600);
+      showToast._t = setTimeout(() => el.classList.remove("show"), isError ? 4200 : 2800);
     }
 
     function renderSchemaAudit() {
@@ -2019,6 +3222,80 @@
           return '<span class="' + cls + '">' + (i + 1) + ". " + esc(h) + "</span>";
         })
         .join("");
+    }
+
+    function updateTableScrollHint() {
+      const wrap = document.getElementById("table-wrap");
+      const hint = document.getElementById("table-scroll-hint");
+      if (!wrap || !hint) return;
+      const overflows = wrap.scrollWidth > wrap.clientWidth + 4;
+      hint.classList.toggle("is-visible", overflows);
+    }
+
+    function setupDemosMenu() {
+      const btn = document.getElementById("demos-menu-btn");
+      const menu = document.getElementById("demos-menu");
+      if (!btn || !menu) return;
+
+      const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
+
+      const setOpen = (open, focusMode) => {
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        menu.hidden = !open;
+        if (open) {
+          const list = items();
+          if (focusMode === "first" && list[0]) list[0].focus();
+          else if (focusMode === "last" && list.length) list[list.length - 1].focus();
+        }
+      };
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = btn.getAttribute("aria-expanded") === "true";
+        setOpen(!isOpen, null);
+      });
+
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          setOpen(true, "first");
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          setOpen(true, "last");
+        } else if (e.key === "Escape") {
+          setOpen(false, null);
+        }
+      });
+
+      menu.addEventListener("keydown", (e) => {
+        const list = items();
+        const idx = list.indexOf(document.activeElement);
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setOpen(false, null);
+          btn.focus();
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (list.length) list[(idx + 1) % list.length].focus();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (list.length) list[(idx - 1 + list.length) % list.length].focus();
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          if (list[0]) list[0].focus();
+        } else if (e.key === "End") {
+          e.preventDefault();
+          if (list.length) list[list.length - 1].focus();
+        } else if (e.key === "Tab") {
+          setOpen(false, null);
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (btn.getAttribute("aria-expanded") === "true" && !menu.contains(e.target) && !btn.contains(e.target)) {
+          setOpen(false, null);
+        }
+      });
     }
 
     function setupDragAndDrop() {
@@ -2043,22 +3320,67 @@
       });
     }
 
-    (function init() {
+    function init() {
       document.getElementById("github-nav-link").href = GITHUB_URL;
       document.getElementById("github-footer-link").href = GITHUB_URL;
 
+      setupDemosMenu();
+
+      document.getElementById("markup-input").addEventListener("input", () => recomputeAndRender());
+      document.getElementById("btn-round99").addEventListener("click", () => toggleOpt("round99"));
+      document.getElementById("btn-box-pricing").addEventListener("click", () => toggleOpt("boxPricing"));
+      document.getElementById("btn-hide-expired").addEventListener("click", () => toggleOpt("hideExpired"));
+      document.getElementById("btn-export").addEventListener("click", () => exportShopifyCsv());
+      document.getElementById("btn-copy-csv").addEventListener("click", () => copyShopifyCsv());
+      document.getElementById("btn-upload-csv").addEventListener("click", () => document.getElementById("csv-file-input").click());
+      document.getElementById("csv-file-input").addEventListener("change", handleFileInput);
+      document.getElementById("btn-raw-sample").addEventListener("click", () => downloadSampleCsv());
+      document.getElementById("btn-reset-sample").addEventListener("click", () => loadSampleData());
+      document.getElementById("search-input").addEventListener("input", () => renderTableOnly());
+      document.getElementById("btn-warn-filter").addEventListener("click", () => toggleWarningsOnly());
+      document.getElementById("btn-select-visible-only").addEventListener("click", () => selectVisibleOnly());
+      document.getElementById("btn-inspect-unit").addEventListener("click", (e) => {
+        const rowId = e.currentTarget.dataset.targetRowId;
+        if (rowId) inspectAndFocusRow(rowId, true);
+      });
+
       const tbody = document.getElementById("catalog-tbody");
       tbody.addEventListener("click", (e) => {
-        if (e.target.closest("input.row-check, td.chk-col")) return;
-        const row = e.target.closest("tr.item-row");
-        if (row && row.dataset.rowId) {
-          toggleRow(row.dataset.rowId);
+        const inspectBtn = e.target.closest("button[data-inspect-id]");
+        if (inspectBtn) {
+          toggleRowInspect(inspectBtn.dataset.inspectId, inspectBtn.dataset.inspectCol);
+          return;
+        }
+        const closeBtn = e.target.closest("button[data-close-inspector]");
+        if (closeBtn) {
+          const rowId = closeBtn.dataset.closeInspector;
+          state.expandedIds.delete(rowId);
+          renderTableOnly('button[data-inspect-id="' + rowId + '"][data-inspect-col="sku"]');
+          return;
+        }
+        const copyHandleBtn = e.target.closest("button[data-copy-handle]");
+        if (copyHandleBtn) {
+          const handle = copyHandleBtn.dataset.copyHandle;
+          copyTextToClipboard(handle, "Copied handle: " + handle);
         }
       });
+
+      tbody.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const inspRow = e.target.closest("tr.inspector-row");
+          if (inspRow && inspRow.dataset.inspectorFor) {
+            e.preventDefault();
+            const rowId = inspRow.dataset.inspectorFor;
+            state.expandedIds.delete(rowId);
+            renderTableOnly('button[data-inspect-id="' + rowId + '"][data-inspect-col="sku"]');
+          }
+        }
+      });
+
       tbody.addEventListener("change", (e) => {
         const cb = e.target.closest("input.row-check");
         if (cb && cb.dataset.rowId) {
-          toggleRowExcluded(cb.dataset.rowId, cb.checked);
+          toggleRowSelected(cb.dataset.rowId, cb.checked);
         }
       });
 
@@ -2069,10 +3391,18 @@
         });
       }
 
+      window.addEventListener("resize", updateTableScrollHint);
+      window.addEventListener("hashchange", applyHashTarget);
+
       renderSchemaAudit();
       setupDragAndDrop();
       loadSampleData();
-    })();
+      applyHashTarget();
+    }
+
+    if (typeof document !== "undefined") {
+      init();
+    }
   </script>
 </body>
 </html>
