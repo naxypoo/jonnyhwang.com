@@ -3357,6 +3357,12 @@
       }
     }
 
+    /* Explicit owner decision (2026-12-16): under prefers-reduced-motion: reduce,
+       disable only automatic ambient shimmer (.slab-front .holo-foil) and smooth
+       scrolling (html { scroll-behavior }). Keep all user-driven 3D card
+       interactions active—do NOT override .slab-tilt, .slab-flipper (0.65s flip),
+       .rev-stage (--shine-x/--my foil tracking), or .rev-latent (Card 01
+       "ON PURPOSE" tilt reveal). */
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto !important;
@@ -3364,24 +3370,6 @@
 
       .slab-front .holo-foil {
         animation: none !important;
-      }
-
-      .slab-tilt {
-        transform: none !important;
-      }
-
-      .slab-flipper {
-        transition-duration: 0.01ms !important;
-      }
-
-      .rev-stage {
-        --shine-x: 45%;
-        --my: 50%;
-      }
-
-      .rev-latent {
-        opacity: 0.92;
-        transition: none;
       }
     }
 
@@ -4894,6 +4882,8 @@
 
     const slabScene = document.getElementById('slab-scene');
     const slabTilt = document.getElementById('slab-tilt');
+    // Reserved for smooth scrolling (console `contact`) only; never gate
+    // user-driven 3D card tilt, flip, foil, or glint behind reduced motion.
     const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     if (slabScene && slabTilt) {
@@ -4919,6 +4909,9 @@
         if (stage) stage.style.removeProperty('--glint');
       }
 
+      // Explicit owner decision (2026-12-16): always run user-driven touch/mouse
+      // 3D tilt, foil tracking, and Card 01 ON PURPOSE glint regardless of
+      // prefers-reduced-motion: reduce.
       function showTouchFoil(point) {
         const rect = slabScene.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
@@ -4926,7 +4919,7 @@
         const py = Math.min(1, Math.max(0, (point.clientY - rect.top) / rect.height));
         const rotateY = (px - 0.5) * 18;
         const rotateX = (0.5 - py) * 18;
-        slabTilt.style.transform = reducedMotionMQ.matches ? '' : `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        slabTilt.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
         slabScene.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
         slabScene.style.setProperty('--my', (py * 100).toFixed(1) + '%');
         applyGlintFromPx(px);
@@ -5061,13 +5054,11 @@
         const px = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
         const py = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
 
-        if (!reducedMotionMQ.matches) {
-          const rotateY = (px - 0.5) * 18;
-          const rotateX = (0.5 - py) * 18;
-          slabTilt.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
-        } else {
-          slabTilt.style.transform = '';
-        }
+        // Explicit owner decision (2026-12-16): do not gate user-driven tilt
+        // behind prefers-reduced-motion: reduce.
+        const rotateY = (px - 0.5) * 18;
+        const rotateX = (0.5 - py) * 18;
+        slabTilt.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
         slabScene.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
         slabScene.style.setProperty('--my', (py * 100).toFixed(1) + '%');
         applyGlintFromPx(px);
@@ -5086,7 +5077,7 @@
           cancelAnimationFrame(tiltRaf);
           tiltRaf = 0;
         }
-        slabTilt.style.transform = reducedMotionMQ.matches ? '' : 'rotateX(0deg) rotateY(0deg)';
+        slabTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
         slabScene.style.setProperty('--mx', '50%');
         slabScene.style.setProperty('--my', '50%');
         clearGlint();
