@@ -2189,6 +2189,14 @@
     };
 
     const DEDICATED_LOAD_WORKER = 'https://speed.jonnyhwang.com';
+    // First-level subdomains (covered free by Cloudflare Universal SSL *.jonnyhwang.com)
+    // so full-load streams open separate TCP/QUIC connections on higher-RTT PoPs.
+    const DEDICATED_LOAD_SHARDS = [
+      'https://speed1.jonnyhwang.com',
+      'https://speed2.jonnyhwang.com',
+      'https://speed3.jonnyhwang.com',
+      'https://speed4.jonnyhwang.com',
+    ];
     const CF_PUBLIC_LOAD = 'https://speed.cloudflare.com';
     const CF_ISOLATED_PROBE = 'https://1.1.1.1/cdn-cgi/trace';
     const MAGIC_FCIT = 0x46434954;
@@ -2213,6 +2221,7 @@
     let hubStatusMap = {}; // hubId -> { online, pingMs, udpUrl, simulated }
     let localUdpNode = null;
     let resolvedLoadBaseUrl = null;
+    let resolvedLoadShards = [];
     let detectedColo = '';
     let detectedIpVersion = 'IPv4';
 
@@ -2319,14 +2328,25 @@
     // ------------------------------------------------------------
     // 2. Inline Background Web Worker for Bulk Bandwidth Stress
     //    Strict confirmed upload accounting (HTTP 2xx only) +
-    //    adaptive upload chunk ladder (256 KB -> 512 KB -> 1 MB -> 2 MB).
+    //    adaptive upload chunk ladder up to 16 MB (owner decision 2026-12-16:
+    //    do NOT shrink back to a 2 MB cap or start at 256 KB).
     // ------------------------------------------------------------
     const BULK_WORKER_SOURCE = `
       let aborted = false;
       const activeControllers = new Set();
       const activeXhrs = new Set();
-      const UPLOAD_LADDER = [262144, 524288, 1048576, 2097152];
+      // Explicit owner decision (2026-12-16): scale upload chunks up to 16 MB (starting at
+      // 1 MB) with multi-host sharding so high-RTT PoPs (ATL/DFW) still saturate 300+ Mbps.
+      const UPLOAD_LADDER = [262144, 524288, 1048576, 2097152, 4194304, 8388608, 16777216];
+      const UPLOAD_START_IDX = 2; // 1 MB
       const uploadBlobCache = new Map();
+
+      function pickShardUrl(baseUrl, shardUrls, idx) {
+        if (Array.isArray(shardUrls) && shardUrls.length > 0) {
+          return shardUrls[idx % shardUrls.length];
+        }
+        return baseUrl;
+      }
 
       function stopAll() {
         aborted = true;
@@ -2351,7 +2371,7 @@
         return blob;
       }
 
-      async function runDownload(baseUrl, durationMs, streams, runId) {
+      async function runDownload(baseUrl, durationMs, streams, runId, shardUrls) {
         const isPublicCf = baseUrl.includes('speed.cloudflare.com');
         const ladder = isPublicCf ? [10000000, 4000000, 1500000] : [16000000, 8000000, 4000000];
         let ladderIdx = 0;
@@ -2378,7 +2398,8 @@
             const bytes = ladder[ladderIdx];
             const ctrl = new AbortController();
             activeControllers.add(ctrl);
-            const url = baseUrl + '/__down?bytes=' + bytes + '&w=' + idx + '&r=' + Math.random().toString(36).slice(2, 8);
+            const targetBase = pickShardUrl(baseUrl, shardUrls, idx);
+            const url = targetBase + '/__down?bytes=' + bytes + '&w=' + idx + '&r=' + Math.random().toString(36).slice(2, 8);
             try {
               const res = await fetch(url, { method: 'GET', mode: 'cors', cache: 'no-store', credentials: 'omit', signal: ctrl.signal });
               if (res.status === 429) {
@@ -2433,8 +2454,8 @@
         });
       }
 
-      async function runUpload(baseUrl, durationMs, streams, runId) {
-        let ladderIdx = 0; // Start at 256 KB so 5 Mbps links finish multiple confirmed 2xx transfers
+      async function runUpload(baseUrl, durationMs, streams, runId, shardUrls) {
+        let maxAllowedIdx = UPLOAD_LADDER.length - 1;
         let confirmedBytes = 0;
         let confirmedTransfers = 0;
         let nextReqId = 0;
@@ -2469,9 +2490,10 @@
 
         const phaseEndTimer = setTimeout(stopAll, durationMs);
 
-        const sendOne = (idx) => new Promise((resolve) => {
-          if (aborted || performance.now() - start >= durationMs) return resolve('stopped');
-          const chunkSize = UPLOAD_LADDER[ladderIdx];
+        const sendOne = (idx, desiredIdx) => new Promise((resolve) => {
+          if (aborted || performance.now() - start >= durationMs) return resolve({ outcome: 'stopped', elapsedMs: 0, size: 0, idx: 0 });
+          const safeIdx = Math.max(0, Math.min(maxAllowedIdx, desiredIdx));
+          const chunkSize = UPLOAD_LADDER[safeIdx];
           const payload = makeUploadBlob(chunkSize);
           const xhr = new XMLHttpRequest();
           activeXhrs.add(xhr);
@@ -2481,13 +2503,13 @@
           let committed = false;
 
           const rem = Math.max(80, durationMs - (performance.now() - start));
-          const finish = (outcome) => {
+          const finish = (outcome, status = 0) => {
             if (settled) return;
             settled = true;
             clearTimeout(endT);
             inFlightByReq.delete(reqId);
             activeXhrs.delete(xhr);
-            resolve(outcome);
+            resolve({ outcome, status, elapsedMs: performance.now() - txStart, size: chunkSize, idx: safeIdx });
           };
 
           const endT = setTimeout(() => {
@@ -2510,33 +2532,22 @@
               committed = true;
               confirmedBytes += chunkSize;
               confirmedTransfers++;
-              const txMs = performance.now() - txStart;
-              if (txMs < 350 && ladderIdx < UPLOAD_LADDER.length - 1) {
-                ladderIdx++;
-              } else if (txMs > 1800 && ladderIdx > 0) {
-                ladderIdx--;
-              }
-              finish('ok');
+              finish('ok', xhr.status);
+            } else if (xhr.status === 413 && safeIdx > 0) {
+              maxAllowedIdx = Math.min(maxAllowedIdx, safeIdx - 1);
+              finish('too-large', 413);
             } else {
-              if (ladderIdx > 0) ladderIdx--;
-              finish('rejected');
+              finish('rejected', xhr.status);
             }
           };
-          xhr.onerror = () => {
-            if (ladderIdx > 0) ladderIdx--;
-            finish('error');
-          };
-          xhr.ontimeout = () => {
-            if (ladderIdx > 0) ladderIdx--;
-            finish('timeout');
-          };
-          xhr.onabort = () => {
-            finish('abort');
-          };
+          xhr.onerror = () => finish('error');
+          xhr.ontimeout = () => finish('timeout');
+          xhr.onabort = () => finish('abort');
 
           try {
+            const targetBase = pickShardUrl(baseUrl, shardUrls, idx);
             xhr.timeout = Math.max(250, Math.round(rem));
-            xhr.open('POST', baseUrl + '/__up?w=' + idx + '&bytes=' + chunkSize + '&r=' + Math.random().toString(36).slice(2, 8), true);
+            xhr.open('POST', targetBase + '/__up?w=' + idx + '&bytes=' + chunkSize + '&r=' + Math.random().toString(36).slice(2, 8), true);
             xhr.send(payload);
           } catch {
             finish('error');
@@ -2544,9 +2555,34 @@
         });
 
         const workerLoop = async (idx) => {
+          let ladderIdx = Math.min(UPLOAD_START_IDX, maxAllowedIdx);
+          let estBytesPerMs = 0;
           while (!aborted && performance.now() - start < durationMs) {
-            const outcome = await sendOne(idx);
-            if (outcome === 'rejected' || outcome === 'error') {
+            const remainingMs = durationMs - (performance.now() - start);
+            let targetIdx = Math.min(ladderIdx, maxAllowedIdx);
+            if (estBytesPerMs > 0 && remainingMs <= 2200) {
+              while (targetIdx > 0 && (UPLOAD_LADDER[targetIdx] / estBytesPerMs) > remainingMs * 0.78) {
+                targetIdx--;
+              }
+            }
+            const res = await sendOne(idx, targetIdx);
+            if (aborted || res.outcome === 'stopped' || res.outcome === 'abort') break;
+            if (res.outcome === 'ok') {
+              if (res.elapsedMs > 5) {
+                const sampleRate = res.size / res.elapsedMs;
+                estBytesPerMs = estBytesPerMs > 0 ? (estBytesPerMs * 0.5 + sampleRate * 0.5) : sampleRate;
+              }
+              if (res.elapsedMs < 900 && res.idx < maxAllowedIdx) {
+                ladderIdx = res.idx + 1;
+              } else if (res.elapsedMs > 2000 && res.idx > 0) {
+                ladderIdx = res.idx - 1;
+              } else {
+                ladderIdx = Math.min(res.idx, maxAllowedIdx);
+              }
+            } else if (res.outcome === 'too-large') {
+              ladderIdx = Math.min(res.idx - 1, maxAllowedIdx);
+            } else {
+              if (ladderIdx > 0) ladderIdx--;
               await sleep(180);
             }
           }
@@ -2575,10 +2611,10 @@
           stopAll();
         } else if (msg.cmd === 'download') {
           aborted = false;
-          runDownload(msg.baseUrl, msg.durationMs, msg.streams, msg.runId);
+          runDownload(msg.baseUrl, msg.durationMs, msg.streams, msg.runId, msg.shardUrls);
         } else if (msg.cmd === 'upload') {
           aborted = false;
-          runUpload(msg.baseUrl, msg.durationMs, msg.streams, msg.runId);
+          runUpload(msg.baseUrl, msg.durationMs, msg.streams, msg.runId, msg.shardUrls);
         }
       };
     `;
@@ -2663,7 +2699,8 @@
           cleanup({ totalBytes: 0, confirmedBytes: 0, confirmedTransfers: 0, avgMbps: 0, blocked: true });
         };
 
-        worker.postMessage({ cmd: direction, baseUrl, durationMs, streams, runId });
+        const shardUrls = baseUrl === DEDICATED_LOAD_WORKER ? resolvedLoadShards : [];
+        worker.postMessage({ cmd: direction, baseUrl, durationMs, streams, runId, shardUrls });
       });
     }
 
@@ -3299,6 +3336,7 @@
 
     // Invoked ONLY during deliberate user-triggered 30s Full Load checks (NEVER on page load, NEVER in stability60)
     async function resolveBulkLoadBackend(activeUdpUrl, signal) {
+      resolvedLoadShards = [];
       if (state.profile === 'stability60') return null;
       if (config.loadBackend === 'udp-node' && activeUdpUrl) {
         resolvedLoadBaseUrl = activeUdpUrl;
@@ -3325,6 +3363,30 @@
             const buf = await res.arrayBuffer();
             if (buf.byteLength > 0) {
               resolvedLoadBaseUrl = DEDICATED_LOAD_WORKER;
+              const shardChecks = await Promise.allSettled(
+                DEDICATED_LOAD_SHARDS.map(async (shardUrl) => {
+                  const sc = new AbortController();
+                  const st = setTimeout(() => sc.abort(), 1000);
+                  const onOut = () => sc.abort();
+                  if (signal) signal.addEventListener('abort', onOut, { once: true });
+                  try {
+                    const sr = await fetch(`${shardUrl}/__down?bytes=0&probe=fc-shard`, {
+                      mode: 'cors',
+                      cache: 'no-store',
+                      credentials: 'omit',
+                      signal: sc.signal,
+                    });
+                    if (sr.ok && (await sr.text()).length <= 32) return shardUrl;
+                  } catch { /* optional shard */ } finally {
+                    clearTimeout(st);
+                    if (signal) signal.removeEventListener('abort', onOut);
+                  }
+                  return null;
+                })
+              );
+              resolvedLoadShards = shardChecks
+                .filter((c) => c.status === 'fulfilled' && typeof c.value === 'string')
+                .map((c) => c.value);
               return resolvedLoadBaseUrl;
             }
           }

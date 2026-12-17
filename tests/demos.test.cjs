@@ -79,6 +79,44 @@ test('Bufferbloat distinguishes added gaming delay from baseline ping', () => {
   }
 });
 
+test('Bufferbloat upload ladder scales to 16 MB, caps on 413, and fits tail chunks', () => {
+  const ctx = page('bufferbloat');
+  const ladder = vm.runInContext('UPLOAD_CHUNK_LADDER', ctx);
+  const startIdx = vm.runInContext('UPLOAD_START_IDX', ctx);
+  assert.equal(ladder[startIdx], 1048576);
+  assert.equal(ladder[ladder.length - 1], 16777216);
+
+  let idx = startIdx;
+  for (let i = 0; i < 6; i++) idx = ctx.selectNextUploadChunkIdx(idx, 200, true);
+  assert.equal(idx, ladder.length - 1);
+
+  // Slow link steps down cleanly
+  assert.equal(ctx.selectNextUploadChunkIdx(startIdx, 2600, true), startIdx - 1);
+  // HTTP 413 max cap prevents climbing past 8 MB
+  assert.equal(ctx.selectNextUploadChunkIdx(5, 150, true, ladder, 5), 5);
+  // Tail-fit avoids launching a 16 MB chunk when only 900 ms remain at 10 MB/s
+  const tailIdx = ctx.fitUploadChunkToRemaining(6, 900, 10000, ladder, 6);
+  assert.ok(ladder[tailIdx] <= 4194304);
+});
+
+test('Bufferbloat Auto probe prefers Cloudflare flagship edge and shards dedicated streams', async () => {
+  const ctx = page('bufferbloat', {
+    fetch: async () => ({ ok: true, text: async () => 'ok' }),
+  });
+  vm.runInContext('hasSameOriginTrace = true; config.probeTarget = "auto";', ctx);
+  assert.equal(await ctx.selectProbeMode(new AbortController().signal), 'cf-zero-probe');
+
+  vm.runInContext('resolvedBaseUrl = DEDICATED_WORKER_URL; resolvedWorkerShards = [];', ctx);
+  assert.equal(ctx.getStreamBaseUrl(0), 'https://speed.jonnyhwang.com');
+  assert.equal(ctx.getStreamBaseUrl(3), 'https://speed.jonnyhwang.com');
+
+  vm.runInContext('resolvedWorkerShards = DEDICATED_WORKER_SHARDS.slice();', ctx);
+  assert.equal(ctx.getStreamBaseUrl(0), 'https://speed1.jonnyhwang.com');
+  assert.equal(ctx.getStreamBaseUrl(1), 'https://speed2.jonnyhwang.com');
+  assert.equal(ctx.getStreamBaseUrl(2), 'https://speed3.jonnyhwang.com');
+  assert.equal(ctx.getStreamBaseUrl(3), 'https://speed4.jonnyhwang.com');
+});
+
 function measurement(ctx) {
   const b = ctx.createEmptyPhaseBucket();
   Object.assign(b, { sentCount: 100, recvCount: 100, rtts: Array(100).fill(20) });

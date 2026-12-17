@@ -908,13 +908,26 @@ export default {
       }
 
       if (url.pathname === "/__up" &amp;&amp; request.method === "POST") {
+        const MAX_UPLOAD_BYTES = 25_000_000;
         const contentLength = Number(request.headers.get("content-length") || 0);
-        if (contentLength &gt; 10_000_000) {
+        if (contentLength &gt; MAX_UPLOAD_BYTES) {
           return new Response("Payload too large", { status: 413, headers: cors });
         }
-        try {
-          await request.arrayBuffer();
-        } catch {}
+        if (request.body) {
+          const reader = request.body.getReader();
+          let received = 0;
+          try {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              received += value ? value.byteLength : 0;
+              if (received &gt; MAX_UPLOAD_BYTES) {
+                try { await reader.cancel(); } catch {}
+                return new Response("Payload too large", { status: 413, headers: cors });
+              }
+            }
+          } catch {}
+        }
         return new Response("ok", { status: 200, headers: cors });
       }
 
@@ -926,7 +939,7 @@ export default {
 };</pre>
 
       <div class="flex items-center justify-between gap-3 pt-1">
-        <span class="text-[11px] text-slate-400">Cloudflare Dashboard → <span class="font-mono text-slate-200">Create Worker → Edit Code</span> → paste &amp; attach <span class="font-mono text-slate-200">speed.jonnyhwang.com</span>.</span>
+        <span class="text-[11px] text-slate-400">Cloudflare Dashboard → <span class="font-mono text-slate-200">Create Worker → Edit Code</span> → paste &amp; attach <span class="font-mono text-slate-200">speed.jonnyhwang.com</span> (plus optional <span class="font-mono text-slate-200">speed1–speed4</span> for multi-socket upload).</span>
         <button type="button" onclick="copyWorkerCode()" class="shrink-0 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-surface-950 font-bold text-xs transition">Copy worker.js</button>
       </div>
     </div>
@@ -951,12 +964,26 @@ export default {
     };
 
     const DEDICATED_WORKER_URL = 'https://speed.jonnyhwang.com';
+    // First-level subdomains (covered free by Cloudflare Universal SSL *.jonnyhwang.com)
+    // so parallel streams open distinct TCP/QUIC connections instead of coalescing onto
+    // one HTTP/2–HTTP/3 pipe on higher-RTT PoPs. Probed lazily on live start only.
+    const DEDICATED_WORKER_SHARDS = [
+      'https://speed1.jonnyhwang.com',
+      'https://speed2.jonnyhwang.com',
+      'https://speed3.jonnyhwang.com',
+      'https://speed4.jonnyhwang.com',
+    ];
     const PUBLIC_CF_URL = 'https://speed.cloudflare.com';
     const PROBE_EDGE_URL = 'https://1.1.1.1/cdn-cgi/trace';
     const CF_ZERO_PROBE_URL = 'https://speed.cloudflare.com/__down';
 
-    // Adaptive upload chunk ladder: 256 KB -> 512 KB -> 1 MB -> 2 MB
-    const UPLOAD_CHUNK_LADDER = [262_144, 524_288, 1_048_576, 2_097_152];
+    // Explicit owner decision (2026-12-16): keep upload saturation capable of 300+ Mbps
+    // even on higher-RTT Cloudflare PoPs (ATL/DFW). Do NOT shrink this ladder back to a
+    // 2 MB cap or force fast links to start at 256 KB — start at 1 MB (index 2), scale
+    // rapidly up to 4/8/16 MB on fast transfers, and step down automatically on slow
+    // links or HTTP 413 without triggering failover.
+    const UPLOAD_CHUNK_LADDER = [262_144, 524_288, 1_048_576, 2_097_152, 4_194_304, 8_388_608, 16_777_216];
+    const UPLOAD_START_IDX = 2; // 1 MB
 
     // Minimum credible phase coverage required before awarding an A+..F grade
     const PHASE_VALIDITY = {
@@ -1006,6 +1033,7 @@ export default {
     }
 
     let resolvedBaseUrl = PUBLIC_CF_URL;
+    let resolvedWorkerShards = [];
     let resolvedProbeMode = 'isolated-cf'; // 'same-origin-trace' | 'cf-zero-probe' | 'isolated-cf' | 'backend'
     let hasSameOriginTrace = false;
     let detectedColo = '';
@@ -1887,11 +1915,53 @@ export default {
       return 'isolated-cf';
     }
 
+    function getStreamBaseUrl(streamIdx, fallbackBase) {
+      const active = resolvedBaseUrl || fallbackBase;
+      if (active === DEDICATED_WORKER_URL && resolvedWorkerShards.length > 0) {
+        return resolvedWorkerShards[streamIdx % resolvedWorkerShards.length];
+      }
+      return active;
+    }
+
+    async function resolveDedicatedShards(parentSignal, runId) {
+      const checks = await Promise.allSettled(
+        DEDICATED_WORKER_SHARDS.map(async (shardUrl) => {
+          const link = createLinkedSignal(parentSignal, 1100);
+          try {
+            const res = await fetch(`${shardUrl}/__down?bytes=0&probe=shard`, {
+              cache: 'no-store',
+              mode: 'cors',
+              credentials: 'omit',
+              signal: link.signal,
+            });
+            if (!isRunActive(runId, parentSignal)) return null;
+            if (res.ok) {
+              const text = await res.text();
+              if (text.length <= 32) return shardUrl;
+            }
+          } catch {
+            // Optional shard not provisioned; fall back to primary speed.jonnyhwang.com
+          } finally {
+            link.cleanup();
+          }
+          return null;
+        })
+      );
+      return checks
+        .filter((c) => c.status === 'fulfilled' && typeof c.value === 'string')
+        .map((c) => c.value);
+    }
+
+    // Explicit owner decision (2026-12-16): in Auto probe mode, prefer Cloudflare's own
+    // flagship edge (speed.cloudflare.com/__down?bytes=0 -> 1.1.1.1/cdn-cgi/trace) over
+    // same-origin Free-tier /cdn-cgi/trace so Free-plan Anycast PoP shifts (MIA vs ATL/DFW)
+    // do not bounce baseline ping between runs.
     async function selectProbeMode(parentSignal) {
       if (config.probeTarget === '1111') return 'isolated-cf';
       if (config.probeTarget === 'cf-zero') return selectIsolatedProbeForCustomEdge(parentSignal);
-      if (hasSameOriginTrace) return 'same-origin-trace';
-      return selectIsolatedProbeForCustomEdge(parentSignal);
+      const isolated = await selectIsolatedProbeForCustomEdge(parentSignal);
+      if (isolated === 'cf-zero-probe') return 'cf-zero-probe';
+      return 'isolated-cf';
     }
 
     // Strictly deferred until a live run starts; uses 0-byte checks only (no 64 KB probe).
@@ -1899,6 +1969,7 @@ export default {
       if (!isRunActive(runId, parentSignal)) return null;
       hasSameOriginTrace = false;
       detectedColo = '';
+      resolvedWorkerShards = [];
 
       if (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http')) {
         const traceLink = createLinkedSignal(parentSignal, 1200);
@@ -1960,11 +2031,19 @@ export default {
             const text = await res.text();
             if (!isRunActive(runId, parentSignal)) return null;
             if (text.length <= 32) {
-              const nextProbe = await selectProbeMode(parentSignal);
+              const [nextProbe, shards] = await Promise.all([
+                selectProbeMode(parentSignal),
+                resolveDedicatedShards(parentSignal, runId),
+              ]);
               if (!isRunActive(runId, parentSignal)) return null;
               resolvedBaseUrl = DEDICATED_WORKER_URL;
+              resolvedWorkerShards = shards;
               resolvedProbeMode = nextProbe;
-              updateEndpointBadge('speed.jonnyhwang.com (Dedicated Edge)');
+              updateEndpointBadge(
+                shards.length > 1
+                  ? `speed.jonnyhwang.com (${shards.length}× Multi-Socket Edge)`
+                  : 'speed.jonnyhwang.com (Dedicated Edge)'
+              );
               return resolvedBaseUrl;
             }
           }
@@ -2145,10 +2224,11 @@ export default {
     function triggerWorkerFailoverIfNeeded(currentBaseUrl, reason, runId, signal) {
       if (!isRunActive(runId, signal)) return false;
       if (config.backend !== 'auto') return false;
-      if (currentBaseUrl !== DEDICATED_WORKER_URL) return false;
+      if (currentBaseUrl !== DEDICATED_WORKER_URL && !DEDICATED_WORKER_SHARDS.includes(currentBaseUrl)) return false;
       if (resolvedBaseUrl === PUBLIC_CF_URL) return false;
 
       resolvedBaseUrl = PUBLIC_CF_URL;
+      resolvedWorkerShards = [];
       updateEndpointBadge('Cloudflare Edge (Auto Failover)');
       setAdvisory(`speed.jonnyhwang.com ${reason} — switched bulk load to speed.cloudflare.com.`);
       return true;
@@ -2201,7 +2281,7 @@ export default {
       const streamWorker = async (workerIdx) => {
         let consecutiveFailures = 0;
         while (!phaseCtrl.signal.aborted && isRunActive(runId, signal) && performance.now() - phaseStart < durationMs) {
-          const activeUrl = resolvedBaseUrl || baseUrl;
+          const activeUrl = getStreamBaseUrl(workerIdx, baseUrl);
           const activeIsPublicCf = activeUrl.includes('speed.cloudflare.com');
           const activeLadder = activeIsPublicCf
             ? [10_000_000, 4_000_000, 1_500_000]
@@ -2405,20 +2485,48 @@ export default {
       };
     }
 
-    // Adaptive chunk ladder: 256 KB -> 512 KB -> 1 MB -> 2 MB
-    function selectNextUploadChunkIdx(currentIdx, elapsedMs, succeeded, ladder = UPLOAD_CHUNK_LADDER) {
-      const maxIdx = Math.max(0, ladder.length - 1);
+    // Adaptive chunk ladder: 256 KB -> 512 KB -> 1 MB -> 2 MB -> 4 MB -> 8 MB -> 16 MB
+    // Explicit owner decision (2026-12-16): scale quickly past 2 MB so high-RTT PoPs
+    // (ATL/DFW) still saturate 300+ Mbps without stop-and-wait round-trip caps.
+    function selectNextUploadChunkIdx(
+      currentIdx,
+      elapsedMs,
+      succeeded,
+      ladder = UPLOAD_CHUNK_LADDER,
+      maxAllowedIdx = ladder.length - 1
+    ) {
+      const maxIdx = Math.max(0, Math.min(ladder.length - 1, Number(maxAllowedIdx)));
       const clamped = Math.max(0, Math.min(maxIdx, Number(currentIdx) || 0));
       if (!succeeded) {
         return Math.max(0, clamped - 1);
       }
-      if (Number.isFinite(elapsedMs) && elapsedMs < 600 && clamped < maxIdx) {
+      if (Number.isFinite(elapsedMs) && elapsedMs < 900 && clamped < maxIdx) {
         return clamped + 1;
       }
       if (Number.isFinite(elapsedMs) && elapsedMs > 2200 && clamped > 0) {
         return clamped - 1;
       }
       return clamped;
+    }
+
+    // Choose the largest ladder chunk expected to finish with HTTP 2xx before phase end
+    // so tail aborts don't silently discard multi-MB in-flight transfers.
+    function fitUploadChunkToRemaining(
+      desiredIdx,
+      remainingMs,
+      bytesPerMs,
+      ladder = UPLOAD_CHUNK_LADDER,
+      maxAllowedIdx = ladder.length - 1
+    ) {
+      const maxIdx = Math.max(0, Math.min(ladder.length - 1, Number(maxAllowedIdx)));
+      let idx = Math.max(0, Math.min(maxIdx, Number(desiredIdx) || 0));
+      if (!Number.isFinite(bytesPerMs) || bytesPerMs <= 0 || remainingMs > 2400) {
+        return idx;
+      }
+      while (idx > 0 && (ladder[idx] / bytesPerMs) > remainingMs * 0.78) {
+        idx--;
+      }
+      return idx;
     }
 
     // Pre-generate incompressible upload payload slices once per upload phase
@@ -2441,6 +2549,7 @@ export default {
 
       const windowSamples = [];
       let liveMbps = 0;
+      let maxAllowedIdx = UPLOAD_CHUNK_LADDER.length - 1;
 
       const calcLiveMbps = () => {
         if (!isRunActive(runId, signal)) return 0;
@@ -2463,20 +2572,21 @@ export default {
 
       let ulFailStreak = 0;
 
-      const sendOneUpload = (chunkIdx) => new Promise((resolve) => {
+      const sendOneUpload = (chunkIdx, workerIdx) => new Promise((resolve) => {
         if (!isRunActive(runId, signal) || performance.now() - phaseStart >= durationMs) {
-          return resolve({ succeeded: false, elapsedMs: 0, aborted: true });
+          return resolve({ succeeded: false, elapsedMs: 0, aborted: true, status: 0, size: 0 });
         }
 
-        const activeUrl = resolvedBaseUrl || baseUrl;
-        const activePayload = payloadLadder[Math.max(0, Math.min(payloadLadder.length - 1, chunkIdx))];
+        const activeUrl = getStreamBaseUrl(workerIdx, baseUrl);
+        const safeIdx = Math.max(0, Math.min(maxAllowedIdx, chunkIdx));
+        const activePayload = payloadLadder[safeIdx];
         const transfer = tracker.startTransfer(activePayload.size);
         const xhr = new XMLHttpRequest();
         const reqStart = performance.now();
         let settled = false;
-        const url = `${activeUrl}/__up`;
+        const url = `${activeUrl}/__up?w=${workerIdx}`;
 
-        const finish = (succeeded, aborted = false) => {
+        const finish = (succeeded, aborted = false, status = 0) => {
           if (settled) return;
           settled = true;
           clearTimeout(endTimer);
@@ -2488,13 +2598,13 @@ export default {
             state.ulInFlightBytes = snap.inFlightBytes;
             state.ulConfirmedCount = snap.confirmedCount;
           }
-          resolve({ succeeded, elapsedMs: performance.now() - reqStart, aborted });
+          resolve({ succeeded, elapsedMs: performance.now() - reqStart, aborted, status, size: activePayload.size, idx: safeIdx });
         };
 
         const abortWithReason = (reason) => {
           transfer.fail(reason);
           try { xhr.abort(); } catch { /* ignore */ }
-          finish(false, reason === 'abort');
+          finish(false, reason === 'abort', 0);
         };
 
         const onGlobalAbort = () => abortWithReason('abort');
@@ -2525,19 +2635,23 @@ export default {
         xhr.onload = () => {
           if (!isRunActive(runId, signal)) {
             transfer.fail('abort');
-            finish(false, true);
+            finish(false, true, xhr.status);
             return;
           }
           const credited = transfer.completeWithStatus(xhr.status);
           if (credited > 0) {
             ulFailStreak = 0;
-            finish(true, false);
+            finish(true, false, xhr.status);
+          } else if (xhr.status === 413 && safeIdx > 0) {
+            // Worker enforces a lower max payload size (e.g., 10 MB); cap ladder cleanly without failover
+            maxAllowedIdx = Math.min(maxAllowedIdx, safeIdx - 1);
+            finish(false, false, 413);
           } else {
             ulFailStreak++;
             if (ulFailStreak >= 2) {
               triggerWorkerFailoverIfNeeded(activeUrl, `upload returned HTTP ${xhr.status}`, runId, signal);
             }
-            finish(false, false);
+            finish(false, false, xhr.status);
           }
         };
 
@@ -2549,17 +2663,17 @@ export default {
               triggerWorkerFailoverIfNeeded(activeUrl, 'upload stalled or errored', runId, signal);
             }
           }
-          finish(false, false);
+          finish(false, false, 0);
         };
 
         xhr.ontimeout = () => {
           transfer.fail('timeout');
-          finish(false, false);
+          finish(false, false, 0);
         };
 
         xhr.onabort = () => {
           transfer.fail('abort');
-          finish(false, true);
+          finish(false, true, 0);
         };
 
         try {
@@ -2568,24 +2682,31 @@ export default {
           xhr.send(activePayload);
         } catch {
           transfer.fail('error');
-          finish(false, false);
+          finish(false, false, 0);
         }
       });
 
-      const streamWorker = async () => {
-        let ladderIdx = 0; // Start at 256 KB so slower links confirm multiple transfers
+      const streamWorker = async (workerIdx) => {
+        let ladderIdx = Math.min(UPLOAD_START_IDX, maxAllowedIdx);
+        let estBytesPerMs = 0;
         while (isRunActive(runId, signal) && performance.now() - phaseStart < durationMs) {
-          const outcome = await sendOneUpload(ladderIdx);
+          const remainingMs = durationMs - (performance.now() - phaseStart);
+          const targetIdx = fitUploadChunkToRemaining(ladderIdx, remainingMs, estBytesPerMs, UPLOAD_CHUNK_LADDER, maxAllowedIdx);
+          const outcome = await sendOneUpload(targetIdx, workerIdx);
           if (!isRunActive(runId, signal) || outcome.aborted) break;
-          ladderIdx = selectNextUploadChunkIdx(ladderIdx, outcome.elapsedMs, outcome.succeeded);
-          if (!outcome.succeeded) {
+          if (outcome.succeeded && outcome.elapsedMs > 5) {
+            const sampleRate = outcome.size / outcome.elapsedMs;
+            estBytesPerMs = estBytesPerMs > 0 ? (estBytesPerMs * 0.5 + sampleRate * 0.5) : sampleRate;
+          }
+          ladderIdx = selectNextUploadChunkIdx(outcome.idx ?? targetIdx, outcome.elapsedMs, outcome.succeeded, UPLOAD_CHUNK_LADDER, maxAllowedIdx);
+          if (!outcome.succeeded && outcome.status !== 413) {
             await sleep(150, signal);
           }
         }
       };
 
       const streamCount = Math.max(1, Math.min(8, config.streams));
-      const workers = Array.from({ length: streamCount }, () => streamWorker());
+      const workers = Array.from({ length: streamCount }, (_, idx) => streamWorker(idx));
 
       await Promise.all([
         runProbeLoop('upload', durationMs, signal, runId, (p) => {
