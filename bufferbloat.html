@@ -656,7 +656,7 @@
       <div class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
         <div>
           <h2 class="text-base font-bold text-white mb-1">Your Connection Under Load</h2>
-          <p class="text-xs text-slate-400 mb-4">App responsiveness while another transfer saturates download or upload.</p>
+          <p class="text-xs text-slate-400 mb-4">Gaming measures extra delay under load. Check your baseline ping separately.</p>
           <div id="suitability-list" class="space-y-2.5"></div>
         </div>
 
@@ -964,6 +964,8 @@ export default {
       minLoadSamples: 5,
       minThroughputMbps: 0.05,
       minConfirmedDlBytes: 16_384,
+      downloadWindows: 5,
+      minActiveWindows: 4,
       minConfirmedUlBytes: 65_536,
     };
 
@@ -1047,6 +1049,7 @@ export default {
         dlBlocked: false,
         ulBlocked: false,
         dlRateLimited: false,
+        dlActiveWindows: 0,
         phaseBounds: {
           idle: null,
           download: null,
@@ -2167,7 +2170,16 @@ export default {
 
       let ladderIdx = 0;
       let totalBytes = 0;
-      let errorCount = 0;
+      // Count distinct intervals with received data across all parallel streams.
+      // A burst followed by failures cannot stand in for sustained download load.
+      const activeWindows = new Set();
+      const recordDownload = (bytes) => {
+        const elapsed = performance.now() - phaseStart;
+        if (!bytes || elapsed >= durationMs) return;
+        activeWindows.add(Math.floor(elapsed * PHASE_VALIDITY.downloadWindows / durationMs));
+        totalBytes += bytes;
+        state.dlBytes = totalBytes;
+      };
       const windowSamples = [];
       let liveMbps = 0;
 
@@ -2227,7 +2239,6 @@ export default {
               }
               if (activeIsPublicCf) state.dlRateLimited = true;
               if (ladderIdx < activeLadder.length - 1) ladderIdx++;
-              errorCount++;
               await sleep(250, phaseCtrl.signal);
               continue;
             }
@@ -2241,7 +2252,6 @@ export default {
                   continue;
                 }
               }
-              errorCount++;
               await sleep(200, phaseCtrl.signal);
               continue;
             }
@@ -2254,16 +2264,14 @@ export default {
                 if (done || !isRunActive(runId, signal)) break;
                 if (value && value.byteLength > 0) {
                   resetStall();
-                  totalBytes += value.byteLength;
-                  state.dlBytes = totalBytes;
+                  recordDownload(value.byteLength);
                 }
               }
               try { await reader.cancel(); } catch { /* ignore */ }
             } else {
               const buf = await res.arrayBuffer();
               if (!isRunActive(runId, signal)) break;
-              totalBytes += buf.byteLength;
-              state.dlBytes = totalBytes;
+              recordDownload(buf.byteLength);
             }
           } catch {
             if (phaseCtrl.signal.aborted || !isRunActive(runId, signal)) break;
@@ -2275,8 +2283,6 @@ export default {
                 continue;
               }
             }
-            errorCount++;
-            if (activeIsPublicCf && errorCount >= 2) state.dlRateLimited = true;
             if (ladderIdx < activeLadder.length - 1) ladderIdx++;
             await sleep(150, phaseCtrl.signal);
           } finally {
@@ -2306,8 +2312,9 @@ export default {
       state.dlBytes = totalBytes;
       state.dlMbps = totalBytes > 0 ? (totalBytes * 8) / (totalSec * 1_000_000) : 0;
       state.dlBlocked = totalBytes === 0;
+      state.dlActiveWindows = activeWindows.size;
 
-      if (state.dlBlocked && (resolvedBaseUrl || baseUrl).includes('speed.cloudflare.com')) {
+      if (state.dlBlocked && state.dlRateLimited) {
         setAdvisory('speed.cloudflare.com rate-limited bulk downloads (HTTP 429). Deploy a dedicated Worker or switch Test Server Backend in Settings.');
       }
     }
@@ -2731,7 +2738,7 @@ export default {
 
     function computeSuitabilityItems({ graded, worstDelta, dlMbps, ulMbps, worstP95Spike }) {
       const names = [
-        'Competitive Gaming (CS2 / Valorant)',
+        'Gaming · added delay only',
         'Video Conferencing (Zoom / Meet)',
         'Audio Calls & Discord Voice',
         '4K Video Streaming',
@@ -2931,7 +2938,8 @@ export default {
       const idleValid = Boolean(idleStats && idleStats.count >= PHASE_VALIDITY.minIdleSamples);
       const dlProbesValid = Boolean(dlStats && dlStats.count >= PHASE_VALIDITY.minLoadSamples);
       const ulProbesValid = Boolean(ulStats && ulStats.count >= PHASE_VALIDITY.minLoadSamples);
-      const dlThroughputValid = !dlBlocked;
+      const sustainedDownload = isDemo || input.dlActiveWindows >= PHASE_VALIDITY.minActiveWindows;
+      const dlThroughputValid = !dlBlocked && sustainedDownload;
       const ulThroughputValid = !ulBlocked;
       const dlValid = dlThroughputValid && dlProbesValid;
       const ulValid = ulThroughputValid && ulProbesValid;
@@ -2953,8 +2961,8 @@ export default {
         if (!dlThroughputValid) {
           missingReasons.push(
             dlRateLimited
-              ? 'Download load was rate-limited or blocked (0 Mbps confirmed).'
-              : 'Download load did not transfer enough confirmed data to saturate the link.'
+              ? 'Download traffic was rate-limited or interrupted before sustained load could be verified.'
+              : 'Download traffic was insufficient to verify sustained load.'
           );
         } else {
           missingReasons.push(`Download phase collected only ${dlStats ? dlStats.count : 0}/${PHASE_VALIDITY.minLoadSamples} required probes.`);
@@ -3194,7 +3202,7 @@ export default {
       const container = document.getElementById('suitability-list');
       if (!container) return;
       const names = [
-        'Competitive Gaming (CS2 / Valorant)',
+        'Gaming · added delay only',
         'Video Conferencing (Zoom / Meet)',
         'Audio Calls & Discord Voice',
         '4K Video Streaming',
@@ -3749,7 +3757,9 @@ export default {
         setText('kpi-dl-sub', 'No confirmed load');
       } else {
         setText('kpi-dl-delta', 'Incomplete');
-        setText('kpi-dl-sub', `Probes: ${result.dlStats ? result.dlStats.count : 0}/${PHASE_VALIDITY.minLoadSamples}`);
+        setText('kpi-dl-sub', result.phases.download.throughputValid
+          ? `Probes: ${result.dlStats ? result.dlStats.count : 0}/${PHASE_VALIDITY.minLoadSamples}`
+          : 'Download load not sustained');
       }
 
       if (result.ulDelta !== null) {
@@ -3892,6 +3902,7 @@ export default {
         dlBlocked: state.dlBlocked,
         ulBlocked: state.ulBlocked,
         dlRateLimited: state.dlRateLimited,
+        dlActiveWindows: state.dlActiveWindows,
         ulConfirmedCount: state.ulConfirmedCount,
       });
 

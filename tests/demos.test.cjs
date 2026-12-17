@@ -1,0 +1,232 @@
+// Run with node --test tests/demos.test.cjs. No browser, network, or dependencies.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const vm = require('node:vm');
+
+// Load each page's actual inline script in a fresh context. Skip only browser startup.
+function page(name, globals = {}) {
+  const html = readFileSync(join(__dirname, '..', name + '.html'), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const context = vm.createContext({
+    window: { addEventListener() {} },
+    TextEncoder, AbortController, setTimeout, clearTimeout, ...globals,
+  });
+  if (name === 'faceit') context.document = { addEventListener() {}, querySelectorAll: () => [] };
+  const source = name === 'receipts' ? script.split('(function init()')[0] : script;
+  vm.runInContext(source, context, { filename: name + '.html' });
+  return context;
+}
+
+const samples = ms => Array(30).fill(ms);
+
+test('Bufferbloat withholds the grade and export after a short burst then 429s', async () => {
+  const result = await download([0]);
+  assert.equal(result.dlBytes, 125000);
+  assert.equal(result.status, 'incomplete');
+  assert.equal(result.grade, null);
+  assert.equal(result.diagnosis.hasNumericCap, false);
+  assert.equal(result.reportText, '');
+  assert.ok(result.suitability.every(item => item.tier === 'ungraded'));
+});
+
+test('Bufferbloat accepts a recovered download with traffic in four intervals', async () => {
+  const result = await download([2, 4, 6, 8]);
+  assert.equal(result.grade.letter, 'A+');
+  assert.equal(result.phases.download.valid, true);
+});
+
+// Mock one stream and ten seconds. Real fetch, timing probes and sharing are never used.
+async function download(successSeconds) {
+  let now = 0;
+  const ctx = page('bufferbloat', {
+    performance: { now: () => now },
+    fetch: async () => {
+      const second = now / 1000;
+      now += 100;
+      if (!successSeconds.includes(second)) return { status: 429, ok: false };
+      return { ok: true, arrayBuffer: async () => ({ byteLength: 125000 }) };
+    },
+  });
+  const state = vm.runInContext('config.streams = 1; state', ctx);
+  ctx.sleep = async () => { now = Math.ceil(now / 1000) * 1000; };
+  ctx.runProbeLoop = async () => {};
+  await ctx.runDownloadSaturation(10000, new AbortController().signal, 0);
+  assert.equal(state.dlRateLimited, true);
+  Object.assign(state, {
+    idleRtts: samples(20), dlRtts: samples(20), ulRtts: samples(20),
+    ulConfirmedCount: 10, ulBytes: 12500000, ulMbps: 10,
+  });
+  let result;
+  ctx.applyRunResultToUi = record => { result = record; };
+  ctx.saveHistory = record => assert.equal(record.status, 'finished');
+  ctx.finalizeTest(ctx.getModeMetadata('live'), 0);
+  return result;
+}
+
+test('Bufferbloat distinguishes added gaming delay from baseline ping', () => {
+  const ctx = page('bufferbloat');
+  const input = {
+    mode: 'live', idleRtts: samples(300), dlRtts: samples(301), ulRtts: samples(301),
+    dlActiveWindows: 5, dlBytes: 10000000, ulBytes: 10000000, dlMbps: 8, ulMbps: 8, ulConfirmedCount: 10,
+  };
+  const result = ctx.evaluateRun(input);
+  assert.equal(result.grade.letter, 'A+');
+  assert.match(result.suitability[0].name, /added delay/i);
+  for (const gap of [{ dlActiveWindows: 3 }, { ulConfirmedCount: 0 }, { idleRtts: [] }, { dlRtts: [] }, { ulRtts: [] }]) {
+    assert.equal(ctx.evaluateRun({ ...input, ...gap }).grade, null);
+  }
+});
+
+function measurement(ctx) {
+  const b = ctx.createEmptyPhaseBucket();
+  Object.assign(b, { sentCount: 100, recvCount: 100, rtts: Array(100).fill(20) });
+  const idle = ctx.summarizePhaseBucket(b, null);
+  return {
+    mode: 'live', profile: 'stability60', ts: 0, symptom: 'testing',
+    idle, hasUdpLoss: true, actualTransport: 'udp-64tick', actualEndpoint: 'Test', hubName: 'Test', worstDelta: 0,
+  };
+}
+
+test('FACEIT keeps round-trip loss but withholds direction when server stats are missing', () => {
+  const ctx = page('faceit');
+  const s = measurement(ctx);
+  const b = ctx.createEmptyPhaseBucket();
+  Object.assign(b, { sentCount: 100, recvCount: 98, rtts: Array(98).fill(20), directionUnknown: true });
+  ctx.recomputePhaseLoss(b, 98);
+  s.idle = ctx.summarizePhaseBucket(b, null);
+  const diag = ctx.evaluateSinglePlayerDiagnosis(s);
+  const grade = ctx.computeConnectionGrade(s, diag);
+  assert.equal(diag.shortLabel, 'QUIET PACKET LOSS');
+  const table = {};
+  ctx.document.getElementById = () => table;
+  ctx.renderPhaseTable(s.idle, null, null, true, true);
+  assert.match(table.innerHTML, /Unmeasured/);
+  for (const text of [ctx.buildShortSummary(s, diag, grade), ctx.buildSupportTicketReport(s, diag, grade),
+    ctx.buildTimelineSummaryText(s)]) {
+    assert.match(text, /2\.0%/);
+    assert.match(text, /direction unavailable/i);
+    assert.doesNotMatch(text, /[↑↓]\s*\d+\.\d+%/);
+  }
+  s.idle.directionUnknown = false;
+  assert.equal(ctx.evaluateSinglePlayerDiagnosis(s).shortLabel, 'UPLOAD PACKET LOSS');
+});
+
+test('FACEIT names the phase with packet loss independently of the latency increase', () => {
+  const ctx = page('faceit');
+  const s = measurement(ctx);
+  for (const [down, up, name] of [[2, 0, 'Downloading'], [0, 2, 'Uploading'], [2, 3, 'Downloading & Uploading']]) {
+    const dlDelta = up ? 5 : 1;
+    const ulDelta = up ? 1 : 5;
+    const diag = ctx.evaluateSinglePlayerDiagnosis({
+      ...s, profile: 'full', dlMbps: 40, ulMbps: 15, dlDelta, ulDelta, worstDelta: 5,
+      dl: { ...s.idle, median: 20 + dlDelta, totalLossPct: down },
+      ul: { ...s.idle, median: 20 + ulDelta, totalLossPct: up },
+    });
+    assert.equal(diag.shortLabel, 'LOADED PACKET LOSS (' + name.toUpperCase() + ')');
+    assert.doesNotMatch(diag.explanations, /bufferbloat/i);
+  }
+});
+
+test('FACEIT updates the ticket symptom while retaining the original measurements', () => {
+  const ctx = page('faceit');
+  ctx.original = Object.freeze(measurement(ctx));
+  vm.runInContext('finishedRun = original', ctx);
+  let ticket;
+  ctx.renderVerdictAndTicket = s => {
+    assert.equal(s.idle, ctx.original.idle);
+    assert.ok(Object.isFrozen(s));
+    const d = ctx.evaluateSinglePlayerDiagnosis(s);
+    ticket = ctx.buildSupportTicketReport(s, d, ctx.computeConnectionGrade(s, d));
+  };
+  ctx.selectSymptom('highping');
+  assert.match(ticket, /Reported Symptom: High Steady Ping/);
+  assert.equal(ctx.original.symptom, 'testing');
+});
+
+const header = 'Product Name,Wholesale Price,Order Unit,Product Code,Manufacturers,Pre-order Deadline';
+
+test('Catalog rejects ambiguous columns and preserves quoted commas, quotes and newlines', () => {
+  const ctx = page('catalog');
+  for (const text of [
+    header + ',Wholesale Price\nBox,12,1,A,Maker,,2',
+    header + '\nBox,12,1,A,Maker,,2020-01-01',
+    header + '\nBox,12,1,A,Maker',
+    header + '\nBox,12,1,A,Maker,"',
+  ]) {
+    assert.ok(ctx.parseCsv(text).error);
+  }
+  const csv = header + '\r\n"Box, ""Trial""\nSet",12,1,A,Maker,';
+  assert.equal(ctx.parseCsv(csv).rows[0]['Product Name'], 'Box, "Trial"\nSet');
+});
+
+function catalog() {
+  const ctx = page('catalog');
+  ctx.document = { getElementById: () => null };
+  for (const fn of ['renderControls', 'renderUnitBridge', 'renderKpis', 'renderWarnings', 'renderTableOnly']) {
+    ctx[fn] = () => {};
+  }
+  return ctx;
+}
+
+for (const action of ['exportShopifyCsv', 'copyShopifyCsv']) {
+  test('Catalog checks the local cutoff at ' + action, () => {
+    const ctx = catalog();
+    let now = new Date(2028, 1, 29, 23, 59, 59);
+    ctx.Date = class extends Date {
+      constructor(...args) { super(...(args.length ? args : [now.getTime()])); }
+      static now() { return now.getTime(); }
+    };
+    const csv = header + '\nBox,12,1,DUE,Maker,2028-02-29\nDeck,7,1,KEEP,Maker,';
+    assert.ok(ctx.loadCsvText(csv, 'synthetic.csv', true));
+    const state = vm.runInContext('state', ctx);
+    assert.equal(state.exportable.length, 2);
+    let output;
+    ctx.triggerDownload = (_, text) => { output = text; };
+    ctx.copyTextToClipboard = text => { output = text; };
+    now = new Date(2028, 2, 1);
+    ctx[action]();
+    assert.match(output, /KEEP/);
+    assert.doesNotMatch(output, /DUE/);
+    assert.equal(state.exportable.length, 1);
+    ctx.toggleOpt('hideExpired');
+    assert.equal(state.exportable.length, 1);
+    ctx.toggleRowSelected('row-1', true);
+    assert.equal(state.exportable.length, 2);
+  });
+}
+
+test('Catalog sample retains draft safeguards on every eligible row', () => {
+  const ctx = catalog();
+  ctx.loadSampleData();
+  const rows = vm.runInContext('state.exportable', ctx);
+  assert.equal(rows.length, 16);
+  for (const { shopify: row } of rows) {
+    assert.equal(row.Status, 'draft');
+    assert.equal(row['Published on online store'], 'FALSE');
+    assert.equal(row['Inventory quantity'], '0');
+    assert.equal(row['Continue selling when out of stock'], 'deny');
+  }
+});
+
+test('Receipts counts each death once per filter even with stale totals or repeated flags', () => {
+  const ctx = page('receipts');
+  const json = JSON.stringify({ schema_version: 1, players: [{
+    name: 'Test', flag_counts: { FAILED_COUNTER_STRAFE: 0, MID_AIR_SHOT: 1 },
+    deaths: [{ round: 1, tick: 300, flags: ['FAILED_COUNTER_STRAFE', 'FAILED_COUNTER_STRAFE'], shots: [] }],
+  }] });
+  const result = ctx.parseAndValidateReceiptsJson(json);
+  assert.ok(result.ok);
+  const p = result.data.players[0];
+  assert.equal(p.flag_counts.MID_AIR_SHOT, 0);
+  assert.equal(p.flag_counts.FAILED_COUNTER_STRAFE, 1);
+  const match = vm.runInContext("normalizeMatchData(RECEIPTS_DATA, 'p', true)", ctx);
+  assert.equal(match.players.flatMap(player => player.deaths).length, 206);
+  assert.equal(match.players.reduce((n, player) => n + ctx.getMistakeDeathCount(player), 0), 41);
+  for (const player of match.players) {
+    for (const [flag, count] of Object.entries(player.flag_counts)) {
+      assert.equal(count, player.deaths.filter(d => d.flags.includes(flag)).length);
+    }
+  }
+});

@@ -1539,7 +1539,6 @@
 
     // Separate objective mechanical/timing mistakes from fight context (CROSSFIRED)
     const MISTAKE_FLAGS = ["FAILED_COUNTER_STRAFE", "CAUGHT_UTIL_OR_KNIFE", "MID_AIR_SHOT"];
-    const KNOWN_FLAGS = ["FAILED_COUNTER_STRAFE", "CAUGHT_UTIL_OR_KNIFE", "MID_AIR_SHOT", "CROSSFIRED"];
 
     const FLAG_LABELS = {
       FAILED_COUNTER_STRAFE: { name: "Shot While Moving", badgeCls: "b-move", dot: "#fb923c", isMistake: true },
@@ -1737,7 +1736,7 @@
             typeof d.crossfire_enemies === "number" && Number.isFinite(d.crossfire_enemies)
               ? d.crossfire_enemies
               : 0,
-          flags: Array.isArray(d.flags) ? d.flags.map((fl) => String(fl)) : [],
+          flags: Array.isArray(d.flags) ? [...new Set(d.flags.map(String))] : [],
           shots: (Array.isArray(d.shots) ? d.shots : []).map((s) => ({
             tick: typeof s.tick === "number" && Number.isFinite(s.tick) ? s.tick : 0,
             ms_before: typeof s.ms_before === "number" && Number.isFinite(s.ms_before) ? s.ms_before : 0,
@@ -1755,15 +1754,8 @@
           })),
         }));
 
-        const computedFlags = computeFlagCounts(deaths);
-        const flagCounts = {};
-        for (const k of KNOWN_FLAGS) {
-          if (isPlainObject(p.flag_counts) && typeof p.flag_counts[k] === "number" && Number.isFinite(p.flag_counts[k])) {
-            flagCounts[k] = p.flag_counts[k];
-          } else {
-            flagCounts[k] = computedFlags[k];
-          }
-        }
+        // Filter counts must come from the same death flags as the visible rows.
+        const flagCounts = computeFlagCounts(deaths);
 
         return {
           player_key: opaqueKey,

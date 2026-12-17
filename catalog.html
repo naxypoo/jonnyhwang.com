@@ -1798,6 +1798,7 @@
         }
       }
 
+      if (inQuotes) return { error: "Unclosed quoted field in CSV record " + (rows.length + 1) + "." };
       if (field.length > 0 || row.length > 0) {
         row.push(field);
         rows.push(row);
@@ -1807,11 +1808,23 @@
       if (!nonEmpty.length) return { headers: [], rows: [] };
 
       const headers = nonEmpty[0].map((h) => String(h || "").trim());
+      const seen = new Set();
+      for (const header of headers) {
+        if (!header) return { error: "CSV contains a blank column name." };
+        if (seen.has(header)) return { error: "Duplicate CSV column: " + header };
+        seen.add(header);
+      }
+      const badIndex = nonEmpty.findIndex((cols) => cols.length !== headers.length);
+      if (badIndex !== -1) {
+        return { error: "CSV record " + (badIndex + 1) + " has " + nonEmpty[badIndex].length +
+          " fields. Expected " + headers.length + ". Check commas and quotes." };
+      }
       const parsedRows = nonEmpty.slice(1).map((cols, idx) => {
-        const obj = { _rowIdx: idx + 1 };
+        const obj = Object.create(null);
         headers.forEach((h, i) => {
-          obj[h] = cols[i] !== undefined ? cols[i] : "";
+          obj[h] = cols[i];
         });
+        obj._rowIdx = idx + 1;
         return obj;
       });
       return { headers, rows: parsedRows };
@@ -2515,7 +2528,14 @@
       }
       state.markupState = parseMarkupInput(state.markupRaw);
 
-      const res = transformDataset(state.rawRows, state.opts, state.markupState, state.selectedIds, new Date());
+      const now = new Date();
+      // A selection made before the cutoff must not carry over past midnight.
+      // An already expired row can still be deliberately reselected while visible.
+      for (const row of state.transformed) {
+        const cutoff = row.validation.deadlineInfo;
+        if (cutoff.date && !cutoff.expired && now > cutoff.date) state.selectedIds.delete(row.id);
+      }
+      const res = transformDataset(state.rawRows, state.opts, state.markupState, state.selectedIds, now);
       state.transformed = res.transformed;
       state.selectedCandidates = res.selectedCandidates;
       state.exportable = res.exportable;
@@ -3041,6 +3061,7 @@
     }
 
     function exportShopifyCsv() {
+      recomputeAndRender();
       if (!state.markupState.valid) {
         showToast(state.markupState.error || "Fix Markup % before exporting.", true);
         return;
@@ -3068,6 +3089,7 @@
     }
 
     function copyShopifyCsv() {
+      recomputeAndRender();
       if (!state.markupState.valid) {
         showToast(state.markupState.error || "Fix Markup % before copying.", true);
         return;
@@ -3137,7 +3159,11 @@
     }
 
     function loadCsvText(text, filename, isCustom) {
-      const { headers, rows: parsed } = parseCsv(text);
+      const { headers, rows: parsed, error } = parseCsv(text);
+      if (error) {
+        showToast(error, true);
+        return false;
+      }
       if (!headers.length) {
         showToast("Could not parse CSV rows — check header format.", true);
         return false;
@@ -3153,6 +3179,7 @@
         return false;
       }
 
+      state.transformed = [];
       state.rawRows = parsed;
       state.sourceName = filename;
       state.isCustom = isCustom;

@@ -3062,6 +3062,8 @@
         btn.classList.toggle('active', btn.getAttribute('data-symptom') === sym);
       });
       if (finishedRun && !isRunning) {
+        // The symptom is editable context. Keep measured values frozen.
+        finishedRun = Object.freeze({ ...finishedRun, symptom: sym });
         renderVerdictAndTicket(finishedRun);
       }
     }
@@ -4245,6 +4247,11 @@
       return `${pct.toFixed(1)}%`;
     }
 
+    function formatLossSplit(phase) {
+      if (phase.directionUnknown) return 'Direction unavailable';
+      return `↑ ${formatLossShort(phase.upLossPct)} / ↓ ${formatLossShort(phase.downLossPct)}`;
+    }
+
     function describeObservedLoss(bucketSummary, hasUdpLoss) {
       if (!hasUdpLoss) return 'Packet loss unmeasured (HTTPS fallback)';
       if (!bucketSummary) return 'Packet loss unmeasured';
@@ -4524,7 +4531,7 @@
           if (hasUdpLoss) {
             const badLoss = idleS.totalLossPct >= 0.5;
             const warnLoss = idleS.totalLossPct > 0 && idleS.totalLossPct < 0.5;
-            scLoss.textContent = `↑ ${formatLossShort(idleS.upLossPct, true)} / ↓ ${formatLossShort(idleS.downLossPct, true)}`;
+            scLoss.textContent = formatLossSplit(idleS);
             scLoss.className = `check-val font-mono tabular ${badLoss ? 'text-rose' : (warnLoss ? 'text-amber' : 'text-emerald')}`;
           } else {
             scLoss.textContent = 'Unmeasured (HTTPS fallback)';
@@ -4587,14 +4594,15 @@
           return `<tr><th scope="row" class="${cls}" style="font-weight:500">${name}</th><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">—</td></tr>`;
         }
         const blockedSuffix = blocked ? ' (Load Blocked)' : '';
+        const hasSplit = hasUdpLoss && !s.directionUnknown;
         return `
           <tr>
             <th scope="row" class="${cls}" style="font-weight:500">${name}${blockedSuffix}</th>
             <td class="text-right text-white" style="font-weight:600">${s.median.toFixed(1)} ms</td>
             <td class="text-right">${s.p99.toFixed(1)} ms</td>
             <td class="text-right">${s.jitter.toFixed(1)} ms</td>
-            <td class="text-right ${hasUdpLoss && s.upLossPct >= 0.5 ? 'text-rose' : ''}">${formatLossShort(s.upLossPct, hasUdpLoss)}</td>
-            <td class="text-right ${hasUdpLoss && s.downLossPct >= 0.5 ? 'text-rose' : ''}">${formatLossShort(s.downLossPct, hasUdpLoss)}</td>
+            <td class="text-right ${hasSplit && s.upLossPct >= 0.5 ? 'text-rose' : ''}">${formatLossShort(s.upLossPct, hasSplit)}</td>
+            <td class="text-right ${hasSplit && s.downLossPct >= 0.5 ? 'text-rose' : ''}">${formatLossShort(s.downLossPct, hasSplit)}</td>
             <td class="text-right ${s.latePct >= 1.5 ? 'text-amber' : ''}">${s.latePct.toFixed(1)}%</td>
             <td class="text-right">${hasUdpLoss ? s.maxBurstTicks + 't' : 'Unmeasured'}</td>
           </tr>
@@ -4731,7 +4739,7 @@
       }
 
       // 2. Quiet Upload Packet Loss (UDP verified)
-      if (hasUdpLoss && idle.upLossPct >= 0.6 && idle.upLossPct >= idle.downLossPct * 1.5) {
+      if (hasUdpLoss && !idle.directionUnknown && idle.upLossPct >= 0.6 && idle.upLossPct >= idle.downLossPct * 1.5) {
         return makeResult({
           tone: 'bad',
           shortLabel: 'UPLOAD PACKET LOSS',
@@ -4804,10 +4812,26 @@
       // 7. Loaded Latency / Bufferbloat (Full Check only — R2 safe SQM advice)
       if (!isPure60) {
         const loadedMaxLoss = hasUdpLoss ? Math.max(dl ? dl.totalLossPct : 0, ul ? ul.totalLossPct : 0) : 0;
-        if (worstDelta >= 45 || (hasUdpLoss && loadedMaxLoss >= 1.2)) {
-          const isUploadWorse = ulDelta >= dlDelta;
-          const dirLabel = ulDelta >= 45 && dlDelta >= 45 ? 'Downloading & Uploading' : (isUploadWorse ? 'Uploading' : 'Downloading');
-          const lossOnlyTrigger = worstDelta < 45 && hasUdpLoss && loadedMaxLoss >= 1.2;
+        // Loss during a load phase does not establish packet direction or bufferbloat.
+        const lossThreshold = 1.2;
+        if (worstDelta < 45 && loadedMaxLoss >= lossThreshold) {
+          const duringDownload = dl.totalLossPct >= lossThreshold;
+          const duringUpload = ul.totalLossPct >= lossThreshold;
+          const phase = duringDownload && duringUpload ? 'Downloading & Uploading'
+            : duringDownload ? 'Downloading' : 'Uploading';
+          return makeResult({
+            tone: loadedMaxLoss >= 2 ? 'bad' : 'warn',
+            shortLabel: `LOADED PACKET LOSS (${phase.toUpperCase()})`,
+            statusPill: 'DROPS UNDER LOAD',
+            culpritLayer: 'PACKET LOSS UNDER LOAD',
+            headline: `Packet Loss While ${phase} (${formatLossPct(loadedMaxLoss)} peak)`,
+            observed: `Round-trip packet loss to <strong>${safeEndpointHtml}</strong> was ${formatLossPct(idle.totalLossPct)} at rest, ${formatLossPct(dl.totalLossPct)} during download and ${formatLossPct(ul.totalLossPct)} during upload.`,
+            explanations: 'Packets dropped under load without a large jump in median latency. This check cannot pinpoint the cause.',
+            nextAction: '<strong>Next check:</strong> Repeat on a wired connection with other transfers paused to see whether the same phase drops packets.',
+          });
+        }
+        if (worstDelta >= 45) {
+          const dirLabel = ulDelta >= 45 && dlDelta >= 45 ? 'Downloading & Uploading' : (ulDelta >= dlDelta ? 'Uploading' : 'Downloading');
           const loadedLossClause = hasUdpLoss
             ? (loadedMaxLoss > 0 ? ` and observed <strong>${formatLossPct(loadedMaxLoss, true)}</strong> loaded packet loss` : ' with 0.0% loaded packet loss')
             : ' (packet loss unmeasured under HTTPS fallback)';
@@ -4815,12 +4839,10 @@
 
           return makeResult({
             tone: worstDelta >= 120 || loadedMaxLoss >= 2.0 ? 'bad' : 'warn',
-            shortLabel: lossOnlyTrigger ? `LOADED PACKET LOSS (${dirLabel.toUpperCase()})` : 'BUFFERBLOAT UNDER LOAD',
-            statusPill: lossOnlyTrigger ? 'DROPS UNDER LOAD' : 'LOADED LATENCY SPIKE',
+            shortLabel: 'BUFFERBLOAT UNDER LOAD',
+            statusPill: 'LOADED LATENCY SPIKE',
             culpritLayer: 'ROUTER / MODEM QUEUE UNDER TRAFFIC',
-            headline: lossOnlyTrigger
-              ? `Packet Loss While ${dirLabel} (${formatLossPct(loadedMaxLoss, true)})`
-              : `Loaded Latency Spike (+${worstDelta.toFixed(0)} ms While ${dirLabel})`,
+            headline: `Loaded Latency Spike (+${worstDelta.toFixed(0)} ms While ${dirLabel})`,
             observed: `Quiet ping to <strong>${safeEndpointHtml}</strong> was <strong>${idle.median.toFixed(0)} ms</strong> (${safeLossDescHtml}), increasing by <strong>+${dlDelta.toFixed(0)} ms</strong> while downloading (${fmtMbps(dlMbps)} Mbps) and <strong>+${ulDelta.toFixed(0)} ms</strong> while uploading (${fmtMbps(ulMbps)} Mbps)${loadedLossClause}.`,
             explanations: `Large latency jumps that appear only under bandwidth saturation indicate unmanaged queuing (bufferbloat) in the router, modem, or local Wi-Fi link when traffic fills the pipe.`,
             nextAction: `<strong>Next check:</strong> ${sqm.html}`,
@@ -4864,13 +4886,14 @@
       }
 
       // 10. Clean / Stable Observations (Stability-only vs HTTPS Fallback vs Full UDP)
+      const symptom = summary.symptom || selectedSymptom;
       const symptomNextAction = (() => {
-        if (selectedSymptom === 'rubberband' || selectedSymptom === 'hitreg') {
+        if (symptom === 'rubberband' || symptom === 'hitreg') {
           return isPure60
             ? `<strong>Next check:</strong> Unloaded timing looked clean across 60s. Between matches, run the <strong>30s Full Load Check</strong> to rule out bufferbloat under traffic, and enable CS2 <em>Settings → Game → Telemetry</em> to check for local frame-time spikes.`
             : `<strong>Next check:</strong> Enable CS2 <em>Settings → Game → Telemetry</em> to check for local PC <strong>Frame Time ms</strong> spikes, or run the <strong>60s Safe Mid-Match Stability Check</strong> if stutters happen intermittently.`;
         }
-        if (selectedSymptom === 'highping') {
+        if (symptom === 'highping') {
           return `<strong>Next check:</strong> Open <button type="button" class="inline-link-btn" onclick="openTechDetails('tech-route-section')">Technical Details</button>, select your match hub, and run the optional <em>~25s Windows Trace</em> to check the route to that city.`;
         }
         return isPure60
@@ -4902,7 +4925,7 @@
           headline: `Timing & Load Clean · Packet Loss Unmeasured (${idle.median.toFixed(0)} ms to ${safeEndpointHtml})`,
           observed: `Measured via HTTPS fallback to <strong>${safeEndpointHtml}</strong>: <strong>${idle.median.toFixed(0)} ms</strong> median (${idle.p99.toFixed(0)} ms p99, <strong>${idle.jitter.toFixed(1)} ms</strong> jitter), DL <strong>+${dlDelta.toFixed(0)} ms</strong> (${fmtMbps(dlMbps)} Mbps), UL <strong>+${ulDelta.toFixed(0)} ms</strong> (${fmtMbps(ulMbps)} Mbps). <strong>Packet loss unmeasured (HTTPS fallback)</strong>.`,
           explanations: `Timing and loaded latency remained low, but a full CS2 suitability grade is withheld because WebRTC UDP was unavailable and packet loss could not be measured.`,
-          nextAction: `<strong>Next check:</strong> If UDP is blocked by a VPN, firewall, or strict NAT, re-test with UDP 40000 permitted to verify 64-tick packet loss. ${selectedSymptom === 'highping' ? 'For a specific match city, use the optional ~25s Windows Trace in Technical Details.' : ''}`,
+          nextAction: `<strong>Next check:</strong> If UDP is blocked by a VPN, firewall, or strict NAT, re-test with UDP 40000 permitted to verify 64-tick packet loss. ${symptom === 'highping' ? 'For a specific match city, use the optional ~25s Windows Trace in Technical Details.' : ''}`,
         });
       }
 
@@ -4952,7 +4975,7 @@
           : 'HTTPS Edge Fallback (~7 Hz timing probes; packet loss unmeasured)';
 
       const idleLossTxt = summary.hasUdpLoss
-        ? `Loss: ${formatLossPct(summary.idle.totalLossPct, true)} total (↑ ${formatLossPct(summary.idle.upLossPct, true)} / ↓ ${formatLossPct(summary.idle.downLossPct, true)} | Max Burst: ${summary.idle.maxBurstTicks} ticks)`
+        ? `Loss: ${formatLossPct(summary.idle.totalLossPct, true)} total (${formatLossSplit(summary.idle)} | Max Burst: ${summary.idle.maxBurstTicks} ticks)`
         : 'Packet loss unmeasured (HTTPS fallback)';
 
       let loadLines;
@@ -5023,7 +5046,7 @@
       const incPrefix = !pv.allRequiredValid ? '[INCOMPLETE · GRADE WITHHELD] ' : '';
       const gradeTxt = grade.withheld ? `Grade ${grade.caption}` : `Grade ${grade.letter}${isPure60 ? ' (Stability)' : ''}`;
       const lossTxt = summary.hasUdpLoss
-        ? `Loss ${formatLossPct(summary.idle.totalLossPct, true)} (↑${formatLossPct(summary.idle.upLossPct, true)}/↓${formatLossPct(summary.idle.downLossPct, true)})`
+        ? `Loss ${formatLossPct(summary.idle.totalLossPct, true)} (${formatLossSplit(summary.idle)})`
         : 'Packet loss unmeasured (HTTPS fallback)';
       const loadTxt = isPure60
         ? 'Load skipped (60s safe mid-match)'
@@ -5062,7 +5085,7 @@
       }
 
       if (hasUdpLoss) {
-        parts.push(`Packet loss: ${formatLossPct(idle.totalLossPct, true)} quiet (↑ ${formatLossPct(idle.upLossPct, true)} / ↓ ${formatLossPct(idle.downLossPct, true)}, max burst ${idle.maxBurstTicks} ticks)`);
+        parts.push(`Packet loss: ${formatLossPct(idle.totalLossPct, true)} quiet (${formatLossSplit(idle)}, max burst ${idle.maxBurstTicks} ticks)`);
       } else {
         parts.push('Packet loss: unmeasured (HTTPS fallback)');
       }
@@ -5303,7 +5326,7 @@
       if (summary.hasUdpLoss) {
         const badLoss = summary.idle.totalLossPct >= 0.5;
         const warnLoss = summary.idle.totalLossPct > 0 && summary.idle.totalLossPct < 0.5;
-        scLoss.textContent = `↑ ${formatLossShort(summary.idle.upLossPct, true)} / ↓ ${formatLossShort(summary.idle.downLossPct, true)}`;
+        scLoss.textContent = formatLossSplit(summary.idle);
         scLoss.className = `check-val font-mono tabular ${badLoss ? 'text-rose' : (warnLoss ? 'text-amber' : 'text-emerald')}`;
       } else {
         scLoss.textContent = 'Unmeasured (HTTPS fallback)';
@@ -5526,7 +5549,7 @@
         {
           k: 'PACKET LOSS',
           v: formatLossShort(s.idle.totalLossPct, s.hasUdpLoss),
-          sub: s.hasUdpLoss ? `↑${formatLossShort(s.idle.upLossPct, true)} · ↓${formatLossShort(s.idle.downLossPct, true)}` : 'HTTPS fallback',
+          sub: s.hasUdpLoss ? formatLossSplit(s.idle) : 'HTTPS fallback',
           c: !s.hasUdpLoss ? '#CBD5E1' : (s.idle.totalLossPct >= 0.5 ? '#FB7185' : (s.idle.totalLossPct > 0 ? '#FBBF24' : '#34D399')),
         },
         { k: 'JITTER', v: `${s.idle.jitter.toFixed(1)} ms`, sub: `${s.idle.latePct.toFixed(1)}% late ticks`, c: '#F8FAFC' },
