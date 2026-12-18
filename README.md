@@ -50,7 +50,7 @@ B2B trading card distributor sheets use messy 14-column exports that break if up
 
 ## Death Receipts
 
-Open `receipts.html` offline or visit `/receipts#r09` on the site. Pick a player and a round to inspect the opening shot. Compare lobby shows movement flags out of eligible deaths. The first three shots appear in the chart, with the full burst under Technical details. Only the first shot gets a movement check. Load local parser v3 JSON for opening range and adjacent-tick verification. A movement flag requires both speeds above the review line. Borderline openings are eligible but unflagged for movement. Incomplete readings are excluded. Legacy v1 and v2 files retain their original flags. Keep the standalone parser mockup in sync.
+Open `receipts.html` offline or visit `/receipts`. The original Anubis match has three featured links, `#r09` (shot while moving), `#borderline` (only one reading exceeded the review line) and `#quick-switch` (AWP to knife). Loading local JSON hides these examples until you reset the sample. Pick a player and a round to inspect the opening shot. Compare lobby shows movement flags out of eligible deaths. The chart shows up to three shots. Technical details includes the full burst. For a likely sniper quick-switch with known timings, the switch timeline takes the place of the chart and the chart moves to Technical details. Only the first shot gets a movement check. Load local parser v3 JSON for opening range and adjacent-tick verification. A movement flag requires both speeds above the review line. Borderline openings are eligible but unflagged for movement. Incomplete readings are excluded. Legacy v1 and v2 files retain their original flags. Keep the standalone parser mockup in sync.
 
 ## Offline demo tests
 

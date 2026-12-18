@@ -342,3 +342,25 @@ test('Receipts v3 validates the adjacent reading, including crossing and unavail
   d.adjacent_speed_u='89';
   assert.equal(parse().ok,false);
 });
+
+test('Featured Anubis links pair a confirmed movement flag with a borderline opening and an exempt switch', () => {
+  const ctx = page('receipts');
+  const match = vm.runInContext("activeData = normalizeMatchData(RECEIPTS_DATA, 'p', true)", ctx);
+  const items = ctx.featuredReceipts(match);
+  assert.deepEqual(Array.from(items, item => [item.hash, item.death.round, item.mode]), [
+    ['#r09', 9, 'flags'], ['#borderline', 5, 'borderline'], ['#quick-switch', 27, 'all']
+  ]);
+  const [moving, borderline, quick] = items.map(item => item.death);
+  assert.equal(moving.place, borderline.place);
+  assert.deepEqual(Array.from([moving, borderline], d => [
+    d.shots[0].weapon, d.shots[0].speed_u, d.adjacent_speed_u, d.movement_check,
+    d.flags.includes('FAILED_COUNTER_STRAFE')
+  ]), [['ak47', 212, 205, 'over', true], ['ak47', 90, 65, 'borderline', false]]);
+  assert.match(ctx.evidence(borderline), /Only one reading exceeded 88 u\/s/);
+  assert.equal(ctx.switchSequence(moving), '');
+  assert.equal(ctx.hasMechanicalFlag(quick), false);
+  assert.match(ctx.evidence(quick), /No knife flag/);
+  assert.match(ctx.switchSequence(quick), /203 ms.*AWP fired.*141 ms.*Knife equipped.*0 ms.*Death/);
+  assert.equal(ctx.switchSequence({...quick, equipment:{...quick.equipment, equipped_ms:250}}), '');
+  assert.equal(ctx.switchSequence({...quick, shots:[{...quick.shots[0], ms_before:-1001}]}), '');
+});
