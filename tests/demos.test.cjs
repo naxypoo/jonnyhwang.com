@@ -261,7 +261,7 @@ test('Receipts counts each death once per filter even with stale totals or repea
   assert.equal(p.flag_counts.FAILED_COUNTER_STRAFE, 1);
   const match = vm.runInContext("normalizeMatchData(RECEIPTS_DATA, 'p', true)", ctx);
   assert.equal(match.players.flatMap(player => player.deaths).length, 206);
-  assert.equal(match.players.reduce((n, player) => n + ctx.flaggedDeathCount(player), 0), 44);
+  assert.equal(match.players.reduce((n, player) => n + ctx.flaggedDeathCount(player), 0), 41);
   for (const player of match.players) {
     for (const [flag, count] of Object.entries(player.flag_counts)) {
       assert.equal(count, player.deaths.filter(d => d.flags.includes(flag)).length);
@@ -269,21 +269,24 @@ test('Receipts counts each death once per filter even with stale totals or repea
   }
 });
 
-test('Receipts v2 keeps the opening, flags only eligible deaths and explains the chart', () => {
+test('Receipts v3 keeps the opening, flags only eligible deaths and explains the chart', () => {
   const ctx = page('receipts');
   const input = vm.runInContext('JSON.stringify(RECEIPTS_DATA)',ctx);
   const result = ctx.parseAndValidateReceiptsJson(input);
   assert.ok(result.ok, result.error);
   const rows = result.data.players.flatMap(p=>p.deaths);
   assert.equal(rows.filter(d=>d.shots.length>6).length,30);
-  assert.equal(rows.filter(d=>['over','borderline','within'].includes(d.movement_check)).length,91);
-  assert.equal(rows.filter(d=>d.movement_check==='over').length,31);
+  assert.equal(rows.filter(d=>['over','borderline','within'].includes(d.movement_check)).length,93);
+  assert.equal(rows.filter(d=>d.movement_check==='over').length,28);
+  assert.equal(rows.filter(d=>d.movement_check==='borderline').length,9);
   assert.equal(rows.filter(d=>d.equipment?.switch_status==='likely').length,2);
   assert.ok(rows.filter(d=>d.after_round_end).every(d=>!ctx.hasMechanicalFlag(d)));
   const r24 = rows.find(d=>d.round===24 && d.shots.length===10 && d.shots[0].speed_u===165);
   assert.equal(r24.movement_check,'over');
   vm.runInContext('activeData = RECEIPTS_DATA',ctx);
   const featured = rows.find(d=>d.round===9 && d.shots[0]?.speed_u===212);
+  assert.equal(featured.adjacent_speed_u,205);
+  assert.equal(featured.engage_dist_u,491);
   const graph = ctx.chart(featured);
   assert.match(graph,/27<small> u\/s/);
   assert.match(graph,/27&nbsp;dmg/);
@@ -307,5 +310,35 @@ test('Receipts v2 rejects conflicting evidence and keeps unknown velocity distin
   d.shots[0].speed_u=95;
   assert.equal(parse().ok,true);
   d.after_round_end=true;
+  assert.equal(parse().ok,false);
+});
+
+test('Receipts v3 validates the adjacent reading, including crossing and unavailable cases', () => {
+  const ctx = page('receipts');
+  const d = {round:10,tick:300,engage_dist_u:883,adjacent_speed_u:87,
+    flags:[],movement_check:'borderline',shots:[{tick:286,ms_before:-219,
+      weapon:'ak47',speed_u:115,threshold_u:73,posture:'STAND'}]};
+  const parse = () => ctx.parseAndValidateReceiptsJson(JSON.stringify({schema_version:3,players:[{name:'Test',deaths:[d]}]}));
+  assert.equal(parse().ok,true);
+  vm.runInContext('activeData = RECEIPTS_DATA',ctx);
+  assert.match(ctx.evidence(d),/Only one reading/);
+  assert.match(ctx.verification(d),/87 u\/s/);
+  assert.match(ctx.verification(d),/883 u/);
+  assert.match(ctx.chart(d),/column borderline/);
+  d.flags=['FAILED_COUNTER_STRAFE'];
+  assert.equal(parse().ok,false);
+  d.movement_check='over';
+  assert.equal(parse().ok,false);
+  d.adjacent_speed_u=89;
+  assert.equal(parse().ok,true);
+  d.engage_dist_u=350;
+  assert.equal(parse().ok,false);
+  d.engage_dist_u=351;
+  d.adjacent_speed_u=null;
+  assert.equal(parse().ok,false);
+  d.flags=[];
+  d.movement_check='unverified_motion';
+  assert.equal(parse().ok,true);
+  d.adjacent_speed_u='89';
   assert.equal(parse().ok,false);
 });
