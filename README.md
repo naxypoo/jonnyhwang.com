@@ -48,6 +48,10 @@ B2B trading card distributor sheets use messy 14-column exports that break if up
 
 ---
 
+## Death Receipts
+
+Open `receipts.html` offline or visit `/receipts#r09` on the site. Pick a player and a round to inspect the opening shot. Compare lobby shows movement flags out of eligible deaths. The first three shots appear in the chart, with the full burst under Technical details. Only the first shot gets a movement check. Load local parser v2 JSON for updated rules. Legacy v1 files keep their original flags. Keep the standalone parser mockup in sync.
+
 ## Offline demo tests
 
 Run `node --test tests/demos.test.cjs` from the repository root with Node.js 22 or later. The tests exercise the inline page scripts with synthetic data and mocked transfers. They require no packages, network access or store connection.
