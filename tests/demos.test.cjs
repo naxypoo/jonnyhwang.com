@@ -356,11 +356,27 @@ test('Featured Anubis links pair a confirmed movement flag with a borderline ope
     d.shots[0].weapon, d.shots[0].speed_u, d.adjacent_speed_u, d.movement_check,
     d.flags.includes('FAILED_COUNTER_STRAFE')
   ]), [['ak47', 212, 205, 'over', true], ['ak47', 90, 65, 'borderline', false]]);
-  assert.match(ctx.evidence(borderline), /Only one reading exceeded 88 u\/s/);
+  assert.match(ctx.evidence(borderline), /Opening speed was 90 u\/s.*adjacent tick measured 65 u\/s.*Only one reading exceeded 88 u\/s/);
   assert.equal(ctx.switchSequence(moving), '');
   assert.equal(ctx.hasMechanicalFlag(quick), false);
   assert.match(ctx.evidence(quick), /No knife flag/);
   assert.match(ctx.switchSequence(quick), /203 ms.*AWP fired.*141 ms.*Knife equipped.*0 ms.*Death/);
   assert.equal(ctx.switchSequence({...quick, equipment:{...quick.equipment, equipped_ms:250}}), '');
   assert.equal(ctx.switchSequence({...quick, shots:[{...quick.shots[0], ms_before:-1001}]}), '');
+});
+
+test('Only a checked opening uses verdict colors, even when a later shot crosses the line', () => {
+  const ctx = page('receipts');
+  const match = vm.runInContext("activeData = normalizeMatchData(RECEIPTS_DATA, 'p', true)", ctx);
+  for (const d of match.players.flatMap(player => player.deaths)) {
+    const bars = Array.from(ctx.chart(d).matchAll(/class="column (\w+)"/g), m => m[1]);
+    assert.equal(bars.length, Math.min(3, d.shots.length));
+    bars.forEach((tone, i) => assert.equal(tone, i === 0 && ['within', 'over', 'borderline'].includes(d.movement_check) ? d.movement_check : 'neutral'));
+    if (d.movement_check === 'borderline') {
+      const evidence = ctx.evidence(d);
+      assert.ok(evidence.includes(d.shots[0].speed_u + ' u/s'));
+      assert.ok(evidence.includes(d.adjacent_speed_u + ' u/s'));
+      assert.match(evidence, /No movement flag/);
+    }
+  }
 });
