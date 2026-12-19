@@ -380,3 +380,81 @@ test('Only a checked opening uses verdict colors, even when a later shot crosses
     }
   }
 });
+
+test('Receipts chart marks the adjacent tick on eligible v3 openings and omits it for v2/context charts', () => {
+  const ctx = page('receipts');
+  const match = vm.runInContext("activeData = normalizeMatchData(RECEIPTS_DATA, 'p', true)", ctx);
+  const items = ctx.featuredReceipts(match);
+  const borderline = items.find(ex => ex.hash === '#borderline').death;
+  const borderlineChart = ctx.chart(borderline);
+  assert.match(borderlineChart, /class="adj-marker"/);
+  assert.doesNotMatch(borderlineChart, /class="adj-stem"/);
+  assert.match(borderlineChart, /Flag above 88 u\/s \(both\)/);
+  assert.match(borderlineChart, /Prev tick 65 u\/s/);
+  assert.match(borderlineChart, /previous tick 65 u\/s/);
+
+  const risingAdj = match.players.flatMap(p => p.deaths).find(d => d.round === 29 && d.shots[0]?.speed_u === 73 && d.adjacent_speed_u === 85);
+  assert.ok(risingAdj);
+  const risingChart = ctx.chart(risingAdj);
+  assert.match(risingChart, /class="adj-stem"/);
+  assert.match(risingChart, /class="adj-marker"/);
+  assert.match(risingChart, /Prev tick 85 u\/s/);
+  assert.match(risingChart, /bottom:calc\([^)]+\+ 7px\)/);
+
+  const closeFight = match.players.flatMap(p => p.deaths).find(d => d.movement_check === 'close' && d.shots.length > 0);
+  assert.doesNotMatch(ctx.chart(closeFight), /adj-marker|Prev tick/);
+
+  vm.runInContext('activeData = { schema_version: 2 }', ctx);
+  const v2Chart = ctx.chart({ ...borderline, adjacent_speed_u: null });
+  assert.match(v2Chart, /Flag above 88 u\/s<\/span>/);
+  assert.doesNotMatch(v2Chart, /\(both\)|adj-marker|Prev tick/);
+});
+
+test('Receipts eyebrow tone, list heading scope, live status, and mobile focus fallback stay truthful', () => {
+  const ctx = page('receipts');
+  const match = vm.runInContext("activeData = normalizeMatchData(RECEIPTS_DATA, 'p', true)", ctx);
+  const items = ctx.featuredReceipts(match);
+  const [moving, borderline, quick] = items.map(item => item.death);
+  const within = match.players.flatMap(p => p.deaths).find(d => d.movement_check === 'within' && !ctx.hasMechanicalFlag(d));
+  const neutral = match.players.flatMap(p => p.deaths).find(d => d.movement_check === 'close' && !ctx.hasMechanicalFlag(d));
+
+  assert.equal(ctx.receiptTone(moving), 'over');
+  assert.equal(ctx.receiptTone(borderline), 'borderline');
+  assert.equal(ctx.receiptTone(quick), 'clear');
+  assert.equal(ctx.receiptTone(within), 'clear');
+  assert.equal(ctx.receiptTone(neutral), 'neutral');
+
+  vm.runInContext("viewMode = 'flags'", ctx);
+  assert.equal(ctx.listHeading(4), 'Flagged · 4');
+  vm.runInContext("viewMode = 'borderline'", ctx);
+  assert.equal(ctx.listHeading(2), 'Borderline · 2');
+  vm.runInContext("viewMode = 'all'", ctx);
+  assert.equal(ctx.listHeading(18), 'All deaths · 18');
+
+  const status = ctx.receiptStatusText(items[0].player, moving);
+  assert.doesNotMatch(status, /<[^>]+>/);
+  assert.match(status, /R09.*Moving too fast on shot one\./);
+
+  const focused = [];
+  const sidebarBtn = { getClientRects: () => [{}], focus: () => focused.push('sidebar') };
+  const hiddenSidebarBtn = { getClientRects: () => [], focus: () => focused.push('hidden-sidebar') };
+  const mobilePicker = { getClientRects: () => [{}], focus: () => focused.push('mobile-picker') };
+
+  ctx.document = {
+    querySelector: () => sidebarBtn,
+    getElementById: id => id === 'mobile-picker' ? mobilePicker : null,
+  };
+  ctx.focusSelectedPlayer('p04');
+  ctx.document.querySelector = () => hiddenSidebarBtn;
+  ctx.focusSelectedPlayer('p04');
+  assert.deepEqual(focused, ['sidebar', 'mobile-picker']);
+
+  const html = readFileSync(join(__dirname, '..', 'receipts.html'), 'utf8');
+  assert.match(html, /<section id="receipt" aria-label="Selected death receipt"><\/section>/);
+  assert.match(html, /<div id="receipt-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"><\/div>/);
+  assert.equal((html.match(/:root\s*\{/g) || []).length, 1);
+  assert.doesNotMatch(html, /--m-(move|slight|util|xfire|air)-/);
+  assert.match(html, /\.tool-btn\.copied\s*\{/);
+  assert.match(html, /\.tool-btn\.copy-error\s*\{/);
+  assert.match(html, /#compare-table th:first-child,\s*#compare-table td:first-child\s*\{[^}]*position:\s*sticky/);
+});
