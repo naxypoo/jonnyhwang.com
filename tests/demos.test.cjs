@@ -99,13 +99,101 @@ test('Bufferbloat upload ladder scales to 16 MB, caps on 413, and fits tail chun
   assert.ok(ladder[tailIdx] <= 4194304);
 });
 
-test('Bufferbloat Auto probe prefers Cloudflare flagship edge and shards dedicated streams', async () => {
+test('Bufferbloat Auto keeps the latency host separate from the transfer host', async () => {
+  const urls = [];
+  const badge = { setAttribute() {} };
   const ctx = page('bufferbloat', {
-    fetch: async () => ({ ok: true, text: async () => 'ok' }),
+    URL, document: { getElementById: () => badge },
+    performance: { now: () => 100, getEntriesByName: () => [{ requestStart: 20, responseStart: 32 }] },
+    fetch: async url => {
+      urls.push(url);
+      const host = new URL(url).host;
+      return { ok: !host.match(/^speed[1-4]/), text: async () => host === 'jonnyhwang.com' ? 'colo=MIA\n' : 'ok' };
+    },
   });
-  vm.runInContext('hasSameOriginTrace = true; config.probeTarget = "auto";', ctx);
-  assert.equal(await ctx.selectProbeMode(new AbortController().signal), 'cf-zero-probe');
+  ctx.window.location = new URL('https://jonnyhwang.com/bufferbloat');
+  const signal = new AbortController().signal;
+  assert.equal(await ctx.resolveBackend(signal, 0), 'https://speed.jonnyhwang.com');
+  assert.match(badge.textContent, /Probe: jonnyhwang.com · MIA/);
+  assert.equal(await ctx.measureSingleRtt(signal, 0), 12);
+  assert.match(urls.at(-1), /^https:\/\/jonnyhwang\.com\/cdn-cgi\/trace\?r=/);
+  assert(!urls.some(url => url.includes('speed.cloudflare.com')));
+  ctx.setAdvisory = () => {};
+  assert(ctx.triggerWorkerFailoverIfNeeded('https://speed.jonnyhwang.com', 'stalled', 0, signal));
+  assert.equal(ctx.getStreamBaseUrl(0), 'https://speed.cloudflare.com');
+  assert.equal(await ctx.measureSingleRtt(signal, 0), 12);
+  assert.equal(new URL(urls.at(-1)).hostname, 'jonnyhwang.com');
+  assert.equal(ctx.selectProbeMode('https://jonnyhwang.com:8443/load'), 'isolated-cf');
+  vm.runInContext('detectedColo = ""', ctx);
+  assert.equal(ctx.selectProbeMode('https://speed.jonnyhwang.com'), 'isolated-cf');
+});
 
+test('Bufferbloat checks the actual load backend before choosing a fallback probe', async () => {
+  let sameOriginWorker = true;
+  const ctx = page('bufferbloat', {
+    URL, document: { getElementById: () => null },
+    fetch: async url => {
+      const { hostname, pathname } = new URL(url);
+      const trace = pathname === '/cdn-cgi/trace';
+      return {
+        ok: trace || (hostname === 'jonnyhwang.com' && sameOriginWorker),
+        text: async () => trace ? 'colo=MIA\n' : 'ok',
+      };
+    },
+  });
+  ctx.window.location = new URL('https://jonnyhwang.com/bufferbloat');
+  const signal = new AbortController().signal;
+  assert.equal(await ctx.resolveBackend(signal, 0), 'https://jonnyhwang.com');
+  assert.match(ctx.probeLabel(), /1\.1\.1\.1 · elapsed/);
+  sameOriginWorker = false;
+  assert.equal(await ctx.resolveBackend(signal, 0), 'https://speed.cloudflare.com');
+  assert.match(ctx.probeLabel(), /jonnyhwang.com · MIA/);
+  vm.runInContext('config.backend = "custom"; config.customUrl = "https://test.example/path/"', ctx);
+  assert.equal(await ctx.resolveBackend(signal, 0), 'https://test.example/path');
+  assert.match(ctx.probeLabel(), /jonnyhwang.com · MIA/);
+  vm.runInContext('config.probeTarget = "1111"', ctx);
+  assert.equal(await ctx.resolveBackend(signal, 0), 'https://test.example/path');
+  assert.match(ctx.probeLabel(), /1\.1\.1\.1 · elapsed/);
+});
+
+test('Bufferbloat rejects errors, delayed timing gaps and location changes without swapping probes', async () => {
+  let response = { ok: true, text: async () => 'colo=MIA\r\n' };
+  let calls = 0;
+  const timing = { requestStart: 30, responseStart: 486 };
+  const ctx = page('bufferbloat', {
+    performance: { now: () => 3000, getEntriesByName: () => ++calls === 2 ? [timing] : [] },
+    fetch: async () => response,
+  });
+  ctx.window.location = new URL('https://jonnyhwang.com/');
+  const state = vm.runInContext('resolvedProbeMode = "same-origin-trace"; detectedColo = "MIA"; state', ctx);
+  const measure = () => ctx.measureSingleRtt(new AbortController().signal, 0);
+  assert.equal(await measure(), 456); // Keep real spikes even when the timing arrives one tick late.
+  await assert.rejects(measure(), /first-byte/);
+  response = { ok: true, text: async () => '<html>not a trace</html>' };
+  await assert.rejects(measure(), /Invalid trace/);
+  response = { ok: true, text: async () => 'colo=ATL\n' };
+  await assert.rejects(measure(), /location changed/);
+  assert.equal(state.probeChangedColo, true);
+  const result = ctx.evaluateRun({
+    mode: 'live', probeChangedColo: state.probeChangedColo, idleRtts: samples(12),
+    dlRtts: samples(12), ulRtts: samples(12), dlActiveWindows: 5, dlBytes: 10000000,
+    ulBytes: 10000000, dlMbps: 8, ulMbps: 8, ulConfirmedCount: 10,
+  });
+  assert.equal(result.status, 'incomplete');
+  assert.equal(result.grade, null);
+  assert.equal(result.dlDelta, null);
+  assert.equal(result.ulDelta, null);
+  assert.match(result.peakSpike.summaryText, /changed data centers/);
+  vm.runInContext('config.probeTarget = "cf-zero"; resolvedProbeMode = selectProbeMode(DEDICATED_WORKER_URL)', ctx);
+  for (const status of [429, 503]) {
+    response = { ok: false, status };
+    await assert.rejects(measure(), /Probe failed/);
+    assert.equal(vm.runInContext('resolvedProbeMode', ctx), 'cf-zero-probe');
+  }
+});
+
+test('Bufferbloat keeps dedicated stream sharding independent of the selected probe', () => {
+  const ctx = page('bufferbloat');
   vm.runInContext('resolvedBaseUrl = DEDICATED_WORKER_URL; resolvedWorkerShards = [];', ctx);
   assert.equal(ctx.getStreamBaseUrl(0), 'https://speed.jonnyhwang.com');
   assert.equal(ctx.getStreamBaseUrl(3), 'https://speed.jonnyhwang.com');

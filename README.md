@@ -58,6 +58,8 @@ Run `node --test tests/demos.test.cjs` from the repository root with Node.js 22 
 
 The Bufferbloat test requires received data in at least four of five equal download intervals before it can grade a live run. This checks for sustained activity while allowing a brief interruption. The gaming indicator describes added delay under load. Baseline ping is shown separately.
 
+In Bufferbloat Lab, Auto measures time to first byte on the site’s Cloudflare `/cdn-cgi/trace` when the transfer host is different. A data center change prevents grading. If the trace is unavailable or the hosts match, Auto uses elapsed time to 1.1.1.1 for the whole run. That cross-origin measurement cannot verify HTTP status. The public speed.cloudflare.com probe is available manually. This choice is independent of the bulk transfer backend and its failover.
+
 ## Run Locally
 
 ```bash

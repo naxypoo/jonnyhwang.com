@@ -113,6 +113,23 @@
       justify-content: space-between;
       gap: 0.5rem;
     }
+    @media (max-width: 1023px) {
+      .header-inner:has(#endpoint-badge[data-live]) {
+        height: auto;
+        min-height: 4rem;
+        padding-top: .45rem;
+        padding-bottom: 2.4rem;
+        position: relative;
+      }
+      #endpoint-badge[data-live] {
+        position: absolute;
+        inset: auto .75rem .3rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.3;
+        max-height: 2.6em;
+      }
+    }
     .brand-mark {
       display: none;
       width: 2.25rem;
@@ -368,7 +385,7 @@
           </h1>
 
           <p class="text-sm text-slate-400 leading-relaxed">
-            Measures your idle ping, then saturates both download and upload with parallel streams while probing latency every <span id="probe-interval-label" class="font-mono text-slate-200">200ms</span> to reveal hidden router queue spikes.
+            Measures idle HTTP latency, then runs parallel downloads and uploads while checking latency every <span id="probe-interval-label" class="font-mono text-slate-200">200ms</span> to show how it changes under load.
           </p>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -744,7 +761,7 @@
         <span class="font-mono text-[11px] text-slate-400">No bulk probes on page load · No ISP lookup</span>
       </div>
       <p class="leading-relaxed text-slate-400">
-        <span class="text-slate-200 font-medium">Live endpoints:</span> Bulk transfers start only when you press <span class="font-mono text-slate-200">Start Bufferbloat Test</span> in live mode. Default <span class="font-mono text-slate-200">Auto</span> mode uses <span class="font-mono text-slate-200">speed.jonnyhwang.com</span> (<span class="font-mono text-slate-200">/__down</span>, <span class="font-mono text-slate-200">/__up</span>) with automatic failover to <span class="font-mono text-slate-200">speed.cloudflare.com</span>, and lightweight RTT probes to <span class="font-mono text-slate-200">/cdn-cgi/trace</span>, <span class="font-mono text-slate-200">speed.cloudflare.com/__down?bytes=0</span>, or <span class="font-mono text-slate-200">1.1.1.1/cdn-cgi/trace</span>. Demo modes run locally with zero network traffic.
+        <span class="text-slate-200 font-medium">Live endpoints:</span> Bulk transfers start only when you press <span class="font-mono text-slate-200">Start Bufferbloat Test</span> in live mode. Default <span class="font-mono text-slate-200">Auto</span> mode uses <span class="font-mono text-slate-200">speed.jonnyhwang.com</span> (<span class="font-mono text-slate-200">/__down</span>, <span class="font-mono text-slate-200">/__up</span>) with automatic failover to <span class="font-mono text-slate-200">speed.cloudflare.com</span>, and measures latency with the site’s <span class="font-mono text-slate-200">/cdn-cgi/trace</span> on a separate host from the transfers. If unavailable or sharing the transfer host, Auto uses elapsed request time to 1.1.1.1. The probe stays fixed throughout the run. Demo modes run locally with zero network traffic.
       </p>
       <p class="leading-relaxed text-slate-400">
         <span class="text-slate-200 font-medium">Local browser storage:</span> Preferences (<span class="font-mono text-slate-200">bb_config_v1</span>) and up to 12 completed runs (<span class="font-mono text-slate-200">bb_history_v1</span>) stay in <span class="font-mono text-slate-200">localStorage</span> on this device. Use <span class="font-mono text-slate-200">Clear history</span> above to delete stored runs at any time.
@@ -824,9 +841,9 @@
         <div>
           <label for="cfg-probe-target" class="block font-mono text-[11px] text-slate-300 mb-1.5">Latency Probe Target</label>
           <select id="cfg-probe-target" class="w-full rounded-xl bg-surface-950 border border-white/15 px-3 py-2.5 text-slate-200 font-mono outline-none">
-            <option value="auto">Auto (Native /cdn-cgi/trace — Lowest Overhead)</option>
-            <option value="cf-zero">Isolated Cloudflare Edge (speed.cloudflare.com)</option>
-            <option value="1111">Cloudflare 1.1.1.1 (no-cors fallback)</option>
+            <option value="auto">Auto (site trace or 1.1.1.1 fallback)</option>
+            <option value="cf-zero">Public speed.cloudflare.com (manual)</option>
+            <option value="1111">1.1.1.1 (elapsed time)</option>
           </select>
         </div>
       </div>
@@ -1034,8 +1051,7 @@ export default {
 
     let resolvedBaseUrl = PUBLIC_CF_URL;
     let resolvedWorkerShards = [];
-    let resolvedProbeMode = 'isolated-cf'; // 'same-origin-trace' | 'cf-zero-probe' | 'isolated-cf' | 'backend'
-    let hasSameOriginTrace = false;
+    let resolvedProbeMode = 'isolated-cf';
     let detectedColo = '';
 
     // Monotonic run identity & strict lifecycle state
@@ -1062,6 +1078,7 @@ export default {
 
     function createEmptyState() {
       return {
+        probeChangedColo: false,
         startTime: 0,
         phase: 'idle',
         timeline: [],        // { tSec, phase, rtt, mbps }
@@ -1553,11 +1570,11 @@ export default {
 
         const rightLabel = run.isDemo
           ? `${run.demoLabel}  ·  jonnyhwang.com/bufferbloat`
-          : (run.serverLabel ? `${run.serverLabel}  ·  jonnyhwang.com/bufferbloat` : 'jonnyhwang.com/bufferbloat');
+          : (run.serverLabel || 'jonnyhwang.com/bufferbloat');
         ctx.font = '600 15px "JetBrains Mono", ui-monospace, monospace';
         ctx.fillStyle = '#CBD5E1';
         ctx.textAlign = 'right';
-        ctx.fillText(rightLabel, W - padX, 78);
+        ctx.fillText(rightLabel, W - padX, 78, W - padX * 2 - (run.isDemo ? 375 : 190));
 
         // Headline + Tail-spike summary
         ctx.textAlign = 'left';
@@ -1745,6 +1762,7 @@ export default {
     function updateIdleEndpointBadge() {
       const badge = document.getElementById('endpoint-badge');
       if (!badge) return;
+      badge.removeAttribute('data-live');
       const modeEl = document.getElementById('run-mode');
       const mode = modeEl ? modeEl.value : 'live';
       const meta = getModeMetadata(mode);
@@ -1882,37 +1900,25 @@ export default {
     // ------------------------------------------------------------
     // 3. On-Demand Backend & Isolated Probe Discovery (Live Start Only)
     // ------------------------------------------------------------
+    function probeLabel() {
+      if (resolvedProbeMode === 'same-origin-trace') {
+        const colo = state.probeChangedColo ? 'location changed' : detectedColo;
+        return `Probe: ${window.location.host} · ${colo} · TTFB`;
+      }
+      return resolvedProbeMode === 'cf-zero-probe'
+        ? 'Probe: speed.cloudflare.com · TTFB'
+        : 'Probe: 1.1.1.1 · elapsed';
+    }
+
     function updateEndpointBadge(targetLabel) {
       const badge = document.getElementById('endpoint-badge');
       if (!badge) return;
-      const probeLabel = resolvedProbeMode === 'same-origin-trace'
-        ? 'Native Edge TTFB'
-        : resolvedProbeMode === 'cf-zero-probe'
-          ? 'Isolated CF Edge TTFB'
-          : resolvedProbeMode === 'isolated-cf'
-            ? 'Isolated 1.1.1.1 Probe'
-            : 'Backend Probe';
-      const coloSuffix = detectedColo ? ` · PoP ${detectedColo}` : '';
-      badge.textContent = `Target: ${targetLabel}${coloSuffix} · ${probeLabel}`;
+      badge.setAttribute('data-live', '');
+      badge.textContent = `Load: ${targetLabel} · ${probeLabel()}`;
     }
 
-    async function selectIsolatedProbeForCustomEdge(parentSignal) {
-      const linked = createLinkedSignal(parentSignal, 1500);
-      try {
-        const probeCheck = await fetch(`${CF_ZERO_PROBE_URL}?bytes=0&init=${Date.now()}`, {
-          method: 'GET',
-          mode: 'cors',
-          cache: 'no-store',
-          credentials: 'omit',
-          signal: linked.signal,
-        });
-        if (probeCheck.ok) return 'cf-zero-probe';
-      } catch {
-        // Fall back to 1.1.1.1 edge trace if speed.cloudflare.com is unavailable
-      } finally {
-        linked.cleanup();
-      }
-      return 'isolated-cf';
+    function traceColo(text) {
+      return text.match(/^colo=([A-Z]{3})\r?$/m)?.[1] || '';
     }
 
     function getStreamBaseUrl(streamIdx, fallbackBase) {
@@ -1952,22 +1958,20 @@ export default {
         .map((c) => c.value);
     }
 
-    // Explicit owner decision (2026-12-16): in Auto probe mode, prefer Cloudflare's own
-    // flagship edge (speed.cloudflare.com/__down?bytes=0 -> 1.1.1.1/cdn-cgi/trace) over
-    // same-origin Free-tier /cdn-cgi/trace so Free-plan Anycast PoP shifts (MIA vs ATL/DFW)
-    // do not bounce baseline ping between runs.
-    async function selectProbeMode(parentSignal) {
+    // Choose once, before warmup. Keep probes off the bulk host, including
+    // the public bulk failover. Never switch endpoints between samples.
+    function selectProbeMode(bulkUrl) {
       if (config.probeTarget === '1111') return 'isolated-cf';
-      if (config.probeTarget === 'cf-zero') return selectIsolatedProbeForCustomEdge(parentSignal);
-      const isolated = await selectIsolatedProbeForCustomEdge(parentSignal);
-      if (isolated === 'cf-zero-probe') return 'cf-zero-probe';
+      if (config.probeTarget === 'cf-zero') return 'cf-zero-probe';
+      if (detectedColo && new URL(bulkUrl).hostname !== window.location.hostname) {
+        return 'same-origin-trace';
+      }
       return 'isolated-cf';
     }
 
-    // Strictly deferred until a live run starts; uses 0-byte checks only (no 64 KB probe).
+    // Only check the trace and zero-byte Worker endpoints on a live start.
     async function resolveBackend(parentSignal, runId) {
       if (!isRunActive(runId, parentSignal)) return null;
-      hasSameOriginTrace = false;
       detectedColo = '';
       resolvedWorkerShards = [];
 
@@ -1975,17 +1979,13 @@ export default {
         const traceLink = createLinkedSignal(parentSignal, 1200);
         try {
           const traceRes = await fetch(`${window.location.origin}/cdn-cgi/trace?init=${Date.now()}`, {
-            cache: 'no-store',
+            cache: 'no-store', credentials: 'omit', redirect: 'error',
             signal: traceLink.signal,
           });
           if (!isRunActive(runId, parentSignal)) return null;
           if (traceRes.ok) {
             const body = await traceRes.text();
-            const match = body.match(/colo=([A-Z]{3})/);
-            if (match) {
-              hasSameOriginTrace = true;
-              detectedColo = match[1];
-            }
+            detectedColo = traceColo(body);
           }
         } catch {
           // Not hosted on Cloudflare or offline
@@ -1996,24 +1996,22 @@ export default {
 
       if (!isRunActive(runId, parentSignal)) return null;
 
+      function useBackend(base, label, shards = []) {
+        if (!isRunActive(runId, parentSignal)) return null;
+        resolvedBaseUrl = base;
+        resolvedWorkerShards = shards;
+        resolvedProbeMode = selectProbeMode(base);
+        updateEndpointBadge(label);
+        return base;
+      }
+
       if (config.backend === 'custom' && config.customUrl) {
         const nextBase = config.customUrl.replace(/\/+$/, '');
-        const nextProbe = await selectProbeMode(parentSignal);
-        if (!isRunActive(runId, parentSignal)) return null;
-        resolvedBaseUrl = nextBase;
-        resolvedProbeMode = nextProbe;
-        updateEndpointBadge(resolvedBaseUrl.replace(/^https?:\/\//, ''));
-        return resolvedBaseUrl;
+        return useBackend(nextBase, new URL(nextBase).host);
       }
 
       if (config.backend === 'same-origin') {
-        const nextBase = window.location.origin;
-        const nextProbe = await selectProbeMode(parentSignal);
-        if (!isRunActive(runId, parentSignal)) return null;
-        resolvedBaseUrl = nextBase;
-        resolvedProbeMode = nextProbe;
-        updateEndpointBadge(`${window.location.host} (Same-Origin Worker)`);
-        return resolvedBaseUrl;
+        return useBackend(window.location.origin, window.location.host);
       }
 
       if (config.backend === 'auto') {
@@ -2031,20 +2029,11 @@ export default {
             const text = await res.text();
             if (!isRunActive(runId, parentSignal)) return null;
             if (text.length <= 32) {
-              const [nextProbe, shards] = await Promise.all([
-                selectProbeMode(parentSignal),
-                resolveDedicatedShards(parentSignal, runId),
-              ]);
-              if (!isRunActive(runId, parentSignal)) return null;
-              resolvedBaseUrl = DEDICATED_WORKER_URL;
-              resolvedWorkerShards = shards;
-              resolvedProbeMode = nextProbe;
-              updateEndpointBadge(
-                shards.length > 1
-                  ? `speed.jonnyhwang.com (${shards.length}× Multi-Socket Edge)`
-                  : 'speed.jonnyhwang.com (Dedicated Edge)'
-              );
-              return resolvedBaseUrl;
+              const shards = await resolveDedicatedShards(parentSignal, runId);
+              const label = shards.length > 1
+                ? `speed.jonnyhwang.com (${shards.length} hosts)`
+                : 'speed.jonnyhwang.com';
+              return useBackend(DEDICATED_WORKER_URL, label, shards);
             }
           }
         } catch {
@@ -2068,12 +2057,7 @@ export default {
               const text = await res.text();
               if (!isRunActive(runId, parentSignal)) return null;
               if (text.length <= 16) {
-                const nextProbe = await selectProbeMode(parentSignal);
-                if (!isRunActive(runId, parentSignal)) return null;
-                resolvedBaseUrl = window.location.origin;
-                resolvedProbeMode = nextProbe;
-                updateEndpointBadge(`${window.location.host} (Same-Origin Worker)`);
-                return resolvedBaseUrl;
+                return useBackend(window.location.origin, window.location.host);
               }
             }
           } catch {
@@ -2085,18 +2069,13 @@ export default {
       }
 
       if (!isRunActive(runId, parentSignal)) return null;
-      const fallbackProbe = await selectProbeMode(parentSignal);
-      if (!isRunActive(runId, parentSignal)) return null;
-      resolvedBaseUrl = PUBLIC_CF_URL;
-      resolvedProbeMode = fallbackProbe;
-      updateEndpointBadge('Cloudflare Edge (speed.cloudflare.com)');
-      return resolvedBaseUrl;
+      return useBackend(PUBLIC_CF_URL, 'speed.cloudflare.com');
     }
 
     // ------------------------------------------------------------
     // 4. Isolated RTT Probe, Download & Confirmed Upload Engines
     // ------------------------------------------------------------
-    function extractPreciseRtt(url, wallMs) {
+    function extractPreciseRtt(url) {
       try {
         const entries = performance.getEntriesByName(url, 'resource');
         if (entries && entries.length > 0) {
@@ -2115,47 +2094,50 @@ export default {
           }
         }
       } catch {
-        // Fallback to wall-clock timing
+        // Missing timing is not interchangeable with elapsed request time.
       }
-      return wallMs;
+      return null;
     }
 
     async function measureSingleRtt(signal, runId) {
       if (!isRunActive(runId, signal)) return null;
       const nonce = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      let url;
-      let fetchOpts;
-
-      if (resolvedProbeMode === 'same-origin-trace') {
-        url = `${window.location.origin}/cdn-cgi/trace?r=${nonce}`;
-        fetchOpts = { method: 'GET', cache: 'no-store', credentials: 'same-origin', signal };
-      } else if (resolvedProbeMode === 'cf-zero-probe') {
-        url = `${CF_ZERO_PROBE_URL}?bytes=0&r=${nonce}`;
-        fetchOpts = { method: 'GET', mode: 'cors', cache: 'no-store', credentials: 'omit', signal };
-      } else if (resolvedProbeMode === 'isolated-cf') {
-        url = `${PROBE_EDGE_URL}?r=${nonce}`;
-        fetchOpts = { method: 'GET', mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal };
-      } else {
-        url = `${resolvedBaseUrl}/__down?bytes=0&r=${nonce}`;
-        fetchOpts = { method: 'GET', mode: 'cors', cache: 'no-store', credentials: 'omit', signal };
-      }
-
-      const t0 = performance.now();
-      const res = await fetch(url, fetchOpts);
-      if (!isRunActive(runId, signal)) return null;
-
-      if (resolvedProbeMode === 'cf-zero-probe' && res.status === 429) {
-        resolvedProbeMode = 'isolated-cf';
-        updateEndpointBadge(resolvedBaseUrl.replace(/^https?:\/\//, ''));
-      }
+      const trace = resolvedProbeMode === 'same-origin-trace';
+      const elapsedOnly = resolvedProbeMode === 'isolated-cf';
+      const url = trace
+        ? `${window.location.origin}/cdn-cgi/trace?r=${nonce}`
+        : elapsedOnly ? `${PROBE_EDGE_URL}?r=${nonce}` : `${CF_ZERO_PROBE_URL}?bytes=0&r=${nonce}`;
+      const link = createLinkedSignal(signal, 5000);
       try {
-        await res.text();
-      } catch {
-        // Ignore opaque body read on no-cors responses
+        const t0 = performance.now();
+        const res = await fetch(url, {
+          method: 'GET', cache: 'no-store', credentials: 'omit', redirect: 'error',
+          mode: elapsedOnly ? 'no-cors' : trace ? 'same-origin' : 'cors',
+          signal: link.signal,
+        });
+        if (!res.ok && !(elapsedOnly && res.type === 'opaque')) throw new Error('Probe failed');
+        const body = await res.text();
+        if (!isRunActive(runId, signal)) return null;
+        if (elapsedOnly) return performance.now() - t0;
+        if (trace) {
+          const colo = traceColo(body);
+          if (!colo) throw new Error('Invalid trace');
+          if (colo !== detectedColo) {
+            state.probeChangedColo = true;
+            throw new Error('Probe location changed');
+          }
+        }
+        // Some browsers enqueue the timing entry after the body promise resolves.
+        let rtt = extractPreciseRtt(url);
+        if (rtt === null) {
+          await sleep(0, link.signal);
+          rtt = extractPreciseRtt(url);
+        }
+        if (rtt === null) throw new Error('No first-byte timing');
+        return rtt;
+      } finally {
+        link.cleanup();
       }
-      if (!isRunActive(runId, signal)) return null;
-      const wallMs = performance.now() - t0;
-      return extractPreciseRtt(url, wallMs);
     }
 
     function sleep(ms, signal) {
@@ -3100,19 +3082,27 @@ export default {
       }
 
       const hasAnyTelemetry = Boolean(idleStats || dlStats || ulStats);
-      const allValid = idleValid && dlValid && ulValid;
+      if (input.probeChangedColo) {
+        missingPhases.push('stable probe location');
+        missingReasons.push('The latency probe changed data centers. Run again to compare the same location.');
+      }
+      const allValid = idleValid && dlValid && ulValid && !input.probeChangedColo;
       const status = !hasAnyTelemetry ? 'failed' : (allValid ? 'finished' : 'incomplete');
       const graded = status === 'finished';
 
-      const dlDelta = (idleValid && dlValid) ? Math.max(0, dlStats.median - idleStats.median) : null;
-      const ulDelta = (idleValid && ulValid) ? Math.max(0, ulStats.median - idleStats.median) : null;
+      const comparable = idleValid && !input.probeChangedColo;
+      const dlDelta = (comparable && dlValid) ? Math.max(0, dlStats.median - idleStats.median) : null;
+      const ulDelta = (comparable && ulValid) ? Math.max(0, ulStats.median - idleStats.median) : null;
       const worstDelta = graded ? Math.max(dlDelta, ulDelta) : null;
-      const dlP95Spike = (idleValid && dlValid) ? Math.max(0, dlStats.p95 - idleStats.median) : null;
-      const ulP95Spike = (idleValid && ulValid) ? Math.max(0, ulStats.p95 - idleStats.median) : null;
+      const dlP95Spike = (comparable && dlValid) ? Math.max(0, dlStats.p95 - idleStats.median) : null;
+      const ulP95Spike = (comparable && ulValid) ? Math.max(0, ulStats.p95 - idleStats.median) : null;
       const worstP95Spike = graded ? Math.max(dlP95Spike, ulP95Spike) : null;
 
       const grade = graded ? gradeFromDelta(worstDelta) : null;
-      const peakSpike = computeTailSpikeSummary(
+      const peakSpike = input.probeChangedColo ? {
+        hasPeak: false, phase: null, peakMs: null, deltaMs: null,
+        summaryText: 'The probe changed data centers. Latency comparisons are unavailable.',
+      } : computeTailSpikeSummary(
         idleStats,
         dlValid ? dlStats : null,
         ulValid ? ulStats : null
@@ -3160,6 +3150,7 @@ export default {
         },
         missingPhases,
         missingReasons,
+        probeChangedColo: Boolean(input.probeChangedColo),
         idleStats,
         dlStats,
         ulStats,
@@ -3878,7 +3869,7 @@ export default {
         setText('kpi-dl-sub', 'No confirmed load');
       } else {
         setText('kpi-dl-delta', 'Incomplete');
-        setText('kpi-dl-sub', result.phases.download.throughputValid
+        setText('kpi-dl-sub', result.probeChangedColo ? 'Probe location changed' : result.phases.download.throughputValid
           ? `Probes: ${result.dlStats ? result.dlStats.count : 0}/${PHASE_VALIDITY.minLoadSamples}`
           : 'Download load not sustained');
       }
@@ -3891,7 +3882,7 @@ export default {
         setText('kpi-ul-sub', 'No confirmed uploads');
       } else {
         setText('kpi-ul-delta', 'Incomplete');
-        setText('kpi-ul-sub', `Probes: ${result.ulStats ? result.ulStats.count : 0}/${PHASE_VALIDITY.minLoadSamples}`);
+        setText('kpi-ul-sub', result.probeChangedColo ? 'Probe location changed' : `Probes: ${result.ulStats ? result.ulStats.count : 0}/${PHASE_VALIDITY.minLoadSamples}`);
       }
 
       setText('kpi-dl-mbps', result.dlBlocked ? '0.00' : formatMbps(result.dlMbps));
@@ -3974,10 +3965,11 @@ export default {
         }
         const missingLabel = result.missingPhases.map((p) => p.toUpperCase()).join(' + ');
         setText('grade-headline', 'Incomplete — Not Graded');
-        setText('grade-subtext', `Missing: ${missingLabel}`);
+        setText('grade-subtext', result.probeChangedColo ? 'Probe location changed' : `Missing: ${missingLabel}`);
         if (spikePill) spikePill.classList.add('hidden');
         if (shareActions) shareActions.classList.add('hidden');
-        setStatus(`Incomplete — Grade withheld (${missingLabel} did not finish with valid load & probes)`, 'bg-amber-400');
+        setStatus(result.probeChangedColo ? 'Grade withheld — probe location changed' :
+          `Incomplete — Grade withheld (${missingLabel} did not finish with valid load & probes)`, 'bg-amber-400');
       } else {
         if (gradeCircle) {
           gradeCircle.className = 'w-20 h-20 rounded-2xl bg-rose-500/10 border-2 border-rose-500/30 flex flex-col items-center justify-center shrink-0 transition-all duration-300';
@@ -4002,9 +3994,12 @@ export default {
     function finalizeTest(modeMeta, runId) {
       if (runId !== activeRunId) return;
 
-      const liveServerLabel = detectedColo
-        ? `${resolvedBaseUrl.replace(/^https?:\/\//, '')} · PoP ${detectedColo}`
-        : resolvedBaseUrl.replace(/^https?:\/\//, '');
+      const liveServerLabel = modeMeta.isDemo ? '' :
+        `Load: ${resolvedBaseUrl.replace(/^https?:\/\//, '')} · ${probeLabel()}`;
+      if (!modeMeta.isDemo && state.probeChangedColo) {
+        updateEndpointBadge(resolvedBaseUrl.replace(/^https?:\/\//, ''));
+        setAdvisory('Latency probe changed data centers during this test. Run again for a comparable grade.');
+      }
 
       const evaluated = evaluateRun({
         runId,
@@ -4013,6 +4008,7 @@ export default {
         isDemo: modeMeta.isDemo,
         demoLabel: modeMeta.demoLabel,
         serverLabel: modeMeta.isDemo ? modeMeta.demoLabel : liveServerLabel,
+        probeChangedColo: !modeMeta.isDemo && state.probeChangedColo,
         idleRtts: state.idleRtts,
         dlRtts: state.dlRtts,
         ulRtts: state.ulRtts,
