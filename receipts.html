@@ -163,6 +163,19 @@
       background: var(--surface-2);
     }
 
+    .nav-link-primary {
+      border-color: rgba(255, 136, 75, 0.45);
+      background: rgba(255, 85, 0, 0.14);
+      color: #ffb38a;
+      font-weight: 600;
+    }
+
+    .nav-link-primary:hover {
+      border-color: var(--orange);
+      background: rgba(255, 85, 0, 0.24);
+      color: var(--text);
+    }
+
     .nav-home-short { display: none; }
 
     /* Accessible Demos Dropdown */
@@ -262,6 +275,7 @@
       font-weight: 600;
       color: var(--muted);
       text-align: left;
+      text-decoration: none;
       transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
 
@@ -739,6 +753,13 @@
           <h1>CS2 Death Receipts</h1>
         </div>
         <nav class="nav-links" aria-label="Site navigation">
+          <a
+            href="https://receipts.jonnyhwang.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-link nav-link-primary"
+            aria-label="Upload your own CS2 demo on receipts.jonnyhwang.com (opens in a new tab)"
+          >Upload demo ↗</a>
           <a href="/#tools" class="nav-link nav-home" aria-label="Back to jonnyhwang.com demos">
             <span class="nav-home-full">← jonnyhwang.com</span>
             <span class="nav-home-short" aria-hidden="true">← Home</span>

@@ -544,5 +544,6 @@ test('Receipts eyebrow tone, list heading scope, live status, and mobile focus f
   assert.doesNotMatch(html, /--m-(move|slight|util|xfire|air)-/);
   assert.match(html, /\.tool-btn\.copied\s*\{/);
   assert.match(html, /\.tool-btn\.copy-error\s*\{/);
+  assert.match(html, /href="https:\/\/receipts\.jonnyhwang\.com"[^>]*rel="noopener noreferrer"[^>]*class="nav-link nav-link-primary"/);
   assert.match(html, /#compare-table th:first-child,\s*#compare-table td:first-child\s*\{[^}]*position:\s*sticky/);
 });
