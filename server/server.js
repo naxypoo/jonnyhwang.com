@@ -18,6 +18,9 @@ const UDP_BIND_ADDR = process.env.UDP_BIND_ADDRESS || '0.0.0.0';
 const PUBLIC_IP = (process.env.PUBLIC_IP || '').trim();
 const MAX_SESSIONS = parseInt(process.env.MAX_SESSIONS || '250', 10);
 const SESSION_TTL_MS = 135_000;
+const TICK_RATE_HZ = 64;
+const MAX_PHASE_SEQUENCE_COUNT = 0x10000;
+const PHASE_COUNT_GRACE_PACKETS = TICK_RATE_HZ;
 const MAX_PACKET_BYTES = 256;
 const MAX_REPLY_BYTES = 768;
 const MAGIC_FCIT = 0x46434954; // "FCIT"
@@ -80,6 +83,7 @@ let nextSessionNum = 1;
 
 function createPhaseTracker() {
   return {
+    startedAtMs: performance.now(),
     rxCount: 0,
     highestSeq: -1,
     outOfOrderUp: 0,
@@ -92,26 +96,33 @@ function createPhaseTracker() {
 }
 
 function computeMaxMissingStreak(receivedSet, totalExpected) {
-  const maxCheck = Number.isFinite(totalExpected) && totalExpected > 0
-    ? totalExpected
-    : (receivedSet.size > 0 ? Math.max(...receivedSet) + 1 : 0);
-  let streak = 0;
+  const receivedInRange = [...receivedSet]
+    .filter((seq) => seq >= 0 && seq < totalExpected)
+    .sort((a, b) => a - b);
   let maxStreak = 0;
-  for (let s = 0; s < maxCheck; s++) {
-    if (!receivedSet.has(s)) {
-      streak++;
-      if (streak > maxStreak) maxStreak = streak;
-    } else {
-      streak = 0;
-    }
+  let previousSeq = -1;
+  for (const seq of receivedInRange) {
+    maxStreak = Math.max(maxStreak, seq - previousSeq - 1);
+    previousSeq = seq;
   }
-  return maxStreak;
+  return Math.max(maxStreak, totalExpected - previousSeq - 1);
 }
 
-function summarizePhase(tracker, clientSentCount) {
-  const expected = Number.isFinite(clientSentCount) && clientSentCount > 0
-    ? clientSentCount
-    : (tracker.highestSeq >= 0 ? tracker.highestSeq + 1 : 0);
+function getExpectedSentCount(tracker, clientSentCount) {
+  const observedCount = tracker.highestSeq >= 0 ? tracker.highestSeq + 1 : 0;
+  if (clientSentCount === undefined) return observedCount;
+  if (typeof clientSentCount !== 'number' || !Number.isSafeInteger(clientSentCount)) return null;
+
+  const elapsedMs = Math.max(0, performance.now() - tracker.startedAtMs);
+  const elapsedBudget = Math.min(
+    MAX_PHASE_SEQUENCE_COUNT,
+    Math.ceil((elapsedMs / 1000) * TICK_RATE_HZ) + PHASE_COUNT_GRACE_PACKETS,
+  );
+  if (clientSentCount < observedCount || clientSentCount > elapsedBudget) return null;
+  return clientSentCount;
+}
+
+function summarizePhase(tracker, expected) {
   const uniqueRx = tracker.receivedSeqs.size;
   const maxBurstUp = computeMaxMissingStreak(tracker.receivedSeqs, expected);
   let avgUpJitter = 0;
@@ -263,7 +274,12 @@ async function handleWebRtcOffer(offerSdp) {
           if (req && req.type === 'get_phase_stats') {
             const pId = Number(req.phaseId) || 1;
             const tracker = phases.get(pId) || createPhaseTracker();
-            const stats = summarizePhase(tracker, Number(req.clientSentCount));
+            const expectedSentCount = getExpectedSentCount(tracker, req.clientSentCount);
+            if (expectedSentCount === null) {
+              cleanupSession(sessionId);
+              return;
+            }
+            const stats = summarizePhase(tracker, expectedSentCount);
             if (dc.isOpen()) {
               dc.sendMessage(JSON.stringify({
                 type: 'phase_stats',
@@ -422,7 +438,7 @@ const server = http.createServer(async (req, res) => {
       service: 'faceit-udp-diag',
       region: REGION_INFO,
       udpMuxPort: udpMux ? UDP_MUX_PORT : null,
-      tickRate: 64,
+      tickRate: TICK_RATE_HZ,
       activeSessions: sessions.size,
       clientIpVersion: ipVersion,
       serverTime: Date.now(),

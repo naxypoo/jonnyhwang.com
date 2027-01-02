@@ -150,6 +150,21 @@ async function main() {
       throw new Error(`Unexpected phase_stats accounting: ${JSON.stringify(phaseStatsReply)}`);
     }
 
+    ctrlDc.sendMessage(JSON.stringify({
+      type: 'get_phase_stats',
+      phaseId: 1,
+      clientSentCount: 1_000_000_000_000,
+    }));
+    await sleep(50);
+    const healthRes = await Promise.race([
+      fetch(`http://127.0.0.1:${TEST_HTTP_PORT}/health`),
+      sleep(1000).then(() => { throw new Error('Health check blocked by oversized phase statistics request'); }),
+    ]);
+    const health = await healthRes.json();
+    if (!healthRes.ok || !health.ok || health.activeSessions !== 0) {
+      throw new Error(`Oversized phase statistics request was not rejected: ${JSON.stringify(health)}`);
+    }
+
     udpDc.close();
     ctrlDc.close();
     pc.close();
