@@ -449,12 +449,6 @@
       #mobile-menu-btn {
         width: 36px;
       }
-
-      .hero-kicker {
-        font-size: 9.5px;
-        letter-spacing: 0.05em;
-        padding: 5px 8px;
-      }
     }
 
     @media (min-width: 1024px) {
@@ -576,31 +570,6 @@
       gap: 20px;
     }
 
-    .hero-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      align-self: flex-start;
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-secondary);
-      padding: 5px 10px;
-      background: var(--paper-card);
-      border: 1px solid var(--ink-rule-strong);
-      border-radius: 3px;
-    }
-
-    .kicker-mark {
-      width: 6px;
-      height: 6px;
-      background: var(--vermilion-light);
-      border-radius: 1px;
-      flex-shrink: 0;
-    }
-
     .hero-heading-group {
       display: flex;
       flex-direction: column;
@@ -690,86 +659,6 @@
 
     .action-pill .ext-arrow {
       color: var(--ink-muted);
-    }
-
-    .hero-metrics {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      border-top: 1px solid var(--ink);
-      border-bottom: 1px solid var(--ink-rule-strong);
-      background: transparent;
-      margin-top: 4px;
-    }
-
-    .metric-cell {
-      padding: 14px 12px 14px 0;
-      border-bottom: 1px solid var(--ink-rule);
-    }
-
-    .metric-cell:nth-child(odd) {
-      border-right: 1px solid var(--ink-rule);
-      padding-right: 14px;
-    }
-
-    .metric-cell:nth-child(even) {
-      padding-left: 14px;
-      padding-right: 0;
-    }
-
-    .metric-cell:nth-last-child(-n+2) {
-      border-bottom: 0;
-    }
-
-    @media (min-width: 640px) {
-      .hero-metrics {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-
-      .metric-cell {
-        border-bottom: 0;
-        border-right: 1px solid var(--ink-rule-strong);
-        padding: 15px 16px;
-      }
-
-      .metric-cell:nth-child(odd) {
-        border-right: 1px solid var(--ink-rule-strong);
-        padding-right: 16px;
-      }
-
-      .metric-cell:nth-child(even) {
-        padding-left: 16px;
-        padding-right: 16px;
-      }
-
-      .metric-cell:first-child {
-        padding-left: 0;
-      }
-
-      .metric-cell:last-child {
-        border-right: 0;
-        padding-right: 0;
-      }
-    }
-
-    .metric-val {
-      font-family: var(--mono);
-      font-size: clamp(21px, 2.2vw, 26px);
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.1;
-      color: var(--ink);
-    }
-
-    .metric-val.is-accent {
-      color: var(--vermilion-light);
-    }
-
-    .metric-lbl {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      line-height: 1.35;
-      color: var(--ink-muted);
-      margin-top: 5px;
     }
 
     /* ============================================================
@@ -3572,11 +3461,6 @@
         <div class="hero-grid">
 
           <div class="hero-left">
-            <div class="hero-kicker">
-              <span class="kicker-mark"></span>
-              <span>OPS · TRUST &amp; SAFETY · COMMUNITY · ESPORTS</span>
-            </div>
-
             <div class="hero-heading-group">
               <h1 class="hero-h1">Jonathan Hwang</h1>
               <p class="hero-subhead">Trading card business owner and community operations lead.</p>
@@ -3606,25 +3490,6 @@
                 <span>u/naxypoo</span>
                 <span class="ext-arrow">↗</span>
               </a>
-            </div>
-
-            <div class="hero-metrics">
-              <div class="metric-cell">
-                <div class="metric-val tabular">$1.05M+</div>
-                <div class="metric-lbl">Shopify Gross Sales</div>
-              </div>
-              <div class="metric-cell">
-                <div class="metric-val tabular">3M+</div>
-                <div class="metric-lbl">r/helloicon Peak Mo. Views</div>
-              </div>
-              <div class="metric-cell">
-                <div class="metric-val tabular">460K+</div>
-                <div class="metric-lbl">Combined Reddit Members</div>
-              </div>
-              <div class="metric-cell">
-                <div class="metric-val tabular is-accent">100%</div>
-                <div class="metric-lbl">eBay &amp; TCGplayer Feedback</div>
-              </div>
             </div>
           </div>
 
