@@ -1605,7 +1605,7 @@
               Watches for periodic Wi-Fi spikes, idle jitter, and 64-tick UDP drops without saturating your match.
             </div>
             <div class="mode-card-meta font-mono">
-              <span><strong>Duration:</strong> 60s · <strong>Traffic:</strong> ~0.1–0.5 MB total (no bulk download/upload)</span>
+              <span><strong>Duration:</strong> 60s · <strong>Traffic:</strong> ~2.2 MB of UDP payload plus overhead (no bulk download/upload)</span>
               <span><strong>Endpoint:</strong> <span id="stability-endpoint-meta">Chicago Live UDP (udp-ord.jonnyhwang.com)</span></span>
             </div>
           </button>
@@ -2093,7 +2093,6 @@
         <select id="cfg-load-backend" class="field-input font-mono">
           <option value="auto">Auto (speed.jonnyhwang.com → Cloudflare Edge)</option>
           <option value="cloudflare">Cloudflare Global Edge (speed.cloudflare.com)</option>
-          <option value="udp-node">Same as Active UDP Node (/__down &amp; /__up)</option>
         </select>
       </div>
 
@@ -2147,7 +2146,7 @@
 
         <div class="swiss-subcard" style="padding:0.85rem 1rem">
           <div class="font-mono" style="font-size:11px;color:#67E8F9;font-weight:700;margin-bottom:3px">2. SPLIT-PLANE ARCHITECTURE &amp; ENDPOINT DISCLOSURE</div>
-          64-tick unordered WebRTC UDP probes (<code class="font-mono text-white">64B ↑ / 512B ↓</code>) transfer under 1 MB against the active UDP echo node (<code class="font-mono text-white">udp-ord.jonnyhwang.com</code> on <code class="font-mono text-white">40000/udp</code>). If UDP is blocked, timing falls back to <code class="font-mono text-white">1.1.1.1/cdn-cgi/trace</code> (~7 Hz HTTPS) with packet loss explicitly marked unmeasured. Bulk download/upload load runs in a background Web Worker against <code class="font-mono text-white">speed.jonnyhwang.com</code> or <code class="font-mono text-white">speed.cloudflare.com</code> strictly on user-triggered Full Load checks—never on page load and never in 60s Stability mode. · <a href="https://github.com/naxypoo/jonnyhwang.com" target="_blank" rel="noopener noreferrer" style="color:#67E8F9;text-decoration:underline;text-underline-offset:3px">View source on GitHub ↗</a>
+          64-tick unordered WebRTC UDP probes (<code class="font-mono text-white">64B ↑ / 512B ↓</code>) exchange about 2.2 MB of payload in 60 seconds with the active UDP echo node (<code class="font-mono text-white">udp-ord.jonnyhwang.com</code> on <code class="font-mono text-white">40000/udp</code>). If UDP is unavailable or the node is at capacity, timing falls back to <code class="font-mono text-white">1.1.1.1/cdn-cgi/trace</code> (~7 Hz HTTPS) with packet loss explicitly marked unmeasured. Bulk download/upload load runs in a background Web Worker against <code class="font-mono text-white">speed.jonnyhwang.com</code> or <code class="font-mono text-white">speed.cloudflare.com</code> strictly on user-triggered Full Load checks—never on page load and never in 60s Stability mode. · <a href="https://github.com/naxypoo/jonnyhwang.com" target="_blank" rel="noopener noreferrer" style="color:#67E8F9;text-decoration:underline;text-underline-offset:3px">View source on GitHub ↗</a>
         </div>
 
         <div>
@@ -2215,6 +2214,10 @@
     try {
       const saved = JSON.parse(localStorage.getItem('fc_diag_cfg_v1') || 'null');
       if (saved && typeof saved === 'object') config = { ...DEFAULT_CFG, ...saved };
+      if (config.loadBackend === 'udp-node') {
+        config.loadBackend = 'auto';
+        localStorage.setItem('fc_diag_cfg_v1', JSON.stringify(config));
+      }
     } catch { /* ignore */ }
 
     let selectedSymptom = 'testing';
@@ -2298,6 +2301,7 @@
         requestedHub: null,
         udpTarget: null,
         udpAttempted: false,
+        udpLimited: false,
         udpHandshakeFailed: false,
         udpFailureReason: null,
         actualEndpoint: '',
@@ -3005,7 +3009,6 @@
 
     function getConfiguredLoadBackendLabel() {
       if (config.loadBackend === 'cloudflare') return 'speed.cloudflare.com';
-      if (config.loadBackend === 'udp-node') return 'active UDP node (/__down & /__up)';
       return 'speed.jonnyhwang.com (fallback: speed.cloudflare.com)';
     }
 
@@ -3335,13 +3338,9 @@
     }
 
     // Invoked ONLY during deliberate user-triggered 30s Full Load checks (NEVER on page load, NEVER in stability60)
-    async function resolveBulkLoadBackend(activeUdpUrl, signal) {
+    async function resolveBulkLoadBackend(signal) {
       resolvedLoadShards = [];
       if (state.profile === 'stability60') return null;
-      if (config.loadBackend === 'udp-node' && activeUdpUrl) {
-        resolvedLoadBaseUrl = activeUdpUrl;
-        return resolvedLoadBaseUrl;
-      }
       if (config.loadBackend === 'cloudflare') {
         resolvedLoadBaseUrl = CF_PUBLIC_LOAD;
         return resolvedLoadBaseUrl;
@@ -3624,6 +3623,14 @@
       };
     }
 
+    function signalingError(status) {
+      if (status === 429 || status === 503) {
+        const reason = status === 429 ? 'Too many UDP requests. Wait for any active tests to finish and try again in a minute.' : 'UDP service temporarily unavailable. Try again later.';
+        return Object.assign(new Error(reason), { udpLimited: true });
+      }
+      return new Error('UDP signaling HTTP ' + status);
+    }
+
     async function connectWebRtcSession(udpBaseUrl, signal, runId) {
       const isLocal = udpBaseUrl.includes('localhost') || udpBaseUrl.includes('127.0.0.1');
       const pc = new RTCPeerConnection({
@@ -3702,7 +3709,7 @@
           }),
           signal,
         });
-        if (!sigRes.ok) throw new Error(`UDP signaling HTTP ${sigRes.status}`);
+        if (!sigRes.ok) throw signalingError(sigRes.status);
         const ans = await sigRes.json();
         if (!ans || !ans.ok || !ans.sdp) throw new Error(ans?.error || 'Signaling error');
         if (signal.aborted || runId !== activeRunId) throw new Error('Aborted');
@@ -3885,6 +3892,11 @@
         scheduleUiRefresh(clientRxMs);
       };
 
+      const checkSession = () => {
+        if (rtcSession.udpDc.readyState !== 'open') {
+          throw new Error('UDP session ended early. Check interrupted. Please retry later.');
+        }
+      };
       rtcSession.udpDc.addEventListener('message', onDataMessage);
 
       try {
@@ -3898,6 +3910,7 @@
 
           if (onProgress) onProgress((elapsed / durationMs) * 100);
 
+          checkSession();
           const targetTicks = Math.min(nextSeq + 2, Math.floor(elapsed / TICK_INTERVAL_MS) + 1);
           while (nextSeq < targetTicks && rtcSession.udpDc.readyState === 'open' && runId === activeRunId) {
             const sendNow = performance.now();
@@ -3937,6 +3950,7 @@
       const srvStats = await rtcSession.requestPhaseStats(phaseId, bucket.sentCount);
       if (signal.aborted || runId !== activeRunId) return;
 
+      checkSession();
       if (srvStats && Number.isFinite(srvStats.rxCount)) {
         bucket.directionUnknown = false;
         bucket.serverRxCount = Math.min(bucket.sentCount, srvStats.rxCount);
@@ -4987,7 +5001,7 @@
           headline: `Timing & Load Clean · Packet Loss Unmeasured (${idle.median.toFixed(0)} ms to ${safeEndpointHtml})`,
           observed: `Measured via HTTPS fallback to <strong>${safeEndpointHtml}</strong>: <strong>${idle.median.toFixed(0)} ms</strong> median (${idle.p99.toFixed(0)} ms p99, <strong>${idle.jitter.toFixed(1)} ms</strong> jitter), DL <strong>+${dlDelta.toFixed(0)} ms</strong> (${fmtMbps(dlMbps)} Mbps), UL <strong>+${ulDelta.toFixed(0)} ms</strong> (${fmtMbps(ulMbps)} Mbps). <strong>Packet loss unmeasured (HTTPS fallback)</strong>.`,
           explanations: `Timing and loaded latency remained low, but a full CS2 suitability grade is withheld because WebRTC UDP was unavailable and packet loss could not be measured.`,
-          nextAction: `<strong>Next check:</strong> If UDP is blocked by a VPN, firewall, or strict NAT, re-test with UDP 40000 permitted to verify 64-tick packet loss. ${symptom === 'highping' ? 'For a specific match city, use the optional ~25s Windows Trace in Technical Details.' : ''}`,
+          nextAction: summary.udpLimited ? escapeHtml(summary.udpFailureReason) : `<strong>Next check:</strong> If UDP is blocked by a VPN, firewall, or strict NAT, re-test with UDP 40000 permitted to verify 64-tick packet loss. ${symptom === 'highping' ? 'For a specific match city, use the optional ~25s Windows Trace in Technical Details.' : ''}`,
         });
       }
 
@@ -5054,7 +5068,9 @@
       }
 
       const requestedHubLine = `Requested Hub: ${summary.requestedHub ? summary.requestedHub.city : summary.hubName} (AS60068 Ref ${summary.hubLgIp || '185.93.1.65'})`;
-      const udpAttemptLine = summary.udpHandshakeFailed
+      const udpAttemptLine = summary.udpLimited
+        ? 'UDP server limit or temporary outage. ' + summary.udpFailureReason
+        : summary.udpHandshakeFailed
         ? `UDP Target (Failed): ${summary.udpTarget ? `${summary.udpTarget.label} (${summary.udpTarget.url})` : 'UDP Node'} — ${summary.udpFailureReason || 'handshake failed'}`
         : (summary.udpTarget && !summary.isDirectHubTest && summary.hasUdpLoss && !summary.isDemo
             ? `Active UDP Target: ${summary.udpTarget.label} (${summary.udpTarget.url})`
@@ -5238,6 +5254,7 @@
         requestedHub: { id: reqHub.id, city: reqHub.city, short: reqHub.short, lgIp: reqHub.lgIp, sub: reqHub.sub },
         udpTarget: state.udpTarget ? { ...state.udpTarget } : null,
         udpAttempted: Boolean(state.udpAttempted),
+        udpLimited: Boolean(state.udpLimited),
         udpHandshakeFailed: Boolean(state.udpHandshakeFailed),
         udpFailureReason: state.udpFailureReason || null,
         udpBlocked: Boolean(state.udpHandshakeFailed),
@@ -5347,7 +5364,7 @@
         ? 'LIVE 64-TICK UDP'
         : summary.actualTransport === 'demo-udp-64tick'
           ? `DEMO · ${summary.demoLabel || 'SAMPLE'}`
-          : 'HTTPS FALLBACK (NO UDP LOSS)';
+          : 'HTTPS FALLBACK · LOSS UNMEASURED';
 
       document.getElementById('verdict-badges').innerHTML = `
         <span class="v-pill ${pillCls}">${escapeHtml(diag.statusPill)}</span>
@@ -5357,7 +5374,9 @@
 
       document.getElementById('verdict-headline').innerHTML = diag.headline;
 
-      const endpointNote = summary.udpHandshakeFailed
+      const endpointNote = summary.udpLimited
+        ? `<div class="evidence-row"><div class="evidence-k font-mono">UDP unavailable</div><div>${escapeHtml(summary.udpFailureReason)} Timing used ${escapeHtml(actualEndpoint)}. UDP packet loss was not measured.</div></div>`
+        : summary.udpHandshakeFailed
         ? `<div class="evidence-row"><div class="evidence-k font-mono">Endpoint &amp; Fallback Separation</div><div>Requested hub: <strong>${escapeHtml(summary.hubName)}</strong> · Attempted UDP target: <strong>${escapeHtml(summary.udpTarget ? summary.udpTarget.label : 'UDP Node')}</strong> (handshake failed) · Actual measured endpoint: <strong>${escapeHtml(actualEndpoint)}</strong>.</div></div>`
         : (!summary.isDirectHubTest && !summary.isDemo
             ? `<div class="evidence-row"><div class="evidence-k font-mono">Measured Endpoint</div><div>Requested match hub: <strong>${escapeHtml(summary.hubName)}</strong> · Actual measured endpoint: <strong>${escapeHtml(actualEndpoint)}</strong>.</div></div>`
@@ -5575,7 +5594,7 @@
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#CBD5E1';
-      const rightEndpoint = s.udpHandshakeFailed
+      const rightEndpoint = s.udpLimited || s.udpHandshakeFailed
         ? `HTTPS Fallback (Req: ${s.hubName})  ·  jonnyhwang.com/faceit`
         : `${actualEndpoint}  ·  jonnyhwang.com/faceit`;
       ctx.fillText(rightEndpoint, W - padX, 79, W * 0.42);
@@ -6121,6 +6140,7 @@
       } catch (err) {
         if (runId !== activeRunId) return;
         if (!signal.aborted) {
+          abortController?.abort(); // Stop any parallel load worker on a failed UDP phase.
           renderFailedRunState(err?.message || 'Check interrupted');
         } else {
           renderCanceledRunState();
@@ -6176,7 +6196,8 @@
           if (signal.aborted || runId !== activeRunId) return;
           state.transportMode = 'https-fallback';
           state.actualTransport = 'https-fallback';
-          state.udpHandshakeFailed = true;
+          state.udpLimited = Boolean(err?.udpLimited);
+          state.udpHandshakeFailed = !state.udpLimited;
           state.udpFailureReason = err?.message || 'UDP handshake failed';
           state.actualEndpoint = `Cloudflare HTTPS Edge (1.1.1.1/cdn-cgi/trace${detectedColo ? ' · ' + detectedColo : ''})`;
           state.isDirectHubTest = false;
@@ -6197,7 +6218,7 @@
 
       const tPill = document.getElementById('transport-pill');
       if (tPill) {
-        tPill.textContent = state.transportMode === 'udp' ? 'LIVE 64-TICK UDP' : 'HTTPS FALLBACK (NO UDP LOSS)';
+        tPill.textContent = state.transportMode === 'udp' ? 'LIVE 64-TICK UDP' : 'HTTPS FALLBACK · LOSS UNMEASURED';
       }
       setStepProgress('sweep', 100, '✓');
 
@@ -6216,7 +6237,7 @@
         }
 
         // Deliberate Full Load Check ONLY: resolve load backend lazily right before load phases
-        const loadBase = await resolveBulkLoadBackend(targetHub.udpUrl, signal);
+        const loadBase = await resolveBulkLoadBackend(signal);
         if (signal.aborted || runId !== activeRunId) return;
         state.loadBackendEndpoint = stripProtocol(loadBase || CF_PUBLIC_LOAD);
 
